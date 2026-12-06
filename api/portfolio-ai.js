@@ -28,9 +28,10 @@ module.exports = async function handler(req, res) {
       });
       if (!apiRes.ok) { const e = await apiRes.json().catch(()=>({})); return res.status(502).json({ error: `AI error ${apiRes.status}: ${e?.error?.message||'Unknown'}` }); }
       const data = await apiRes.json();
+      const rawContent = JSON.stringify(data.content || []);
       let raw = (data.content?.[0]?.text || '').trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
       let extracted;
-      try { extracted = JSON.parse(raw); } catch(_) { const m = raw.match(/\{[\s\S]+\}/); if (!m) return res.status(502).json({ error: 'AI returned unexpected format.', debug: raw.substring(0, 300), stop: data.stop_reason }); extracted = JSON.parse(m[0]); }
+      try { extracted = JSON.parse(raw); } catch(_) { const m = raw.match(/\{[\s\S]+\}/); if (!m) return res.status(502).json({ error: 'AI returned unexpected format.', debug: raw.substring(0, 300), content: rawContent.substring(0, 500), stop: data.stop_reason }); extracted = JSON.parse(m[0]); }
       return res.json({ data: extracted });
     } catch(e) { return res.status(500).json({ error: e.message || 'Internal error' }); }
   }
