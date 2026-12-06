@@ -24,14 +24,14 @@ module.exports = async function handler(req, res) {
       const apiRes = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 2500, messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 5000, messages: [{ role: 'user', content: prompt }] }),
       });
       if (!apiRes.ok) { const e = await apiRes.json().catch(()=>({})); return res.status(502).json({ error: `AI error ${apiRes.status}: ${e?.error?.message||'Unknown'}` }); }
       const data = await apiRes.json();
-      const rawContent = JSON.stringify(data.content || []);
-      let raw = (data.content?.[0]?.text || '').trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+      const textBlock = (data.content || []).find(b => b.type === 'text');
+      let raw = (textBlock?.text || '').trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
       let extracted;
-      try { extracted = JSON.parse(raw); } catch(_) { const m = raw.match(/\{[\s\S]+\}/); if (!m) return res.status(502).json({ error: 'AI returned unexpected format.', debug: raw.substring(0, 300), content: rawContent.substring(0, 500), stop: data.stop_reason }); extracted = JSON.parse(m[0]); }
+      try { extracted = JSON.parse(raw); } catch(_) { const m = raw.match(/\{[\s\S]+\}/); if (!m) return res.status(502).json({ error: 'AI returned unexpected format. Please try again.' }); extracted = JSON.parse(m[0]); }
       return res.json({ data: extracted });
     } catch(e) { return res.status(500).json({ error: e.message || 'Internal error' }); }
   }
