@@ -30,7 +30,7 @@ module.exports = async function handler(req, res) {
       const data = await apiRes.json();
       let raw = (data.content?.[0]?.text || '').trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
       let extracted;
-      try { extracted = JSON.parse(raw); } catch(_) { const m = raw.match(/\{[\s\S]+\}/); if (!m) return res.status(502).json({ error: 'AI returned unexpected format.' }); extracted = JSON.parse(m[0]); }
+      try { extracted = JSON.parse(raw); } catch(_) { const m = raw.match(/\{[\s\S]+\}/); if (!m) return res.status(502).json({ error: 'AI returned unexpected format.', debug: raw.substring(0, 300), stop: data.stop_reason }); extracted = JSON.parse(m[0]); }
       return res.json({ data: extracted });
     } catch(e) { return res.status(500).json({ error: e.message || 'Internal error' }); }
   }
