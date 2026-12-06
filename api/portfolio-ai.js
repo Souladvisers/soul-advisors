@@ -24,7 +24,7 @@ module.exports = async function handler(req, res) {
       const apiRes = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: 'claude-sonnet-4-5', max_tokens: 2500, messages: [{ role: 'user', content: prompt }] }),
+        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 2500, messages: [{ role: 'user', content: prompt }] }),
       });
       if (!apiRes.ok) { const e = await apiRes.json().catch(()=>({})); return res.status(502).json({ error: `AI error ${apiRes.status}: ${e?.error?.message||'Unknown'}` }); }
       const data = await apiRes.json();
