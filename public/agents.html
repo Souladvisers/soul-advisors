@@ -1791,6 +1791,11 @@ body.csb-session-on .csb-hide-field { display: none !important; }
         Tax Optimisation
       </button>
 
+      <button class="ag-navitem" onclick="switchAgentTab('cashflow',this);cfCalc()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Cash Flow
+      </button>
+
       <button class="ag-navitem" onclick="switchAgentTab('health',this)" data-nav="health">
         <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
         Financial Health
@@ -2920,6 +2925,59 @@ body.csb-session-on .csb-hide-field { display: none !important; }
       </div>
     </div>
   </div><!-- /p-tax -->
+
+  <!-- ── CASH FLOW PANEL ── -->
+  <div class="ag-panel" id="p-cashflow">
+    <div class="sp-wrap">
+      <div class="sp-grid">
+        <div class="sp-form">
+          <div class="sp-form-title">💵 Cash Flow</div>
+          <div class="sp-form-sub">Turn salary, CPF, tax and spending into a monthly surplus, then plan how it is used: protection, education, retirement and the emergency fund. Run Need Analysis, Education and Tax Optimisation first and their figures flow in here.</div>
+
+          <div class="ret-section-hdr">Income</div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">Age</label><input class="al-input" type="number" id="cf-age" placeholder="35" oninput="cfCalc()"></div>
+            <div class="al-field"><label class="al-label">Gross Salary / mo</label><input class="al-input" type="number" id="cf-salary" placeholder="e.g. 6000" oninput="cfCalc()"><div class="al-hint">From Client Session</div></div>
+            <div class="al-field"><label class="al-label">Bonus (months / yr)</label><input class="al-input" type="number" id="cf-bonus" step="0.5" min="0" value="1" oninput="cfCalc()"></div>
+          </div>
+
+          <div class="ret-section-hdr">Spending &amp; Loans</div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">Total Spending / mo</label><input class="al-input" type="number" id="cf-spend" placeholder="e.g. 4000" oninput="cfCalc()"><div class="al-hint">Everything, including loans</div></div>
+            <div class="al-field"><label class="al-label">Of Which Paid from CPF / mo <span class="tip-icon" data-tip="E.g. a mortgage paid from CPF OA. It counts for the debt ratio but not for cash spending.">ⓘ</span></label><input class="al-input" type="number" id="cf-cpf-paid" placeholder="0" oninput="cfCalc()"></div>
+          </div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">All Loan Repayments / mo</label><input class="al-input" type="number" id="cf-loan-pay" placeholder="0" oninput="cfCalc()"><div class="al-hint">Mortgage + car + others</div></div>
+            <div class="al-field"><label class="al-label">Loans Outstanding</label><input class="al-input" type="number" id="cf-loan-bal" placeholder="0" oninput="cfCalc()"></div>
+          </div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">Car Loan / mo</label><input class="al-input" type="number" id="cf-car" placeholder="0" oninput="cfCalc()"></div>
+            <div class="al-field"><label class="al-label">Car Loan Ends In (years)</label><input class="al-input" type="number" id="cf-car-yrs" placeholder="e.g. 7" step="0.5" oninput="cfCalc()"><div class="al-hint">Then it joins retirement savings</div></div>
+          </div>
+
+          <div class="ret-section-hdr">Savings</div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">Cash Savings</label><input class="al-input" type="number" id="cf-cash" placeholder="0" oninput="cfCalc()"></div>
+            <div class="al-field"><label class="al-label">Emergency Fund Target (months)</label><input class="al-input" type="number" id="cf-ef-months" value="6" min="0" oninput="cfCalc()"></div>
+          </div>
+
+          <div class="ret-section-hdr">Using the Surplus (per month)</div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">New Protection Premiums</label><input class="al-input" type="number" id="cf-protection" placeholder="0" oninput="cfCalc()"></div>
+            <div class="al-field"><label class="al-label">Education Savings</label><input class="al-input" type="number" id="cf-education" placeholder="0" oninput="cfCalc()"><div class="al-hint">Blank = Education tab figure</div></div>
+          </div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">Income Tax / yr (optional)</label><input class="al-input" type="number" id="cf-tax" placeholder="auto" oninput="cfCalc()"><div class="al-hint">Blank = Tax Optimisation figure, or an estimate</div></div>
+          </div>
+          <div class="al-hint" style="margin-top:0.4rem">What is left goes to retirement. The bonus fills the emergency fund first, then goes to retirement. When the car loan ends, its repayment joins retirement too.</div>
+        </div>
+
+        <div class="sp-results">
+          <div id="cf-results"><div class="sp-empty">Enter the client's salary and spending to see their cash flow.</div></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /p-cashflow -->
 
 
   <!-- ── eLEARNING PANEL ── -->
@@ -5881,15 +5939,24 @@ function showAIError(msg, container) {
 // ─────────────────────────────────────────────
 function openMasterAdvisoryReport() {
   var rd = window.reportData || {};
-  var health = rd.health, na = rd.na, ret = rd.ret, edu = rd.edu;
+  var health = rd.health, na = rd.na, ret = rd.ret, edu = rd.edu, cf = rd.cf, tax = rd.tax;
+  var advisorName = ((document.getElementById('ag-user-name')||{}).textContent||'').trim();
   var clientName   = ((document.getElementById('csb-name')   ||{}).value||'').trim()||'Client';
   var clientAge    = ((document.getElementById('csb-age')    ||{}).value||'').trim();
   var clientIncome = ((document.getElementById('csb-income') ||{}).value||'')||((document.getElementById('fh-income')||{}).value||'');
   var dateStr = new Date().toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'});
   var fmt   = function(n){return 'S$'+Math.round(n||0).toLocaleString();};
   var fmtmo = function(n){return fmt(n)+'/mo';};
-  var sectCount = (health?1:0)+(na?1:0)+(ret?1:0)+(edu&&edu.children&&edu.children.length?1:0);
-  if (!sectCount) { alert('Please run at least one advisory tool (Financial Health, Need Analysis, Retirement, or Education) before generating the report.'); return; }
+  var sectCount = (health?1:0)+(na?1:0)+(ret?1:0)+(edu&&edu.children&&edu.children.length?1:0)+(cf?1:0)+(tax?1:0);
+  if (!sectCount) { alert('Please run at least one advisory tool (Financial Health, Need Analysis, Retirement, Education, Cash Flow or Tax Optimisation) before generating the report.'); return; }
+  var esc = function(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var strip = function(h){ return String(h||'').replace(/<[^>]+>/g,''); };
+  var secHd = function(t){ return '<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">'+t+'</div>'; };
+  var secBox = function(t, inner, cls){ return '<div class="rp-sec'+(cls?' '+cls:'')+'" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px 12px;margin-bottom:12px">'+secHd(t)+inner+'</div>'; };
+  var kpi = function(l, v, col){ return '<div style="background:#fff;border:1px solid #e5e7eb;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:2px">'+l+'</div><div style="font-size:11pt;font-weight:900;color:'+(col||'#1B2D4F')+'">'+v+'</div></div>'; };
+  var row = function(l, v, b){ return '<tr style="border-bottom:1px solid #f3f4f6'+(b?';font-weight:800;color:#1B2D4F':'')+'"><td style="padding:3px 6px">'+l+'</td><td style="padding:3px 6px;text-align:right">'+v+'</td></tr>'; };
+  var tbl = function(h, rows){ return '<table style="width:100%;border-collapse:collapse;font-size:7.5pt"><thead><tr style="border-bottom:1.5px solid #e5e7eb"><th style="text-align:left;padding:3px 6px;font-size:6.5pt;font-weight:700;text-transform:uppercase;color:#9ca3af">'+h[0]+'</th><th style="text-align:right;padding:3px 6px;font-size:6.5pt;font-weight:700;text-transform:uppercase;color:#9ca3af">'+h[1]+'</th></tr></thead><tbody>'+rows+'</tbody></table>'; };
+  var num = function(n){ return Math.round(n||0).toLocaleString(); };
 
   var gradeCol = {A:'#15803d',B:'#16a34a',C:'#ca8a04',D:'#ea580c',F:'#dc2626'};
   var covCol = function(c){return c>=1?'#15803d':c>=0.5?'#ca8a04':'#dc2626';};
@@ -6013,51 +6080,113 @@ function openMasterAdvisoryReport() {
       +'</div>';
   }
 
-  // Consolidated action plan
-  var actions = [];
+  // Cash flow section
+  var cfSec = '';
+  if (cf) {
+    var cfRows = row('Gross salary'+(cf.bonus>0?' and '+cf.bonusMonths+'-month bonus':''), num(cf.grossAnn))
+      + row('Less employee CPF', '−'+num(cf.eeAnn))
+      + row('Less income tax <span style="color:#9ca3af;font-size:6.5pt">('+esc(cf.taxSrc)+')</span>', '−'+num(cf.taxAnn))
+      + row('Take-home', num(cf.takeHomeAnn), true)
+      + row('Less cash spending'+(cf.cpfPaid>0?' (excluding '+fmtmo(cf.cpfPaid)+' paid from CPF)':''), '−'+num(cf.cashSpend*12))
+      + row('Annual cash surplus', num(cf.surplusAnn), true);
+    cfSec = secBox('5 \xB7 Cash Flow: your surplus, put to work',
+      '<div style="font-size:8pt;color:#374151;margin-bottom:8px">Your salary leaves about <strong>'+fmtmo(cf.surplusMo)+'</strong> after CPF, tax and spending'+(cf.bonusNet>0?', and your bonus adds about <strong>'+fmt(cf.bonusNet)+'</strong> a year after CPF':'')+'.'+(cf.isSep?'':' A further <strong>'+fmtmo(cf.eeMo+cf.erMo)+'</strong> goes into CPF from you and your employer.')+'</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">'
+      + kpi('Monthly surplus', fmt(cf.surplusMo), cf.surplusMo>=0?'#15803d':'#dc2626')
+      + kpi('Emergency fund', cf.efNow.toFixed(1)+' months', cf.efNow>=cf.efMonths?'#15803d':(cf.efNow>=3?'#ca8a04':'#dc2626'))
+      + kpi('Debt-servicing ratio', (cf.dsr*100).toFixed(1)+'%', cf.dsr<=0.35?'#15803d':(cf.dsr<=0.5?'#ca8a04':'#dc2626'))
+      + kpi('Loans outstanding', cf.loanBal>0?fmt(cf.loanBal):'—')
+      +'</div>'
+      + tbl(['Annual cash flow (estimated)','S$'], cfRows)
+      +'<div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin:10px 0 2px">How the surplus is used (S$ per month, bonus spread monthly)</div>'
+      +'<div style="font-size:9pt">'+cfBarsHtml(cf.phases, false)+'</div>'
+      +(cf.efShort>0?'<div style="font-size:7.5pt;color:#374151;margin-top:6px">Emergency fund: '+fmt(cf.cash)+' saved of a '+fmt(cf.efTarget)+' target ('+cf.efMonths+' months of cash spending)'+(cf.efYears>0?', filled in about '+cf.efYears+' year'+(cf.efYears>1?'s':'')+'.':'.')+'</div>':''), 'rp-break');
+  }
+
+  // Tax section
+  var taxSec = '';
+  if (tax) {
+    var tRows = row('Total income', num(tax.totalIncome))
+      + row('Less '+esc(tax.cpfLabel), '−'+num(tax.cpfRelief))
+      + (tax.donationDeduct>0?row('Less donations (250%)', '−'+num(tax.donationDeduct)):'')
+      + row('Less personal reliefs', '−'+num(tax.reliefsBefore))
+      + row('Chargeable income', num(tax.chargeableBefore), true)
+      + row('Tax'+(tax.rebBefore>0?' after rebate':''), num(tax.netBefore), true);
+    var relRows = tax.reliefs.map(function(r){ return row(esc(r.name), num(r.amount)); }).join('');
+    var levRows = tax.levers.map(function(r){ return row(esc(r.name), num(r.amount)); }).join('');
+    taxSec = secBox('6 \xB7 Income Tax: YA '+tax.ya+' (income earned in '+tax.incomeYear+')',
+      '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">'
+      + kpi('Tax payable now', fmt(tax.netBefore))
+      + kpi('With the plan', fmt(tax.netAfter), '#1B2D4F')
+      + kpi('Saving a year', tax.savings>0?fmt(tax.savings):'—', tax.savings>0?'#15803d':'#9ca3af')
+      + kpi('Top tax rate', tax.margBefore.toFixed(1)+'%')
+      +'</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+      +'<div>'+tbl(['How the tax is worked out','S$'], tRows)+'</div>'
+      +'<div>'+tbl(['Reliefs already claimed','S$'], relRows||row('None entered','—'))
+      +(levRows?'<div style="height:6px"></div>'+tbl(['Added in the plan','S$'], levRows):'')+'</div>'
+      +'</div>'
+      +(tax.wins&&tax.wins.length?'<div style="margin-top:7px;padding:6px 8px;background:#fff;border-radius:4px;border:1px solid #e5e7eb"><div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px">Ways to reduce tax further</div>'
+        + tax.wins.map(function(w){ return '<div style="font-size:7.5pt;color:#374151;padding:2px 0;border-bottom:1px solid #f3f4f6">• '+w+'</div>'; }).join('')+'</div>':'')
+      +(tax.qcrCount>0&&tax.qcrShare<1?'<div style="font-size:7pt;color:#6b7280;margin-top:5px">Child relief is '+(tax.qcrShare===0?'claimed by your spouse':'split with your spouse')+'. Compare who should claim it: the parent with the higher tax rate saves more.</div>':''));
+  }
+
+  // Your plan at a glance (editable)
+  var glance = [];
+  if (cf) glance.push('<b>Cash flow.</b> You have about '+fmtmo(cf.surplusMo)+' left each month after CPF, tax and spending'+(cf.bonusNet>0?', plus about '+fmt(cf.bonusNet)+' of bonus a year':'')+'.');
+  if (cf && cf.efShort>0) glance.push('<b>Emergency fund.</b> '+fmt(cf.cash)+' covers '+cf.efNow.toFixed(1)+' months of spending. The target is '+cf.efMonths+' months ('+fmt(cf.efTarget)+').');
+  if (na) {
+    var pg = []; if (na.lifeGap>0) pg.push('life '+fmt(na.lifeGap)); if (na.ciGap>0) pg.push('critical illness '+fmt(na.ciGap)); if (na.disGap>0) pg.push('disability income '+fmtmo(na.disGap));
+    glance.push(pg.length ? '<b>Protection.</b> Gaps to close: '+pg.join(', ')+'. Keep existing policies and add to them.' : '<b>Protection.</b> Your cover meets the benchmarks.');
+  }
+  if (ret) glance.push(ret.gap>0 ? '<b>Retirement.</b> You are '+Math.round(ret.covered*100)+'% funded today. About '+fmtmo(ret.pmtMid)+' at 6% a year closes the gap by age '+ret.retAge+'.' : '<b>Retirement.</b> On track for retirement at '+ret.retAge+'.');
+  var eduMo = (cf && cf.edu) ? cf.edu : (edu ? edu.totalInv : 0);
+  if (edu && edu.children && edu.children.length) glance.push('<b>Education.</b> '+fmtmo(eduMo)+' at 5% a year funds '+edu.children.map(function(c){return esc(c.name);}).join(' and ')+' (projected cost '+fmt(edu.totalProj)+').');
+  if (tax) glance.push('<b>Tax.</b> About '+fmt(tax.netBefore)+' for YA '+tax.ya+(tax.savings>0?'. The plan saves about '+fmt(tax.savings)+' a year.':'.'));
+  var summarySec = glance.length ? secBox('Your plan at a glance', '<ul class="rp-edit" contenteditable="true" style="padding-left:16px;font-size:8.5pt;color:#374151;line-height:1.6">'+glance.map(function(g){return '<li>'+g+'</li>';}).join('')+'</ul>') : '';
+
+  // Action plan (editable): seeded from every module, then edited by the advisor before printing
+  var acts = [];
+  var add = function(order, when, text){ acts.push({o:order, w:when, t:text}); };
   if (health) {
-    health.ratios.filter(function(r){return r.status==='red';}).forEach(function(r){actions.push({p:'high',t:r.name+': '+r.comment});});
-    health.ratios.filter(function(r){return r.status==='amber';}).forEach(function(r){actions.push({p:'med',t:r.name+': '+r.comment});});
+    health.ratios.filter(function(r){return r.status==='red';}).forEach(function(r){ add(2,'Within 30 days', esc(r.name)+': '+strip(r.comment)); });
+    health.ratios.filter(function(r){return r.status==='amber';}).forEach(function(r){ add(4,'Within 90 days', esc(r.name)+': '+strip(r.comment)); });
   }
   if (na) {
-    if (na.lifeGap>0) actions.push({p:'high',t:'Protection: Top up Life Cover by '+fmt(na.lifeGap)+' to meet the 10\xD7 income benchmark.'});
-    if (na.ciGap>0)   actions.push({p:'high',t:'Protection: Increase Critical Illness cover by '+fmt(na.ciGap)+'.'});
-    if (na.disGap>0)  actions.push({p:'high',t:'Protection: Set up Disability Income at '+fmtmo(na.disBenefit)+' — currently underprotected.'});
+    if (na.lifeGap>0) add(3,'Within 60 days','Add about '+fmt(na.lifeGap)+' of death / TPD cover (term cover, takaful first if preferred).');
+    if (na.ciGap>0)   add(3,'Within 60 days','Add about '+fmt(na.ciGap)+' of critical illness cover, including early stages.');
+    if (na.disGap>0)  add(3,'Within 60 days','Set up disability income of about '+fmtmo(na.disGap)+'.');
   }
-  if (ret&&ret.gap>0) actions.push({p:'med',t:'Retirement: Invest '+fmtmo(ret.pmtMid)+'/mo (assuming 6% p.a.) to close the retirement gap by age '+ret.retAge+'.'});
-  if (edu&&edu.totalInv>0) actions.push({p:'low',t:'Education: Start '+fmtmo(edu.totalInv)+'/mo investment @5% p.a. for '+edu.children.length+' child'+(edu.children.length>1?'ren':'')+' education fund.'});
-
-  var hi=actions.filter(function(a){return a.p==='high';}), me=actions.filter(function(a){return a.p==='med';}), lo=actions.filter(function(a){return a.p==='low';});
-  var actionSec = '';
-  if (actions.length) {
-    actionSec = '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px 12px;margin-bottom:12px">'
-      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">Consolidated Action Plan</div>'
-      +'<div style="display:grid;grid-template-columns:'+(hi.length&&(me.length||lo.length)?'1fr 1fr':'1fr')+';gap:10px">'
-      +(hi.length?'<div><div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#991b1b;margin-bottom:4px">⚠ IMMEDIATE — Act Now</div>'
-        +hi.map(function(a){return '<div style="font-size:7.5pt;color:#374151;padding:3px 0;border-bottom:1px solid #f3f4f6"><span style="color:#dc2626;font-weight:800">⚠ </span>'+a.t+'</div>';}).join('')+'</div>':'')
-      +((me.length||lo.length)?'<div>'
-        +(me.length?'<div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#92400e;margin-bottom:4px">→ SHORT-TERM — 6–12 Months</div>'
-          +me.map(function(a){return '<div style="font-size:7.5pt;color:#374151;padding:3px 0;border-bottom:1px solid #f3f4f6"><span style="color:#ca8a04;font-weight:800">→ </span>'+a.t+'</div>';}).join(''):'')
-        +(lo.length?'<div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#15803d;margin-top:'+(me.length?'8px':'0')+';margin-bottom:4px">✓ PLAN FOR — Future</div>'
-          +lo.map(function(a){return '<div style="font-size:7.5pt;color:#374151;padding:3px 0;border-bottom:1px solid #f3f4f6"><span style="color:#22c55e;font-weight:800">✓ </span>'+a.t+'</div>';}).join(''):'')
-        +'</div>':'')
-      +'</div></div>';
-  }
+  if (cf && cf.efShort>0) add(6,'Each bonus','Build the emergency fund to '+cf.efMonths+' months ('+fmt(cf.efTarget)+')'+(cf.efYears>0&&cf.bonusNet>0?' using the next '+cf.efYears+' bonus'+(cf.efYears>1?'es':''):'')+'.');
+  if (ret && ret.gap>0) add(4,'Within 90 days','Start retirement savings: '+(cf&&cf.retBase>0?fmtmo(cf.retBase)+' now from the surplus, rising as the plan frees up money. ':'')+'About '+fmtmo(ret.pmtMid)+' at 6% a year closes the gap by age '+ret.retAge+'.');
+  if (edu && eduMo>0) add(4,'Within 90 days','Start education savings of '+fmtmo(eduMo)+' at 5% a year for '+edu.children.map(function(c){return esc(c.name);}).join(' and ')+'.');
+  if (tax && tax.levers.length) add(5,'Before 31 Dec', tax.levers.map(function(l){return esc(l.name)+' '+fmt(l.amount);}).join(', ')+' to save about '+fmt(tax.savings)+' tax.');
+  else if (tax && tax.wins && tax.wins.length) add(5,'Before 31 Dec', strip(tax.wins[0])+'.');
+  if (cf && cf.carEnd>0) add(8,'In '+(new Date().getFullYear()+cf.carEnd),'When the car loan ends, move its '+fmtmo(cf.car)+' into retirement savings.');
+  add(7,'Every year','Review the plan together and step up contributions by about 3%.');
+  acts.sort(function(x,y){ return x.o-y.o; });
+  var actRow = function(w,t){ return '<tr><td class="rp-n"></td><td contenteditable="true" class="rp-edit rp-when">'+w+'</td><td contenteditable="true" class="rp-edit">'+t+'</td><td class="rp-no-print rp-del"><button onclick="this.closest(\'tr\').remove()" title="Remove">✕</button></td></tr>'; };
+  var actionSec = secBox('Action plan',
+    '<table class="rp-actions"><thead><tr><th style="width:22px">#</th><th style="width:110px">When</th><th>Action</th><th class="rp-no-print" style="width:24px"></th></tr></thead><tbody id="rp-actions">'
+    + acts.map(function(a){ return actRow(a.w, a.t); }).join('')
+    + '</tbody></table>'
+    + '<div class="rp-no-print" style="margin-top:6px"><button class="rp-add" onclick="rpAddAction()">+ Add action</button></div>', 'rp-break');
 
   var html = '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOUL Advisors — Comprehensive Advisory Report \xB7 '+dateStr+'</title>'
     +'<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
-    +'<style>*{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:\'Plus Jakarta Sans\',sans-serif;background:#fff;color:#1B2D4F;font-size:9pt;line-height:1.4}.rp-page{max-width:860px;margin:0 auto;padding:18px 22px}.rp-no-print{text-align:right;margin-bottom:14px}.rp-btn{background:#1B2D4F;color:white;border:none;padding:8px 20px;border-radius:5px;font-family:inherit;font-size:9pt;font-weight:600;cursor:pointer;letter-spacing:.03em}.rp-btn:hover{background:#2d4a7a}@media print{.rp-no-print{display:none!important}.rp-page{max-width:100%;padding:8px 12px}@page{size:A4;margin:.8cm}}</style>'
+    +'<style>*{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rp-edit:focus{outline:1.5px dashed #C9A86C;outline-offset:2px}.rp-edit:empty::before{content:attr(data-ph);color:#c0c4cc;font-weight:400}@media screen{.rp-edit:hover{background:#fffbeb}}.rp-actions{width:100%;border-collapse:collapse;font-size:8pt;counter-reset:act}.rp-actions th{text-align:left;padding:4px 6px;font-size:6.5pt;font-weight:700;text-transform:uppercase;color:#9ca3af;border-bottom:1.5px solid #e5e7eb}.rp-actions td{padding:5px 6px;border-bottom:1px solid #f3f4f6;vertical-align:top;color:#374151}.rp-actions tbody tr{counter-increment:act}.rp-n::before{content:counter(act);color:#9ca3af}.rp-when{font-weight:700;color:#1B2D4F!important}.rp-del button,.rp-add{background:none;border:1px solid #e5e7eb;border-radius:4px;color:#9ca3af;cursor:pointer;font-size:7.5pt;padding:2px 6px}.rp-add{color:#1B2D4F;padding:4px 10px}.rp-sec{break-inside:avoid}@media print{.rp-no-print{display:none!important}.rp-break{break-before:auto}}body{font-family:\'Plus Jakarta Sans\',sans-serif;background:#fff;color:#1B2D4F;font-size:9pt;line-height:1.4}.rp-page{max-width:860px;margin:0 auto;padding:18px 22px}.rp-no-print{text-align:right;margin-bottom:14px}.rp-btn{background:#1B2D4F;color:white;border:none;padding:8px 20px;border-radius:5px;font-family:inherit;font-size:9pt;font-weight:600;cursor:pointer;letter-spacing:.03em}.rp-btn:hover{background:#2d4a7a}@media print{.rp-no-print{display:none!important}.rp-page{max-width:100%;padding:8px 12px}@page{size:A4;margin:.8cm}}</style>'
+    +'<script>function rpAddAction(){var tb=document.getElementById("rp-actions");var tr=document.createElement("tr");tr.innerHTML=\'<td class="rp-n"></td><td contenteditable="true" class="rp-edit rp-when" data-ph="When"></td><td contenteditable="true" class="rp-edit" data-ph="Describe the action"></td><td class="rp-no-print rp-del"><button onclick="this.closest(&quot;tr&quot;).remove()" title="Remove">✕</button></td>\';tb.appendChild(tr);tr.children[1].focus();}<\/script>'
     +'</head><body><div class="rp-page">'
-    +'<div class="rp-no-print"><button class="rp-btn" onclick="window.print()">🖸 Print / Save PDF</button></div>'
+    +'<div class="rp-no-print" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:8pt;color:#6b7280">Click any text in <b>Your plan at a glance</b> or the <b>Action plan</b> to edit it before printing.</span><button class="rp-btn" onclick="window.print()">🖸 Print / Save PDF</button></div>'
     +'<div style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:2.5px solid #1B2D4F;margin-bottom:12px">'
     +'<div style="display:flex;align-items:center;gap:10px"><div style="width:36px;height:36px;background:#1B2D4F;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#C9A86C;font-weight:900;font-size:12px;letter-spacing:-.5px">SA</div><div><div style="font-size:14pt;font-weight:800;color:#1B2D4F;letter-spacing:-.5px;line-height:1.1">SOUL ADVISORS</div><div style="font-size:7pt;color:#6b7280;margin-top:1px">Prudential Singapore Financial Advisory</div></div></div>'
     +'<div style="text-align:right"><div style="font-size:7pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9ca3af">Comprehensive Advisory Report</div><div style="font-size:11pt;font-weight:800;color:#1B2D4F">'+dateStr+'</div></div>'
     +'</div>'
     +'<div style="padding:8px 12px;background:#faf9f7;border-left:3px solid #C9A86C;border-radius:0 4px 4px 0;font-size:8.5pt;color:#374151;line-height:1.6;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">'
     +'<div><strong style="color:#1B2D4F;font-size:10pt">'+clientName+'</strong>'+(clientAge?' &nbsp;\xB7&nbsp; Age '+clientAge:'')+(clientIncome?' &nbsp;\xB7&nbsp; S$'+Math.round(parseFloat(clientIncome)||0).toLocaleString()+'/mo income':'')+'</div>'
-    +'<div style="font-size:8pt;color:#9ca3af">'+sectCount+' of 4 areas assessed</div>'
+    +'<div style="font-size:8pt;color:#9ca3af">'+(advisorName?'Prepared by '+esc(advisorName)+' \xB7 ':'')+sectCount+' of 6 areas assessed</div>'
     +'</div>'
-    + statusBar + healthSec + protSec + retSec + eduSec + actionSec
+    + statusBar + summarySec + healthSec + protSec + retSec + eduSec + cfSec + taxSec + actionSec
     +'<div style="margin-top:12px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:6.5pt;color:#9ca3af;line-height:1.5"><strong>Important Notice:</strong> This report is for educational and advisory discussion purposes only. It is based on information provided during this session and does not constitute formal financial advice, a suitability assessment, or any guarantee of outcome. All projections are illustrative. Any recommendation must be supported by a full Fact Find, product illustrations, and Prudential Singapore suitability requirements. Prudential Singapore Ltd (UEN: 199002477Z).'
     +'<div style="display:flex;justify-content:space-between;margin-top:5px"><span>SOUL Advisors \xB7 Prudential Singapore \xB7 <strong>Not for independent distribution</strong></span><span>Generated '+dateStr+' \xB7 '+sectCount+' modules</span></div>'
     +'</div></div></body></html>';
@@ -7721,7 +7850,158 @@ function taxCalc() {
       + (ptrCarryFwd > 0 ? ' Unused PTR <b>' + fmt(ptrCarryFwd) + '</b> carries forward to YA' + (taxYearInfo.ya + 1) + ' — or transfer to spouse.' : ' Fully utilised this YA.')
       + ' PTR is a one-off rebate ($5k 1st child · $10k 2nd · $20k 3rd+) that offsets actual tax payable with no income cap.</div>';
   }
-  res.innerHTML = kpi + capWarning + comp + margNote + ptrHtml + srsHtml + srsProjectionHtml + cpfTopHtml + donationHtml + wmcrHtml + winsHtml + dirHtml + sepHtml;
+  var _rl = function(list){ return list.filter(function(x){ return x[1] > 0; }).map(function(x){ return { name: x[0], amount: x[1] }; }); };
+  window.reportData = window.reportData || {};
+  window.reportData.tax = {
+    ya: taxYearInfo.ya, incomeYear: taxYearInfo.incomeYear, totalIncome: totalIncome, cpfRelief: cpfRelief, cpfLabel: empType === 'sep' ? 'MediSave relief' : 'CPF relief',
+    assessable: assessable, reliefsBefore: totalReliefsBefore, reliefsAfter: totalReliefsOpt, donationDeduct: donationDeduct,
+    chargeableBefore: chargeableBefore, chargeableAfter: chargeableAfter, grossBefore: taxBefore, grossAfter: taxAfter,
+    rebBefore: rebBefore, rebAfter: rebAfter, ptrApplied: ptrApplied, netBefore: netBefore, netAfter: netAfter, savings: savings,
+    margBefore: margBefore, margAfter: margAfter,
+    reliefs: _rl([['Earned income relief', eir], ['Child relief (QCR)' + (qcrShare === 0.5 ? ', split with spouse' : ''), qcr], ['NSman relief', nsmanAmt], ['Spouse relief', spouseRel], ['Parent relief', parentRel], ['Life insurance relief', lifeIns], ["Working mother's child relief", wmcr], ['Handicapped sibling relief', hcapSibling], ['NSman wife / parent relief', nsmanFam], ['Grandparent caregiver relief', gpcrAmt]]),
+    levers: _rl([['SRS contribution', srs], ['CPF cash top-up (self)', cpfTopSelf], ['CPF cash top-up (family)', cpfTopFam], ['Donations to IPCs (250%)', donationDeduct]]),
+    wins: wins.slice(), qcrShare: qcrShare, qcrCount: qcrCount
+  };
+  var _taxBtn = '<div style="text-align:right;margin-top:1rem"><button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button></div>';
+  res.innerHTML = kpi + capWarning + comp + margNote + ptrHtml + srsHtml + srsProjectionHtml + cpfTopHtml + donationHtml + wmcrHtml + winsHtml + dirHtml + sepHtml + _taxBtn;
+  if (document.getElementById('p-cashflow') && document.getElementById('p-cashflow').classList.contains('active')) cfCalc();
+}
+
+// CASH FLOW CALCULATOR
+// ─────────────────────────────────────────────
+// Employer CPF rate (wages above $750/mo), 2026
+function cpfEmployerRate(age) {
+  if (age <= 55) return 0.17;
+  if (age <= 60) return 0.16;
+  if (age <= 65) return 0.125;
+  if (age <= 70) return 0.09;
+  return 0.075;
+}
+
+var CF_COLOURS = { protection: '#1B2D4F', education: '#B8975A', retirement: '#3B7EA8', emergency: '#8FA89A' };
+
+// Monthly surplus split into phases: bonus fills the emergency fund first, then goes to retirement;
+// the car loan repayment joins retirement once the loan ends.
+function cfBuildPhases(o) {
+  var noBonus = o.bonusNet <= 0;
+  var retBase = o.surplusMo - o.prot - o.edu;
+  var efYears = 0;
+  if (o.efShort > 0) {
+    if (!noBonus) efYears = Math.ceil(o.efShort / o.bonusNet);
+    else if (retBase > 0) efYears = Math.ceil(o.efShort / (retBase * 12));
+  }
+  var carEnd = (o.car > 0 && o.carYrs > 0) ? Math.ceil(o.carYrs) : 0;
+  var cuts = [0];
+  if (efYears > 0) cuts.push(efYears);
+  if (carEnd > 0 && cuts.indexOf(carEnd) === -1) cuts.push(carEnd);
+  cuts.sort(function(a,b){ return a-b; });
+  var phases = [];
+  for (var i = 0; i < cuts.length; i++) {
+    var st = cuts[i], en = i + 1 < cuts.length ? cuts[i+1] : null;
+    var efOn = st < efYears, carDone = carEnd > 0 && st >= carEnd;
+    var emergency = 0, retirement = retBase;
+    if (efOn) { if (noBonus) { emergency = Math.max(retBase, 0); retirement = Math.min(retBase, 0); } else emergency = o.bonusNet / 12; }
+    else if (!noBonus) retirement += o.bonusNet / 12;
+    if (carDone) retirement += o.car;
+    var label = en === null ? ('Year ' + (st + 1) + ' on') : (en - st === 1 ? ('Year ' + (st + 1)) : ('Years ' + (st + 1) + '–' + en));
+    if (cuts.length === 1) label = 'Each month';
+    phases.push({ label: label, protection: o.prot, education: o.edu, retirement: retirement, emergency: emergency });
+  }
+  return { phases: phases, efYears: efYears, carEnd: carEnd, retBase: retBase };
+}
+
+// Shared bar chart (used in the tab and in the report)
+function cfBarsHtml(phases, dark) {
+  var fmt = function(n){ return Math.round(n).toLocaleString(); };
+  var keys = ['protection', 'education', 'retirement', 'emergency'];
+  var names = { protection: 'Protection', education: 'Education', retirement: 'Retirement', emergency: 'Emergency fund (from bonus)' };
+  var max = 0;
+  phases.forEach(function(p){ var t = 0; keys.forEach(function(k){ t += Math.max(p[k], 0); }); if (t > max) max = t; });
+  if (max <= 0) return '';
+  var txt = dark ? 'rgba(255,255,255,0.7)' : '#6b7280';
+  var html = '';
+  phases.forEach(function(p) {
+    var t = 0; keys.forEach(function(k){ t += Math.max(p[k], 0); });
+    html += '<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><div style="width:74px;font-size:0.72em;color:' + txt + ';text-align:right;flex-shrink:0">' + p.label + '</div><div style="flex:1;display:flex;align-items:center"><div style="display:flex;width:' + (t / max * 82).toFixed(1) + '%;height:22px;border-radius:3px;overflow:hidden">';
+    keys.forEach(function(k){ var v = Math.max(p[k], 0); if (v > 0) html += '<div title="' + names[k] + '" style="flex:' + v + ';background:' + CF_COLOURS[k] + ';color:#fff;font-size:0.7em;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap">' + (v / t > 0.09 ? fmt(v) : '') + '</div>'; });
+    html += '</div><div style="font-size:0.72em;color:' + txt + ';margin-left:8px;white-space:nowrap">S$' + fmt(t) + '/mo</div></div></div>';
+  });
+  html += '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:0.68em;color:' + txt + '">';
+  keys.forEach(function(k){ html += '<span style="display:inline-flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:' + CF_COLOURS[k] + ';display:inline-block"></span>' + names[k] + '</span>'; });
+  return html + '</div>';
+}
+
+function cfCalc() {
+  var res = document.getElementById('cf-results');
+  if (!res) return;
+  var g = function(id){ var e = document.getElementById(id); return e ? (parseFloat(e.value) || 0) : 0; };
+  var blank = function(id){ var e = document.getElementById(id); return !e || e.value.trim() === ''; };
+  var fmt = function(n){ return (n < 0 ? '−' : '') + 'S$' + Math.round(Math.abs(n)).toLocaleString(); };
+  var age = g('cf-age') || 35, salary = g('cf-salary'), bonusMonths = blank('cf-bonus') ? 0 : g('cf-bonus');
+  var spend = g('cf-spend'), cpfPaid = g('cf-cpf-paid'), loanPay = g('cf-loan-pay'), loanBal = g('cf-loan-bal');
+  var car = g('cf-car'), carYrs = g('cf-car-yrs'), cash = g('cf-cash'), efMonths = blank('cf-ef-months') ? 6 : g('cf-ef-months');
+  var prot = g('cf-protection');
+  var rd = window.reportData = window.reportData || {};
+  var eduAuto = (rd.edu && rd.edu.totalInv) || 0;
+  var eduEl = document.getElementById('cf-education');
+  if (eduEl) eduEl.placeholder = eduAuto ? Math.round(eduAuto) + ' (Education tab)' : '0';
+  var edu = blank('cf-education') ? eduAuto : g('cf-education');
+  if (!salary) { res.innerHTML = '<div class="sp-empty">Enter the client\'s salary and spending to see their cash flow.</div>'; rd.cf = null; return; }
+
+  // CPF (2026 rules). Self-employed clients have no employee/employer CPF here.
+  var isSep = !!window.clientIsSep;
+  var eeRate = isSep ? 0 : cpfEmployeeRate(age, 2026), erRate = isSep ? 0 : cpfEmployerRate(age);
+  var owMo = Math.min(salary, CPF_OW_CEIL), bonus = salary * bonusMonths;
+  var awSub = Math.min(bonus, Math.max(102000 - owMo * 12, 0));
+  var eeMo = owMo * eeRate, erMo = owMo * erRate, eeBonus = awSub * eeRate;
+  var eeAnn = eeMo * 12 + eeBonus, grossAnn = salary * 12 + bonus;
+
+  // Income tax: entered → Tax Optimisation (same income) → estimate
+  var t = rd.tax, taxAnn, taxSrc;
+  if (!blank('cf-tax')) { taxAnn = g('cf-tax'); taxSrc = 'as entered'; }
+  else if (t && Math.abs(t.totalIncome - grossAnn) < 1) { taxAnn = t.netBefore; taxSrc = 'from Tax Optimisation, YA ' + t.ya + ', after reliefs'; }
+  else { var _eir = age < 55 ? 1000 : (age < 60 ? 6000 : 8000); taxAnn = calcSgTax(Math.max(grossAnn - Math.min(eeAnn, 37740) - _eir, 0)); taxSrc = 'estimate with earned income and CPF relief only. Run Tax Optimisation for the client\'s other reliefs'; }
+
+  var cashSpend = Math.max(spend - cpfPaid, 0);
+  var takeHomeMo = salary - eeMo - taxAnn / 12, surplusMo = takeHomeMo - cashSpend;
+  var bonusNet = bonus - eeBonus;
+  var takeHomeAnn = grossAnn - eeAnn - taxAnn, surplusAnn = takeHomeAnn - cashSpend * 12;
+  var efTarget = cashSpend * efMonths, efNow = cashSpend > 0 ? cash / cashSpend : 0, efShort = Math.max(efTarget - cash, 0);
+  var dsr = salary > 0 ? loanPay / salary : 0;
+  var plan = cfBuildPhases({ surplusMo: surplusMo, prot: prot, edu: edu, bonusNet: bonusNet, efShort: efShort, car: car, carYrs: carYrs });
+
+  rd.cf = { age: age, salary: salary, bonusMonths: bonusMonths, bonus: bonus, grossAnn: grossAnn, eeAnn: eeAnn, eeMo: eeMo, erMo: erMo, taxAnn: taxAnn, taxSrc: taxSrc,
+    takeHomeAnn: takeHomeAnn, takeHomeMo: takeHomeMo, spend: spend, cpfPaid: cpfPaid, cashSpend: cashSpend, surplusMo: surplusMo, surplusAnn: surplusAnn, bonusNet: bonusNet,
+    cash: cash, efMonths: efMonths, efTarget: efTarget, efNow: efNow, efShort: efShort, efYears: plan.efYears, loanPay: loanPay, loanBal: loanBal, dsr: dsr,
+    car: car, carYrs: carYrs, carEnd: plan.carEnd, prot: prot, edu: edu, retBase: plan.retBase, phases: plan.phases, isSep: isSep };
+
+  var efCol = efNow >= efMonths ? '#4caf50' : (efNow >= 3 ? 'var(--accent)' : '#ef5350');
+  var dsrCol = dsr <= 0.35 ? '#4caf50' : (dsr <= 0.5 ? 'var(--accent)' : '#ef5350');
+  var html = '<div class="ret-kpi-grid" style="grid-template-columns:repeat(4,1fr)">'
+    + '<div class="ret-kpi"><div class="ret-kpi-lbl">Monthly Surplus</div><div class="ret-kpi-val" style="color:' + (surplusMo >= 0 ? '#4caf50' : '#ef5350') + '">' + fmt(surplusMo) + '</div></div>'
+    + '<div class="ret-kpi"><div class="ret-kpi-lbl">Bonus after CPF / yr</div><div class="ret-kpi-val">' + fmt(bonusNet) + '</div></div>'
+    + '<div class="ret-kpi"><div class="ret-kpi-lbl">Emergency Fund</div><div class="ret-kpi-val" style="color:' + efCol + '">' + efNow.toFixed(1) + ' mo</div></div>'
+    + '<div class="ret-kpi"><div class="ret-kpi-lbl">Debt-Servicing Ratio</div><div class="ret-kpi-val" style="color:' + dsrCol + '">' + (dsr * 100).toFixed(1) + '%</div></div>'
+    + '</div>';
+  html += '<table class="edu-table" style="margin-top:1rem"><thead><tr><th>Annual cash flow (estimated)</th><th style="text-align:right">S$</th></tr></thead><tbody>'
+    + '<tr><td>Gross salary' + (bonus > 0 ? ' and ' + bonusMonths + '-month bonus' : '') + '</td><td style="text-align:right">' + Math.round(grossAnn).toLocaleString() + '</td></tr>'
+    + '<tr><td>Less employee CPF</td><td style="text-align:right">−' + Math.round(eeAnn).toLocaleString() + '</td></tr>'
+    + '<tr><td>Less income tax <span style="font-size:0.68rem;opacity:0.55">(' + taxSrc + ')</span></td><td style="text-align:right">−' + Math.round(taxAnn).toLocaleString() + '</td></tr>'
+    + '<tr style="font-weight:600"><td>Take-home</td><td style="text-align:right">' + Math.round(takeHomeAnn).toLocaleString() + '</td></tr>'
+    + '<tr><td>Less cash spending' + (cpfPaid > 0 ? ' (excluding ' + fmt(cpfPaid) + '/mo paid from CPF)' : '') + '</td><td style="text-align:right">−' + Math.round(cashSpend * 12).toLocaleString() + '</td></tr>'
+    + '<tr style="font-weight:600;color:var(--accent)"><td>Annual cash surplus</td><td style="text-align:right">' + Math.round(surplusAnn).toLocaleString() + '</td></tr>'
+    + '</tbody></table>';
+  if (!isSep) html += '<div class="al-hint" style="margin-top:0.5rem">A further <b>' + fmt(eeMo + erMo) + '/mo</b> goes into CPF from the client (' + fmt(eeMo) + ') and employer (' + fmt(erMo) + ').</div>';
+  html += '<div class="ret-section-hdr-out" style="margin-top:1rem">How the surplus is used (S$ per month, bonus spread monthly)</div>' + cfBarsHtml(plan.phases, true);
+  var notes = [];
+  if (surplusMo < 0) notes.push('⚠️ Spending is <b>' + fmt(-surplusMo) + '/mo</b> more than take-home pay. Review spending before adding new commitments.');
+  else if (plan.retBase < 0) notes.push('⚠️ Protection and education (' + fmt(prot + edu) + '/mo) are more than the monthly surplus (' + fmt(surplusMo) + '). Phase them in, or use part of the bonus.');
+  if (efShort > 0) notes.push('Emergency fund: ' + fmt(cash) + ' of a ' + fmt(efTarget) + ' target (' + efMonths + ' months of cash spending). ' + (plan.efYears > 0 ? 'Filled in about ' + plan.efYears + ' year' + (plan.efYears > 1 ? 's' : '') + (bonusNet > 0 ? ' using the bonus.' : ' from the monthly surplus.') : 'No surplus to fill it yet.'));
+  if (plan.carEnd > 0) notes.push('Car loan of ' + fmt(car) + '/mo ends in about ' + plan.carEnd + ' year' + (plan.carEnd > 1 ? 's' : '') + '; it then goes to retirement.');
+  if (dsr > 0.35) notes.push('Debt-servicing ratio is above 35%. Lenders and MAS guidelines treat this as stretched.');
+  if (notes.length) html += '<div style="margin-top:0.8rem">' + notes.map(function(n){ return '<div class="al-hint" style="margin:0.25rem 0">' + n + '</div>'; }).join('') + '</div>';
+  html += '<div style="text-align:right;margin-top:1rem"><button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button></div>';
+  res.innerHTML = html;
 }
 
 // NEED ANALYSIS CALCULATOR
@@ -7909,6 +8189,11 @@ function csbApply() {
   var age    = document.getElementById('csb-age').value;
   var income = document.getElementById('csb-income').value;
   var retire = document.getElementById('csb-retire').value;
+  // Cash Flow
+  var _exp = document.getElementById('csb-expenses') ? document.getElementById('csb-expenses').value : '';
+  if (age    && document.getElementById('cf-age'))    document.getElementById('cf-age').value    = age;
+  if (income && document.getElementById('cf-salary')) document.getElementById('cf-salary').value = income;
+  if (_exp   && document.getElementById('cf-spend'))  document.getElementById('cf-spend').value  = _exp;
   // Retirement Gap
   if (age    && document.getElementById('ret-age'))    document.getElementById('ret-age').value    = age;
   if (retire && document.getElementById('ret-retage')) document.getElementById('ret-retage').value = retire;
