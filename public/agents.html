@@ -5299,10 +5299,16 @@ function fRenderKPIs(meta, funds) {
   if (el('fk-avg'))   animateNum(el('fk-avg'),   meta.avgReturn1Y*100, {suffix:'%', decimals:1, duration:850});
   if (el('fk-top') && top) el('fk-top').textContent = `${cleanName(top.name).substring(0,28)}… ${(top.performance['1y']*100).toFixed(1)}%`;
 
-  // Live price badge
+  // Live price badge: prices are published 1–2 business days after the pricing date,
+  // so anything older than 6 days means the daily update has stopped
+  const priceAge = fPriceAgeDays(meta.priceDate);
+  const pricesStale = meta.pricesLive && priceAge != null && priceAge > 6;
   const badge = el('f-price-badge');
   if (badge) {
-    if (meta.pricesLive && meta.priceDate) {
+    if (pricesStale) {
+      badge.style.display = '';
+      badge.innerHTML = `<span class="f-stale-badge">! Prices as of ${meta.priceDate} (${priceAge} days old). The daily update may have stopped; check prices with Prudential before quoting.</span>`;
+    } else if (meta.pricesLive && meta.priceDate) {
       badge.style.display = '';
       badge.innerHTML = `<span class="f-live-badge"><span class="f-live-dot"></span>Live NAV prices · Updated ${meta.priceDate}</span>`;
     } else {
@@ -5315,9 +5321,19 @@ function fRenderKPIs(meta, funds) {
   const footer = el('f-footer-note');
   if (footer) {
     const dateStr = meta.priceDate || meta.dataAsOf || '';
-    const liveNote = meta.pricesLive ? `<span style="color:#6ee7b7">● Live prices as of ${dateStr}</span>` : `Factsheet data as of ${dateStr}`;
+    const liveNote = pricesStale ? `<span style="color:#fcd34d">! Prices as of ${dateStr}, not updated since</span>` : meta.pricesLive ? `<span style="color:#6ee7b7">● Live prices as of ${dateStr}</span>` : `Factsheet data as of ${dateStr}`;
     footer.innerHTML = `Data sourced from Prudential Singapore · ${liveNote} · <a href="/funds" style="color:var(--accent);text-decoration:none;" target="_blank">Full dashboard ↗</a> · <a href="/api/funds" style="color:var(--accent);text-decoration:none;" target="_blank">JSON API ↗</a>`;
   }
+}
+
+// Days since a price date like "08-Dec-2026" (null if it can't be read)
+function fPriceAgeDays(str) {
+  const m = /^(\d{1,2})-([A-Za-z]{3})[A-Za-z]*-(\d{4})$/.exec((str || '').trim());
+  if (!m) return null;
+  const mon = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase());
+  if (mon < 0) return null;
+  const d = new Date(+m[3], mon, +m[1]);
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
 }
 
 // ─────────────────────────────────────────────
