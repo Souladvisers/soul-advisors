@@ -1687,6 +1687,74 @@ body.csb-session-on .csb-hide-field { display: none !important; }
 .fr-cbox-row { display:flex; align-items:center; gap:0.5rem; }
 .fr-cbox-row input[type=checkbox] { accent-color:var(--accent); width:14px; height:14px; cursor:pointer; }
 .fr-cbox-row label { font-size:0.76rem; color:rgba(255,255,255,0.65); cursor:pointer; }
+
+/* ── CLIENT OVERVIEW (private-bank style, same look in dark and light mode) ── */
+.ov-wrap { max-width: 1080px; margin: 0 auto; padding: 1.2rem 1.4rem 3rem; }
+.ov-bar { display:flex; justify-content:space-between; align-items:center; gap:.8rem; margin-bottom:1rem; flex-wrap:wrap; }
+.ov-bar-title { font-family:'Lora',serif; font-size:1.25rem; font-weight:600; }
+.ov-bar-sub { font-size:.72rem; opacity:.55; margin-top:.15rem; }
+.ov-btn { background:var(--accent); color:#0b0f17; border:none; border-radius:8px; padding:.55rem 1.1rem; font-family:inherit; font-weight:700; font-size:.78rem; cursor:pointer; }
+.ov-btn.ghost { background:transparent; color:inherit; border:1px solid var(--border-mid); font-weight:600; }
+.ov-layout { display:grid; grid-template-columns: 1fr 270px; gap:1rem; align-items:start; }
+@media (max-width: 980px) { .ov-layout { grid-template-columns: 1fr; } }
+.ov-edit { background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:1rem; }
+.ov-edit-title { font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; opacity:.6; margin-bottom:.6rem; font-weight:700; }
+.ov-edit .al-field { margin-bottom:.55rem; }
+.ov-edit .al-hint { font-size:.62rem; }
+
+.ov-paper { background:#FAF8F3; color:#1B2D4F; border-radius:14px; padding:2.2rem 2.4rem; box-shadow:0 8px 30px rgba(0,0,0,.25); font-size:14px; line-height:1.5; }
+body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
+.ov-paper .ov-muted { color:#6B7280 !important; }
+.ov-paper .ov-gold { color:#8A6E3A !important; }
+.ov-paper .ov-green { color:#1F7A4D !important; }
+.ov-paper .ov-amber { color:#9A6400 !important; }
+.ov-paper .ov-red { color:#B42318 !important; }
+.ov-paper .ov-white { color:#ffffff !important; }
+.ov-head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1px solid #E5DFD3; padding-bottom:1rem; margin-bottom:1.6rem; gap:1rem; flex-wrap:wrap; }
+.ov-kicker { font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; }
+.ov-name { font-family:'Lora',serif; font-size:30px; font-weight:600; line-height:1.15; margin-top:.25rem; }
+.ov-sec { margin-bottom:2rem; break-inside:avoid; }
+.ov-sec-num { font-family:'Lora',serif; font-size:13px; font-weight:600; }
+.ov-h2 { font-family:'Lora',serif; font-size:21px; font-weight:600; margin:.1rem 0 .3rem; }
+.ov-lead { font-size:14px; margin-bottom:1rem; max-width:62ch; }
+.ov-hero { display:flex; gap:2.4rem; flex-wrap:wrap; margin-bottom:1.1rem; }
+.ov-hero-lbl { font-size:11px; text-transform:uppercase; letter-spacing:.1em; font-weight:700; }
+.ov-hero-val { font-family:'Lora',serif; font-size:34px; font-weight:600; line-height:1.1; }
+.ov-hero-sub { font-size:12px; }
+.ov-stack { display:flex; height:16px; border-radius:4px; overflow:hidden; margin:.4rem 0 .5rem; background:#EDE8DE; }
+.ov-stack > div { height:100%; }
+.ov-legend { display:flex; flex-wrap:wrap; gap:.35rem 1.2rem; font-size:12px; }
+.ov-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:.35rem; vertical-align:-1px; }
+.ov-table { width:100%; border-collapse:collapse; font-size:13px; margin-top:.9rem; }
+.ov-table td, .ov-table th { padding:.42rem .2rem; border-bottom:1px solid #ECE6DA; text-align:left; }
+.ov-table th { font-size:11px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
+.ov-table .r { text-align:right; font-variant-numeric:tabular-nums; }
+.ov-table tr.tot td { font-weight:700; border-bottom:none; border-top:1.5px solid #1B2D4F; }
+.ov-goals { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:.9rem; }
+.ov-goal { background:#ffffff; border:1px solid #E5DFD3; border-radius:10px; padding:1rem 1.05rem; display:flex; flex-direction:column; gap:.35rem; }
+.ov-goal-top { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; }
+.ov-goal-name { font-family:'Lora',serif; font-size:16px; font-weight:600; }
+.ov-pill { font-size:11px; font-weight:700; white-space:nowrap; }
+.ov-track { height:8px; background:#EDE8DE; border-radius:4px; overflow:hidden; }
+.ov-track > div { height:100%; border-radius:4px; }
+.ov-goal-line { font-size:12.5px; }
+.ov-goal-open { margin-top:auto; padding-top:.35rem; font-size:12px; font-weight:700; cursor:pointer; background:none; border:none; text-align:left; padding-left:0; font-family:inherit; }
+.ov-mini { display:grid; grid-template-columns:92px 1fr 42px; gap:.45rem; align-items:center; font-size:12px; }
+.ov-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.6rem; margin-bottom:.8rem; }
+.ov-flow div b { display:block; font-family:'Lora',serif; font-size:20px; font-weight:600; }
+.ov-flow div span { font-size:11px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
+.ov-steps { list-style:none; padding:0; margin:0; counter-reset:ovs; }
+.ov-steps li { counter-increment:ovs; display:grid; grid-template-columns:28px 110px 1fr; gap:.4rem; padding:.55rem 0; border-bottom:1px solid #ECE6DA; font-size:13.5px; }
+.ov-steps li::before { content:counter(ovs); font-family:'Lora',serif; font-weight:600; color:#8A6E3A !important; }
+.ov-steps .w { font-weight:700; font-size:12px; }
+.ov-assume { font-size:11.5px; border-top:1px solid #E5DFD3; padding-top:.9rem; line-height:1.6; }
+.ov-empty { font-size:13px; padding:.8rem 1rem; background:#F3EFE7; border-radius:8px; }
+/* Present mode: the paper fills the screen, inputs and app chrome are hidden */
+#ov-present { position:fixed; inset:0; z-index:9999; background:#EFEBE3; overflow:auto; padding:2.2rem 1rem 3rem; }
+#ov-present .ov-paper { max-width:980px; margin:0 auto; box-shadow:0 10px 40px rgba(27,45,79,.15); font-size:15px; }
+#ov-present .ov-goal-open { display:none; }
+#ov-present-close { position:fixed; top:14px; right:18px; z-index:10000; background:#1B2D4F; color:#fff !important; border:none; border-radius:20px; padding:.45rem 1rem; font-family:inherit; font-size:.78rem; font-weight:600; cursor:pointer; }
+@media print { body.ov-printing > *:not(#ov-present) { display:none !important; } #ov-present { position:static; padding:0; background:#fff; } #ov-present-close { display:none; } #ov-present .ov-paper { box-shadow:none; } }
 </style>
 </head>
 <body>
@@ -1770,6 +1838,11 @@ body.csb-session-on .csb-hide-field { display: none !important; }
 
       <hr class="ag-nav-sep">
       <div class="ag-nav-section">Advisory</div>
+
+      <button class="ag-navitem" onclick="switchAgentTab('overview',this)" data-nav="overview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Client Overview
+      </button>
 
       <button class="ag-navitem" onclick="switchAgentTab('needanalysis',this)">
         <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -2497,6 +2570,31 @@ body.csb-session-on .csb-hide-field { display: none !important; }
   </div><!-- /p-singleprem -->
 
   <!-- ── NEED ANALYSIS PANEL ── -->
+  <!-- ── CLIENT OVERVIEW ── -->
+  <div class="ag-panel" id="p-overview">
+    <div class="ov-wrap">
+      <div class="ov-bar">
+        <div><div class="ov-bar-title">Client Overview</div><div class="ov-bar-sub">One page that pulls together every tool you have run for this client. Run the tools first, then present from here.</div></div>
+        <div style="display:flex;gap:.5rem"><button class="ov-btn ghost" onclick="ovRender()">Refresh</button><button class="ov-btn" onclick="ovPresent()">Present to client ↗</button></div>
+      </div>
+      <div class="ov-layout">
+        <div id="ov-paper-host"></div>
+        <div class="ov-edit">
+          <div class="ov-edit-title">Balance sheet</div>
+          <div class="al-hint" style="margin-bottom:.6rem">Blank fields use figures from the other tools. Type a value to override.</div>
+          <div class="al-field"><label class="al-label">Cash &amp; deposits</label><input class="al-input" type="number" id="ov-cash" oninput="ovRender()"></div>
+          <div class="al-field"><label class="al-label">Investments &amp; policy values</label><input class="al-input" type="number" id="ov-inv" oninput="ovRender()"></div>
+          <div class="al-field"><label class="al-label">CPF (OA + SA/RA + MA)</label><input class="al-input" type="number" id="ov-cpf" oninput="ovRender()"></div>
+          <div class="al-field"><label class="al-label">Property (market value)</label><input class="al-input" type="number" id="ov-property" placeholder="0" oninput="ovRender()"></div>
+          <div class="al-field"><label class="al-label">Business &amp; private holdings</label><input class="al-input" type="number" id="ov-business" placeholder="0" oninput="ovRender()"></div>
+          <div class="al-field"><label class="al-label">Other assets (gold, art, vehicles)</label><input class="al-input" type="number" id="ov-other" oninput="ovRender()"></div>
+          <div class="al-field"><label class="al-label">Loans outstanding</label><input class="al-input" type="number" id="ov-loans" oninput="ovRender()"></div>
+          <div class="al-field"><label class="al-label">Monthly spending</label><input class="al-input" type="number" id="ov-spend" oninput="ovRender()"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="ag-panel" id="p-needanalysis">
     <div class="sp-wrap">
       <div class="sp-grid">
@@ -4126,6 +4224,185 @@ function showApp(member) {
   loadFunds();
 }
 
+// ─────────────────────────────────────────────
+// CLIENT OVERVIEW: one-page summary in the order leading planners present
+// (where you stand → goals → cash flow → next steps → assumptions)
+// ─────────────────────────────────────────────
+function ovVal(id) { var e = document.getElementById(id); if (!e || e.value === '') return null; var v = parseFloat(e.value); return isNaN(v) ? null : v; }
+function ovFmt(n) { n = Math.round(n || 0); var a = Math.abs(n), s = n < 0 ? '−' : '';
+  if (a >= 1e6) return s + 'S$' + parseFloat((a / 1e6).toFixed(a >= 1e7 ? 1 : 2)) + 'm';
+  return s + 'S$' + a.toLocaleString(); }
+function ovStatus(f) {
+  if (f === null || f === undefined || isNaN(f)) return null;
+  if (f >= 0.9) return { cls: 'ov-green', col: '#2E8B57', txt: '✓ On track' };
+  if (f >= 0.6) return { cls: 'ov-amber', col: '#C98A1B', txt: '! Needs attention' };
+  return { cls: 'ov-red', col: '#C0392B', txt: '✕ Action needed' };
+}
+function ovEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function ovData() {
+  var rd = window.reportData || {}, cf = rd.cf, inv = rd.inv;
+  var pick = function (id, auto) { var v = ovVal(id); var el = document.getElementById(id); if (el) el.placeholder = auto ? Math.round(auto).toLocaleString() + ' (auto)' : '0'; return v !== null ? v : (auto || 0); };
+  var cpfAuto = (ovVal('ret-cpf-oa') || 0) + (ovVal('ret-cpf-sa') || 0) || ovVal('na-cpf') || 0;
+  return {
+    cash: pick('ov-cash', (cf && cf.cash) || ovVal('ret-cash') || ovVal('fh-cash') || 0),
+    inv: pick('ov-inv', (inv && inv.total) || ovVal('ret-inv') || 0),
+    cpf: pick('ov-cpf', cpfAuto),
+    property: pick('ov-property', 0),
+    business: pick('ov-business', 0),
+    other: pick('ov-other', ovVal('ret-other') || 0),
+    loans: pick('ov-loans', (cf && cf.loanBal) || ovVal('na-loans') || 0),
+    spend: pick('ov-spend', (cf && cf.spend) || ovVal('csb-expenses') || ovVal('fh-expenses') || 0)
+  };
+}
+
+function ovBuildPaper() {
+  var rd = window.reportData || {}, ret = rd.ret, na = rd.na, edu = rd.edu, cf = rd.cf, tax = rd.tax, inv = rd.inv;
+  var name = (document.getElementById('csb-name') || {}).value || 'Client';
+  var age = ovVal('csb-age');
+  var advisor = ((document.getElementById('ag-user-name') || {}).textContent || '').trim();
+  var date = new Date().toLocaleDateString('en-SG', { day: 'numeric', month: 'long', year: 'numeric' });
+  var d = ovData();
+  var assets = [
+    { k: 'Cash & deposits', v: d.cash, c: '#3D6B8C', liq: 'liquid' },
+    { k: 'Investments & policy values', v: d.inv, c: '#B8975A', liq: 'liquid' },
+    { k: 'CPF', v: d.cpf, c: '#6C8EAD', liq: 'locked' },
+    { k: 'Property', v: d.property, c: '#8C7A64', liq: 'illiquid' },
+    { k: 'Business & private holdings', v: d.business, c: '#5B6B4E', liq: 'illiquid' },
+    { k: 'Other assets', v: d.other, c: '#A9A196', liq: 'illiquid' }
+  ].filter(function (a) { return a.v > 0; });
+  var totA = assets.reduce(function (t, a) { return t + a.v; }, 0), nw = totA - d.loans;
+  var liquid = d.cash + d.inv, runway = d.spend > 0 ? liquid / d.spend : null;
+  var sec = 0, h = '';
+
+  h += '<div class="ov-head"><div><div class="ov-kicker ov-gold">Financial overview</div><div class="ov-name">' + ovEsc(name) + '</div>'
+    + '<div class="ov-muted" style="font-size:13px">' + (age ? 'Age ' + age + ' · ' : '') + 'Prepared ' + date + (advisor ? ' by ' + ovEsc(advisor) : '') + '</div></div>'
+    + '<div style="text-align:right"><div class="ov-kicker ov-gold">SOUL</div><div class="ov-muted" style="font-size:12px">Advisors</div></div></div>';
+
+  // 1. Where you stand
+  sec++;
+  h += '<div class="ov-sec"><div class="ov-sec-num ov-gold">0' + sec + '</div><div class="ov-h2">Where you stand today</div>';
+  if (totA <= 0) {
+    h += '<div class="ov-empty">Enter the client\'s assets on the right, or run Cash Flow and Retirement first.</div>';
+  } else {
+    h += '<div class="ov-lead">Your net worth is <b>' + ovFmt(nw) + '</b>.' + (runway !== null ? ' Cash and investments would cover <b>' + (runway >= 120 ? '10+ years' : Math.round(runway) + ' months') + '</b> of spending.' : '') + '</div>';
+    h += '<div class="ov-hero"><div><div class="ov-hero-lbl ov-muted">Net worth</div><div class="ov-hero-val">' + ovFmt(nw) + '</div><div class="ov-hero-sub ov-muted">Assets ' + ovFmt(totA) + ' less loans ' + ovFmt(d.loans) + '</div></div>'
+      + '<div><div class="ov-hero-lbl ov-muted">Available now</div><div class="ov-hero-val">' + ovFmt(liquid) + '</div><div class="ov-hero-sub ov-muted">Cash and investments</div></div>'
+      + '<div><div class="ov-hero-lbl ov-muted">Locked until retirement</div><div class="ov-hero-val">' + ovFmt(d.cpf) + '</div><div class="ov-hero-sub ov-muted">CPF</div></div></div>';
+    h += '<div class="ov-stack">' + assets.map(function (a) { return '<div title="' + a.k + '" style="width:' + (a.v / totA * 100).toFixed(2) + '%;background:' + a.c + '"></div>'; }).join('') + '</div>';
+    h += '<div class="ov-legend">' + assets.map(function (a) { return '<span><i style="background:' + a.c + '"></i>' + a.k + ' ' + Math.round(a.v / totA * 100) + '%</span>'; }).join('') + '</div>';
+    h += '<table class="ov-table"><thead><tr><th>Balance sheet</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>'
+      + assets.map(function (a) { return '<tr><td>' + a.k + '</td><td class="r">' + ovFmt(a.v) + '</td><td class="r ov-muted">' + Math.round(a.v / totA * 100) + '%</td></tr>'; }).join('')
+      + (d.loans > 0 ? '<tr><td>Less loans</td><td class="r">' + ovFmt(-d.loans) + '</td><td></td></tr>' : '')
+      + '<tr class="tot"><td>Net worth</td><td class="r">' + ovFmt(nw) + '</td><td></td></tr></tbody></table>';
+    if (inv && inv.total > 0) h += '<div class="ov-muted" style="font-size:12px;margin-top:.5rem">' + Math.round(inv.pct) + '% of reviewed investments (' + ovFmt(inv.total) + ') are Shariah-compliant.</div>';
+  }
+  h += '</div>';
+
+  // 2. Goals
+  sec++;
+  var goals = [];
+  if (ret) {
+    var rs = ovStatus(ret.covered);
+    goals.push({ name: 'Retirement at ' + ret.retAge, st: rs, f: ret.covered, tab: 'retirement',
+      lines: ['Projected savings ' + ovFmt(ret.nonCpfCorpus) + ' of ' + ovFmt(ret.corpusNeeded) + ' needed',
+        ret.gap > 0 ? 'Save about <b>' + ovFmt(ret.pmtMid) + '/mo</b> at 6% a year to close the gap' : 'Savings on course to cover retirement spending',
+        ret.cpfPayoutMonthly > 0 ? 'CPF LIFE ' + ovFmt(ret.cpfPayoutMonthly) + '/mo from 65' + (ret.cpfPayoutToday && ret.cpfPayoutToday < ret.cpfPayoutMonthly - 1 ? ' (≈ ' + ovFmt(ret.cpfPayoutToday) + ' today)' : '') : ''] });
+  }
+  if (edu && edu.children && edu.children.length) {
+    var ep = 0, eh = 0; edu.children.forEach(function (c) { ep += c.projCost || 0; eh += Math.min(c.earmarkFV || 0, c.projCost || 0); });
+    var ef = ep > 0 ? eh / ep : null;
+    goals.push({ name: 'Education', st: ef !== null && edu.totalInv <= 1 ? ovStatus(1) : ovStatus(ef), f: ef, tab: 'education',
+      lines: [edu.children.map(function (c) { return ovEsc(c.name) + ' in ' + c.yrs + ' yrs'; }).join(', '),
+        'Projected cost ' + ovFmt(ep) + (eh > 0 ? ', ' + ovFmt(eh) + ' already set aside' : ''),
+        edu.totalInv > 1 ? 'Save about <b>' + ovFmt(edu.totalInv) + '/mo</b> at 5% a year' : ''] });
+  }
+  if (na) {
+    var pf = Math.min(na.lifeCov, na.ciCov, na.exDis > 0 || na.disBenefit > 0 ? na.disCov : 1);
+    goals.push({ name: 'Family protection', st: ovStatus(pf), f: pf, tab: 'needanalysis', mini: [['Death / TPD', na.lifeCov], ['Critical illness', na.ciCov], ['Disability', na.disCov]],
+      lines: [na.lifeGap > 0 ? 'Death / TPD gap ' + ovFmt(na.lifeGap) : 'Death / TPD covered', na.ciGap > 0 ? 'Critical illness gap ' + ovFmt(na.ciGap) : 'Critical illness covered'] });
+  }
+  var efT = cf && cf.efTarget > 0 ? cf.efTarget : (d.spend > 0 ? d.spend * 6 : 0);
+  if (efT > 0) {
+    var efShort = Math.max(efT - d.cash, 0), eff = Math.min(d.cash / efT, 1);
+    goals.push({ name: 'Emergency fund', st: ovStatus(eff), f: eff, tab: 'cashflow',
+      lines: [ovFmt(d.cash) + ' of ' + ovFmt(efT) + ' (' + Math.round(efT / Math.max(d.spend, 1)) + ' months of spending)', efShort > 0 ? 'Top up ' + ovFmt(efShort) + (cf && cf.bonusNet > 0 ? ' from the next bonus' + (efShort > cf.bonusNet ? 'es' : '') : '') : 'Fully funded'] });
+  }
+  h += '<div class="ov-sec"><div class="ov-sec-num ov-gold">0' + sec + '</div><div class="ov-h2">Your goals</div>';
+  if (!goals.length) h += '<div class="ov-empty">Run Retirement, Education, Need Analysis or Cash Flow to see goal progress here.</div>';
+  else {
+    var onTrack = goals.filter(function (g) { return g.st && g.st.cls === 'ov-green'; }).length;
+    h += '<div class="ov-lead">' + onTrack + ' of ' + goals.length + ' goals are on track.' + (onTrack < goals.length ? ' The steps in section 0' + (cf ? 4 : 3) + ' close the rest.' : '') + '</div><div class="ov-goals">';
+    goals.forEach(function (g) {
+      var pc = g.f === null || g.f === undefined ? null : Math.round(Math.min(g.f, 1) * 100);
+      h += '<div class="ov-goal"><div class="ov-goal-top"><div class="ov-goal-name">' + g.name + '</div>' + (g.st ? '<span class="ov-pill ' + g.st.cls + '">' + g.st.txt + '</span>' : '') + '</div>';
+      if (g.mini) h += g.mini.map(function (m) { var s2 = ovStatus(m[1]) || { col: '#A9A196' }; return '<div class="ov-mini"><span>' + m[0] + '</span><div class="ov-track"><div style="width:' + Math.round(Math.min(m[1], 1) * 100) + '%;background:' + s2.col + '"></div></div><span class="ov-muted" style="text-align:right">' + Math.round(Math.min(m[1], 1) * 100) + '%</span></div>'; }).join('');
+      else if (pc !== null) h += '<div class="ov-track"><div style="width:' + pc + '%;background:' + (g.st ? g.st.col : '#A9A196') + '"></div></div><div class="ov-muted" style="font-size:12px">' + pc + '% funded</div>';
+      h += g.lines.filter(Boolean).map(function (l) { return '<div class="ov-goal-line">' + l + '</div>'; }).join('');
+      h += '<button class="ov-goal-open ov-gold" onclick="goToTab(\'' + g.tab + '\')">Open details →</button></div>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+
+  // 3. Cash flow
+  if (cf) {
+    sec++;
+    var spendPct = cf.takeHomeMo > 0 ? Math.min(cf.cashSpend / cf.takeHomeMo, 1) : 0;
+    h += '<div class="ov-sec"><div class="ov-sec-num ov-gold">0' + sec + '</div><div class="ov-h2">Monthly cash flow</div>'
+      + '<div class="ov-lead">After CPF and tax you take home <b>' + ovFmt(cf.takeHomeMo) + '</b> a month and have <b>' + ovFmt(cf.surplusMo) + '</b> left after spending.</div>'
+      + '<div class="ov-flow"><div><span class="ov-muted">Salary</span><b>' + ovFmt(cf.salary) + '</b></div><div><span class="ov-muted">CPF (you)</span><b>' + ovFmt(cf.eeMo) + '</b></div><div><span class="ov-muted">Tax</span><b>' + ovFmt(cf.taxAnn / 12) + '</b></div><div><span class="ov-muted">Spending</span><b>' + ovFmt(cf.cashSpend) + '</b></div><div><span class="ov-muted">Surplus</span><b class="' + (cf.surplusMo >= 0 ? 'ov-green' : 'ov-red') + '">' + ovFmt(cf.surplusMo) + '</b></div></div>'
+      + '<div class="ov-stack" style="height:12px"><div style="width:' + (spendPct * 100).toFixed(1) + '%;background:#8C7A64"></div><div style="width:' + ((1 - spendPct) * 100).toFixed(1) + '%;background:#2E8B57"></div></div>'
+      + '<div class="ov-legend"><span><i style="background:#8C7A64"></i>Spending ' + Math.round(spendPct * 100) + '% of take-home</span><span><i style="background:#2E8B57"></i>Surplus ' + Math.round((1 - spendPct) * 100) + '%</span>' + (cf.bonus > 0 ? '<span class="ov-muted">Bonus after CPF and tax: ' + ovFmt(cf.bonusNet) + ' a year</span>' : '') + '</div></div>';
+  }
+
+  // 4. Next steps
+  sec++;
+  var steps = [];
+  if (na && na.ranges && window.naRangeText) {
+    var R = {}; na.ranges.forEach(function (r) { R[r.name] = r; }); var g2 = function (r) { return window.naRangeText.rng(r.gapLo, r.gapHi, r.unit); };
+    if (R['Death'] && (R['Death'].gapHi > 0 || R['TPD'].gapHi > 0)) steps.push(['Within 60 days', 'Add death and TPD cover of about ' + g2(R['Death'].gapHi >= R['TPD'].gapHi ? R['Death'] : R['TPD']) + '.']);
+    if (R['Major critical illness'] && R['Major critical illness'].gapHi > 0) steps.push(['Within 60 days', 'Add critical illness cover of about ' + g2(R['Major critical illness']) + '.']);
+    if (R['Disability income'] && R['Disability income'].gapHi > 0) steps.push(['Within 60 days', 'Set up disability income of about ' + g2(R['Disability income']) + '.']);
+  } else if (na && na.lifeGap > 0) steps.push(['Within 60 days', 'Add about ' + ovFmt(na.lifeGap) + ' of death and TPD cover.']);
+  if (efT > 0 && d.cash < efT) steps.push([cf && cf.bonusNet > 0 ? 'Each bonus' : 'Within 6 months', 'Build the emergency fund to ' + ovFmt(efT) + '.']);
+  if (ret && ret.gap > 0) steps.push(['Within 90 days', 'Start retirement savings of about ' + ovFmt(ret.pmtMid) + ' a month.']);
+  if (edu && edu.totalInv > 1) steps.push(['Within 90 days', 'Start education savings of about ' + ovFmt(edu.totalInv) + ' a month.']);
+  if (tax && tax.savings > 0) steps.push(['Before 31 Dec', 'Use ' + tax.levers.map(function (l) { return l.name; }).join(', ') + ' to save about ' + ovFmt(tax.savings) + ' in tax.']);
+  if (inv && inv.pct < 100 && inv.total > 0) steps.push(['Within 90 days', 'Review the ' + (100 - Math.round(inv.pct)) + '% of investments that are not Shariah-compliant.']);
+  steps.push(['Every year', 'Review the plan together and step up savings by about 3%.']);
+  h += '<div class="ov-sec"><div class="ov-sec-num ov-gold">0' + sec + '</div><div class="ov-h2">Next steps</div><ol class="ov-steps">'
+    + steps.slice(0, 6).map(function (s3) { return '<li><span class="w ov-gold">' + s3[0] + '</span><span>' + s3[1] + '</span></li>'; }).join('') + '</ol></div>';
+
+  // Assumptions (FPSB: show the assumptions behind every number)
+  var infTxt = (document.getElementById('ret-inf') || {}).value || '3';
+  h += '<div class="ov-assume ov-muted"><b>Assumptions.</b> Inflation ' + infTxt + '% a year. Retirement savings shown at 4%, 6% and 9% a year; education at 5%. '
+    + 'CPF LIFE uses the 2026 retirement sums (BRS S$110,200, FRS S$220,400, ERS S$440,800), grown 3.5% a year for later cohorts, Standard Plan. '
+    + 'Policy illustrations follow LIA rates. Figures are estimates for discussion, not guarantees, and should be read with the full report.</div>';
+  return h;
+}
+
+function ovRender() {
+  var host = document.getElementById('ov-paper-host');
+  if (!host) return;
+  host.innerHTML = '<div class="ov-paper">' + ovBuildPaper() + '</div>';
+}
+
+function ovPresent() {
+  ovClosePresent();
+  var o = document.createElement('div'); o.id = 'ov-present';
+  o.innerHTML = '<div class="ov-paper">' + ovBuildPaper() + '</div>';
+  var b = document.createElement('button'); b.id = 'ov-present-close'; b.textContent = 'Exit presentation (Esc)'; b.onclick = ovClosePresent;
+  document.body.appendChild(o); document.body.appendChild(b);
+  if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(function () {}); }
+}
+function ovClosePresent() {
+  var o = document.getElementById('ov-present'), b = document.getElementById('ov-present-close');
+  if (o) o.remove(); if (b) b.remove();
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('ov-present')) ovClosePresent(); });
+
 function goToTab(tab) {
   const btn = document.querySelector('.ag-navitem[data-nav="' + tab + '"]')
            || [...document.querySelectorAll('.ag-navitem')].find(b => (b.getAttribute('onclick')||'').includes("'" + tab + "'"));
@@ -4359,6 +4636,7 @@ function switchAgentTab(tab, btn) {
   document.querySelectorAll('.ag-panel').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('p-' + tab).classList.add('active');
+  if (tab === 'overview') ovRender();
   // Seed one empty row on first open of rebalancer
   if (tab === 'rebalancer' && !document.getElementById('rb-holdings-body').children.length && fAllFunds.length) {
     rbAddRow(); rbAddRow();
