@@ -2954,6 +2954,15 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
             <input class="al-input" type="number" id="tax-cpf-top-fam" placeholder="0" min="0" max="8000" oninput="document.getElementById('tax-r-cpf-top-fam').checked=true;taxCalc()">
           </div>
           <div class="tax-relief-row">
+            <input type="checkbox" id="tax-r-eir-dis" onchange="taxCalc()">
+            <label for="tax-r-eir-dis">Earned Income Relief (Disability) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">replaces normal EIR · $4,000 below 55 · $10,000 at 55–59 · $12,000 at 60+ · capped at earned income</span></label>
+          </div>
+          <div class="tax-relief-row" id="tax-vol-cpf-row" style="display:none">
+            <input type="checkbox" id="tax-r-vol-cpf" onchange="taxCalc()">
+            <label for="tax-r-vol-cpf">Voluntary CPF / MediSave (Self-Employed) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">relief only up to the lower of 37% of NTI or $37,740, minus compulsory MediSave</span></label>
+            <input class="al-input" type="number" id="tax-vol-cpf" placeholder="0" min="0" oninput="document.getElementById('tax-r-vol-cpf').checked=true;taxCalc()">
+          </div>
+          <div class="tax-relief-row">
             <input type="checkbox" id="tax-r-life-ins" onchange="taxCalc()">
             <label for="tax-r-life-ins">Life Insurance Relief <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">max $5,000 (only if CPF &lt; $5,000)</span></label>
             <input class="al-input" type="number" id="tax-life-ins" placeholder="0" min="0" max="5000" oninput="document.getElementById('tax-r-life-ins').checked=true;taxCalc()">
@@ -2963,22 +2972,22 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
             <input class="al-input" type="number" id="tax-spouse-income" placeholder="—" min="0" oninput="taxCalc()" style="width:110px">
           </div>
           <div class="tax-relief-row" style="flex-direction:column;align-items:flex-start;gap:0.3rem">
-            <label>Qualifying Child Relief (QCR) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">$4,000 per eligible child</span></label>
+            <label>Qualifying Child Relief (QCR) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">$4,000 per eligible child · $7,500 if the child has a disability · age as at 31 Dec of the income year</span></label>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:0.6rem;width:100%">
-              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 1</span><input class="al-input" type="number" id="tax-child-1" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-1-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 1 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
-              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 2</span><input class="al-input" type="number" id="tax-child-2" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-2-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 2 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
-              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 3</span><input class="al-input" type="number" id="tax-child-3" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-3-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 3 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
-              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 4</span><input class="al-input" type="number" id="tax-child-4" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-4-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 4 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 1</span><input class="al-input" type="number" id="tax-child-1" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-1-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 1 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select><label style="display:flex;gap:0.3rem;align-items:center;font-size:0.68rem;color:rgba(255,255,255,0.55)"><input type="checkbox" id="tax-child-1-dis" onchange="taxCalc()"> Has a disability</label></div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 2</span><input class="al-input" type="number" id="tax-child-2" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-2-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 2 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select><label style="display:flex;gap:0.3rem;align-items:center;font-size:0.68rem;color:rgba(255,255,255,0.55)"><input type="checkbox" id="tax-child-2-dis" onchange="taxCalc()"> Has a disability</label></div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 3</span><input class="al-input" type="number" id="tax-child-3" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-3-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 3 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select><label style="display:flex;gap:0.3rem;align-items:center;font-size:0.68rem;color:rgba(255,255,255,0.55)"><input type="checkbox" id="tax-child-3-dis" onchange="taxCalc()"> Has a disability</label></div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 4</span><input class="al-input" type="number" id="tax-child-4" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-4-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 4 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select><label style="display:flex;gap:0.3rem;align-items:center;font-size:0.68rem;color:rgba(255,255,255,0.55)"><input type="checkbox" id="tax-child-4-dis" onchange="taxCalc()"> Has a disability</label></div>
             </div>
             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;margin-top:0.2rem">
               <label style="display:flex;gap:0.3rem;align-items:center;font-size:0.72rem;color:rgba(255,255,255,0.6)"><input type="checkbox" id="tax-qcr-study" onchange="taxCalc()"> Children 16+ are full-time students</label>
             </div>
-            <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin:0">Under 16: eligible · 16 and over: only if in full-time study · child's annual income must not exceed $8,000 · parents may split each child's $4,000 between them, child by child</div>
+            <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin:0">Under 16: eligible · 16 and over: only if in full-time study · child's annual income must not exceed $8,000 · parents may split each child's relief between them, child by child · a child with a disability qualifies at any age and income</div>
             <div id="tax-qcr-status" style="font-size:0.72rem;color:rgba(184,151,90,0.8);margin:0"></div>
           </div>
           <div class="tax-relief-row" id="tax-wmcr-row" style="display:none">
             <input type="checkbox" id="tax-r-wmcr" onchange="taxCalc()">
-            <label for="tax-r-wmcr">Working Mother's Child Relief (WMCR) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">15% 1st · 20% 2nd · 25% 3rd+ child × earned income</span></label>
+            <label for="tax-r-wmcr">Working Mother's Child Relief (WMCR) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">born before 2024: 15% / 20% / 25% of earned income · born 2024 or later: $8,000 / $10,000 / $12,000 · by birth order</span></label>
           </div>
           <div class="tax-relief-row">
             <input type="checkbox" id="tax-nsman" onchange="taxCalc()">
@@ -7979,6 +7988,24 @@ function taxPtrSuggest() {
   }
 }
 
+// Working Mother's Child Relief by birth order. Children born from 1 Jan 2024 get a fixed
+// $8,000 / $10,000 / $12,000; older children 15% / 20% / 25% of earned income. Child relief
+// + WMCR is capped at $50,000 per child, and total WMCR at the mother's earned income.
+// Birth year is taken as income year − age (age as at 31 Dec of the income year).
+function taxWmcr(allChildren, eligible, earnedIncome, incomeYear) {
+  var order = allChildren.slice().sort(function(a, b){ return b.age - a.age; });
+  var total = 0, lines = [];
+  order.forEach(function(c, i) {
+    if (eligible.indexOf(c) < 0) return;
+    var n = Math.min(i, 2), born = incomeYear - c.age;
+    var amt = born >= 2024 ? [8000, 10000, 12000][n] : [0.15, 0.20, 0.25][n] * earnedIncome;
+    amt = Math.min(amt, Math.max(50000 - (c.dis ? 7500 : 4000) * c.share, 0));
+    total += amt;
+    lines.push('child ' + c.idx + ' (' + ['1st','2nd','3rd'][n] + (n === 2 && i > 2 ? '+' : '') + ', born ' + (born >= 2024 ? '2024 or later' : 'before 2024') + ') $' + Math.round(amt).toLocaleString());
+  });
+  return { total: Math.min(total, earnedIncome), lines: lines };
+}
+
 function taxGenderChange() {
   var g = document.getElementById('tax-gender') ? document.getElementById('tax-gender').value : 'male';
   var wmcrRow = document.getElementById('tax-wmcr-row');
@@ -8002,6 +8029,8 @@ function taxEmpTypeChange() {
   if (divRow)  divRow.style.display   = t === 'director' ? '' : 'none';
   var msRow = document.getElementById('tax-ms-row');
   if (msRow) msRow.style.display = t === 'sep' ? '' : 'none';
+  var volRow = document.getElementById('tax-vol-cpf-row');
+  if (volRow) volRow.style.display = t === 'sep' ? '' : 'none';
   taxCalc();
 }
 
@@ -8168,14 +8197,16 @@ function taxCalc() {
     cpfRelief = Math.min(cpfEmpContrib, 37740);
   }
 
-  // Earned Income Relief (auto by age)
-  var eir = ageV < 55 ? 1000 : (ageV < 60 ? 6000 : 8000);
+  // Earned Income Relief by age; the disability rate is higher. Both are capped at taxable earned income.
+  var eirDis = !!(document.getElementById('tax-r-eir-dis') || {}).checked;
+  var eir = eirDis ? (ageV < 55 ? 4000 : (ageV < 60 ? 10000 : 12000)) : (ageV < 55 ? 1000 : (ageV < 60 ? 6000 : 8000));
+  eir = Math.min(eir, Math.max(annIncome + bonus, 0));
 
   // Update auto-badge
   var autoBadge = document.getElementById('tax-auto-badge');
   if (autoBadge && totalIncome > 0) {
     var cpfLbl = empType === 'sep' ? (msIsEstimate ? 'MediSave Relief (estimate, enter amount paid for accuracy)' : 'MediSave Relief') : 'CPF / PF Relief';
-    autoBadge.innerHTML = '⚙️ Earned Income Relief: <b>' + fmt(eir) + '</b>&nbsp;&nbsp;·&nbsp;&nbsp;' + cpfLbl + ': <b>' + fmt(cpfRelief) + '</b>&nbsp;&nbsp;<span style="opacity:0.5;font-size:0.67rem">auto-granted by IRAS</span>';
+    autoBadge.innerHTML = '⚙️ Earned Income Relief' + (eirDis ? ' (Disability)' : '') + ': <b>' + fmt(eir) + '</b>&nbsp;&nbsp;·&nbsp;&nbsp;' + cpfLbl + ': <b>' + fmt(cpfRelief) + '</b>&nbsp;&nbsp;<span style="opacity:0.5;font-size:0.67rem">auto-granted by IRAS</span>';
   }
 
   var assessable = Math.max(totalIncome - cpfRelief, 0);
@@ -8205,20 +8236,26 @@ function taxCalc() {
   var childAges = ['tax-child-1','tax-child-2','tax-child-3','tax-child-4'].map(function(id,i) {
     var el = document.getElementById(id); var v = el ? parseFloat(el.value) : NaN;
     var sh = document.getElementById(id + '-share'); var share = sh ? parseFloat(sh.value) : 1;
-    return isNaN(v) ? null : {age: v, idx: i+1, share: isNaN(share) ? 1 : share};
+    var dis = !!(document.getElementById(id + '-dis') || {}).checked;
+    return isNaN(v) ? null : {age: v, idx: i+1, share: isNaN(share) ? 1 : share, dis: dis};
   }).filter(function(c){ return c !== null; });
   var qcrStudy = document.getElementById('tax-qcr-study') && document.getElementById('tax-qcr-study').checked;
-  var eligibleChildren = childAges.filter(function(c){ return c.age < 16 || qcrStudy; });
+  var eligibleChildren = childAges.filter(function(c){ return c.dis || c.age < 16 || qcrStudy; });
   var qcrCount = eligibleChildren.length;
   // Each child's $4,000 can be claimed in full, split 50/50 with the spouse, or left to the spouse
-  var qcr = eligibleChildren.reduce(function(t, c){ return t + 4000 * c.share; }, 0);
-  var qcrShare = qcrCount ? qcr / (qcrCount * 4000) : 1; // overall share this client claims
+  // Child Relief (Disability) is $7,500 instead of $4,000
+  eligibleChildren.forEach(function(c){ c.base = c.dis ? 7500 : 4000; c.claim = c.base * c.share; });
+  var hcr = eligibleChildren.filter(function(c){ return c.dis; }).reduce(function(t, c){ return t + c.claim; }, 0);
+  var qcr = eligibleChildren.filter(function(c){ return !c.dis; }).reduce(function(t, c){ return t + c.claim; }, 0);
+  var childBaseTotal = eligibleChildren.reduce(function(t, c){ return t + c.base; }, 0);
+  var qcrShare = qcrCount ? (qcr + hcr) / childBaseTotal : 1; // overall share this client claims
   var qcrStatus = document.getElementById('tax-qcr-status');
   if (qcrStatus) {
     if (childAges.length === 0) { qcrStatus.textContent = ''; }
     else {
       qcrStatus.innerHTML = childAges.map(function(c) {
-        var claim = c.share === 1 ? '' : (c.share === 0 ? ', spouse claims' : ', $' + (4000 * c.share).toLocaleString() + ' claimed');
+        var claim = c.share === 1 ? '' : (c.share === 0 ? ', spouse claims' : ', $' + ((c.dis ? 7500 : 4000) * c.share).toLocaleString() + ' claimed');
+        if (c.dis) return 'Child ' + c.idx + ' (age ' + c.age + '): disability relief $7,500 ✓' + claim;
         if (c.age < 16)  return 'Child ' + c.idx + ' (age ' + c.age + '): eligible ✓' + claim;
         if (c.age <= 25) return 'Child ' + c.idx + ' (age ' + c.age + '): eligible if full-time student ⚠';
         return 'Child ' + c.idx + ' (age ' + c.age + '): not eligible ✗';
@@ -8230,11 +8267,7 @@ function taxCalc() {
   var gender = document.getElementById('tax-gender') ? document.getElementById('tax-gender').value : 'male';
   var wmcr = 0;
   if (gender === 'female' && document.getElementById('tax-r-wmcr') && document.getElementById('tax-r-wmcr').checked) {
-    var earnedIncome = annIncome + bonus;
-    var wmcrPcts = [0.15, 0.20, 0.25];
-    var wmcrRaw = 0;
-    for (var ci = 0; ci < qcrCount; ci++) { wmcrRaw += wmcrPcts[Math.min(ci, 2)] * earnedIncome; }
-    wmcr = Math.min(wmcrRaw, earnedIncome);
+    wmcr = taxWmcr(childAges, eligibleChildren, annIncome + bonus, taxYearInfo.incomeYear).total;
   }
 
   var nsmanAmt = document.getElementById('tax-nsman').checked ? (parseInt(document.getElementById('tax-nsman-type').value) || 1500) : 0;
@@ -8265,8 +8298,13 @@ function taxCalc() {
   var assessablePostDonation = Math.max(assessable - donationDeduct, 0);
 
   // "Before" = reliefs the client already qualifies for; "After" adds the optimisation levers (SRS, CPF top-ups, donations)
-  var existingReliefs = lifeIns + spouseRel + qcr + wmcr + nsmanAmt + parentRel + hcapSibling + nsmanFam + gpcrAmt;
-  var optimisationReliefs = srs + cpfTopSelf + cpfTopFam;
+  var existingReliefs = lifeIns + spouseRel + qcr + hcr + wmcr + nsmanAmt + parentRel + hcapSibling + nsmanFam + gpcrAmt;
+  // Self-employed voluntary CPF/MediSave: total CPF relief is capped at the lower of 37% of NTI
+  // and the CPF Annual Limit; compulsory MediSave (fully relieved from YA2026) uses that room first
+  var volCpfRaw = parseFloat((document.getElementById('tax-vol-cpf') || {}).value) || 0;
+  var volCpfRoom = empType === 'sep' ? Math.max(Math.min(annIncome * 0.37, 37740) - cpfRelief, 0) : 0;
+  var volCpf = empType === 'sep' && (document.getElementById('tax-r-vol-cpf') || {}).checked ? Math.min(volCpfRaw, volCpfRoom) : 0;
+  var optimisationReliefs = srs + cpfTopSelf + cpfTopFam + volCpf;
   var totalClaimable = existingReliefs + optimisationReliefs;
   var totalReliefsOpt = Math.min(eir + totalClaimable, 80000);
   var totalReliefsBefore = Math.min(eir + existingReliefs, 80000);
@@ -8373,10 +8411,7 @@ function taxCalc() {
     if (famGap > 0) wins.push('CPF top-up family (' + fmt(famGap) + ' more) → save <b>' + fmt(famGap * margR) + '/yr</b>');
   }
   if (gender === 'female' && qcrCount > 0 && (!document.getElementById('tax-r-wmcr') || !document.getElementById('tax-r-wmcr').checked)) {
-    var earnedIncome2 = annIncome + bonus;
-    var wmcrPcts2 = [0.15, 0.20, 0.25]; var wmcrEst = 0;
-    for (var ci2 = 0; ci2 < qcrCount; ci2++) { wmcrEst += wmcrPcts2[Math.min(ci2,2)] * earnedIncome2; }
-    wmcrEst = Math.min(wmcrEst, earnedIncome2);
+    var wmcrEst = taxWmcr(childAges, eligibleChildren, annIncome + bonus, taxYearInfo.incomeYear).total;
     if (wmcrEst > 0) wins.push('Claim WMCR (~' + fmt(wmcrEst) + ' relief) → save <b>' + fmt(wmcrEst * getMarginalRate(chargeableAfter)) + '/yr</b>');
   }
   if (!donationExtra) {
@@ -8390,7 +8425,7 @@ function taxCalc() {
   if (gender === 'female' && wmcr > 0) {
     wmcrHtml = '<div class="ret-section-hdr" style="margin-top:1rem">WMCR Breakdown</div>'
       + '<div class="al-hint">Working Mother\'s Child Relief: <b>' + fmt(wmcr) + '</b> '
-      + '(1st child 15% · 2nd child 20% · 3rd+ child 25% × earned income, capped at earned income). '
+      + '(' + taxWmcr(childAges, eligibleChildren, annIncome + bonus, taxYearInfo.incomeYear).lines.join(' · ') + '; total capped at earned income). '
       + 'QCR + WMCR combined is capped at <b>$50,000 per child</b>. For maximum WMCR, ensure the other parent is not claiming QCR for the same child.</div>';
   }
   var dirHtml = '';
@@ -8434,8 +8469,8 @@ function taxCalc() {
     chargeableBefore: chargeableBefore, chargeableAfter: chargeableAfter, grossBefore: taxBefore, grossAfter: taxAfter,
     rebBefore: rebBefore, rebAfter: rebAfter, ptrApplied: ptrApplied, netBefore: netBefore, netAfter: netAfter, savings: savings,
     margBefore: margBefore, margAfter: margAfter,
-    reliefs: _rl([['Earned income relief', eir], ['Child relief (QCR)' + (qcrShare > 0 && qcrShare < 1 ? ', part claimed by spouse' : ''), qcr], ['NSman relief', nsmanAmt], ['Spouse relief', spouseRel], ['Parent relief', parentRel], ['Life insurance relief', lifeIns], ["Working mother's child relief", wmcr], ['Handicapped sibling relief', hcapSibling], ['NSman wife / parent relief', nsmanFam], ['Grandparent caregiver relief', gpcrAmt]]),
-    levers: _rl([['SRS contribution', srs], ['CPF cash top-up (self)', cpfTopSelf], ['CPF cash top-up (family)', cpfTopFam], ['Extra donations to IPCs (250%)', donationExtra]]),
+    reliefs: _rl([['Earned income relief' + (eirDis ? ' (disability)' : ''), eir], ['Child relief (QCR)' + (qcrShare > 0 && qcrShare < 1 ? ', part claimed by spouse' : ''), qcr], ['Child relief (disability)', hcr], ['NSman relief', nsmanAmt], ['Spouse relief', spouseRel], ['Parent relief', parentRel], ['Life insurance relief', lifeIns], ["Working mother's child relief", wmcr], ['Handicapped sibling relief', hcapSibling], ['NSman wife / parent relief', nsmanFam], ['Grandparent caregiver relief', gpcrAmt]]),
+    levers: _rl([['SRS contribution', srs], ['CPF cash top-up (self)', cpfTopSelf], ['CPF cash top-up (family)', cpfTopFam], ['Voluntary CPF / MediSave (self-employed)', volCpf], ['Extra donations to IPCs (250%)', donationExtra]]),
     wins: wins.slice(), qcrShare: qcrShare, qcrCount: qcrCount
   };
   var _taxBtn = '<div style="text-align:right;margin-top:1rem"><button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button></div>';
