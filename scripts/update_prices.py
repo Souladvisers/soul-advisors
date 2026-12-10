@@ -7,6 +7,7 @@ updates public/prulink-data.json with:
   - fund.bidDate    (date of the price, e.g. "08-Dec-2026")
   - meta.priceDate  (latest price date across funds)
   - meta.priceSource
+and appends the day's prices to public/prulink-history.json.
 
 Source: the JSON feed behind prudential.com.sg's ILP fund pages. It lists every
 fund with its bid price and valuation date. (The old pruaccess.prudential.com.sg
@@ -22,6 +23,9 @@ from datetime import datetime
 from pathlib import Path
 
 import requests
+
+sys.path.insert(0, str(Path(__file__).parent))
+from history import add_price, load_history, save_history  # noqa: E402
 
 FEED_URL = ("https://www.prudential.com.sg/content/prudential-aem-lbu/pacs/en/products/"
             "wealth/ilp/prulink-funds/prulink-america-fund/_jcr_content.ilpfunds.json")
@@ -98,6 +102,14 @@ def main():
 
     with open(DATA_FILE, 'w', encoding='utf-8') as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False)
+
+    # Keep every day's price, so risk can be measured from real price history
+    hist = load_history()
+    for fund in data['funds']:
+        if fund.get('bidPrice') and fund.get('bidDate'):
+            add_price(hist, fund['name'], fund['bidDate'], fund['bidPrice'])
+    save_history(hist)
+    print(f"  Price history: {len(hist['dates'])} dates")
 
     print(f"  Updated {updated}/{len(data['funds'])} fund prices, price date {data['meta']['priceDate']}")
 

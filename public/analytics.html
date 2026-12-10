@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Analytics · SOUL Advisors</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#B8975A; --accent-l:#E8D5A3; --bg:#07090e; --s1:#0f1520; --s2:#192030; --s3:#21293a;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14); --gold-line:rgba(184,151,90,.28);
+  --t1:#f2efe8; --t2:#a9a297; --t3:#6f695f;
+  --cur:#338ced; --pro:#d28e05;           /* validated pair, dark surface */
+  --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.45}
+body.embed{background:var(--bg)}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 22px 60px}
+h1{font-family:'Lora',serif;font-weight:600;font-size:1.35rem}
+h2{font-family:'Lora',serif;font-weight:600;font-size:1.02rem;margin-bottom:4px}
+.sub{color:var(--t2);font-size:.82rem}
+.muted{color:var(--t2)} .small{font-size:.78rem} .tiny{font-size:.7rem;color:var(--t3)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.client-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inp,select.inp{background:var(--s2);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;min-width:0}
+.inp:focus{outline:none;border-color:var(--accent)}
+.btn{background:var(--s2);border:1px solid var(--line2);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.gold{background:var(--accent);color:#16120a;border-color:var(--accent);font-weight:600}
+.btn.gold:hover{background:#c9a86c}
+.btn.ghost{background:transparent}
+.btn.sm{padding:4px 9px;font-size:.78rem}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tab{background:none;border:none;border-bottom:2px solid transparent;padding:10px 14px;cursor:pointer;color:var(--t2);font-weight:500;white-space:nowrap}
+.tab.active{color:var(--t1);border-bottom-color:var(--accent)}
+.tab .n{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--s3);font-size:.7rem;line-height:18px;text-align:center;margin-right:6px;color:var(--t2)}
+.tab.active .n{background:var(--accent);color:#16120a}
+.pane{display:none}.pane.active{display:block}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+/* questionnaire */
+.q{padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:none}
+.q-t{font-weight:500;margin-bottom:8px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media(max-width:700px){.opts{grid-template-columns:1fr 1fr}}
+.opt{background:var(--s2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;cursor:pointer;font-size:.82rem;text-align:left}
+.opt:hover{border-color:var(--line2)}
+.opt.on{border-color:var(--accent);background:rgba(184,151,90,.14)}
+.score-big{font-family:'Lora',serif;font-size:2.6rem;font-weight:600;line-height:1}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:.86rem}
+.kv:first-child{border-top:none}
+.sticky{position:sticky;top:12px}
+/* holdings */
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table.h{width:100%;border-collapse:collapse}
+table.h td{padding:4px 4px 4px 0;vertical-align:middle}
+table.h select{width:100%}
+table.h input{width:120px;text-align:right}
+.del{background:none;border:none;color:var(--t3);cursor:pointer;font-size:1.1rem;padding:0 4px}
+.del:hover{color:var(--bad)}
+.total{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-weight:600}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:800px){.fields{grid-template-columns:1fr 1fr}}
+.field label{display:block;font-size:.74rem;color:var(--t2);margin-bottom:4px}
+.field .inp{width:100%}
+/* analysis */
+.empty{padding:40px 20px;text-align:center;color:var(--t2)}
+table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.cmp th,table.cmp td{padding:8px 10px;border-top:1px solid var(--line);text-align:right;font-size:.86rem}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left;color:var(--t2);font-weight:400}
+table.cmp thead th{border-top:none;font-size:.74rem;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+table.cmp td.better{color:var(--t1);font-weight:600}
+.flag{display:flex;gap:8px;padding:6px 0;font-size:.84rem;border-top:1px solid var(--line)}
+.flag:first-child{border-top:none}
+.flag .ic{flex:none;width:18px;height:18px;border-radius:50%;font-size:.7rem;display:grid;place-items:center;font-weight:700}
+.ic.warn{background:rgba(251,191,36,.18);color:var(--warn)}
+.ic.good{background:rgba(52,211,153,.16);color:var(--good)}
+.ic.info{background:rgba(127,196,232,.16);color:#7fc4e8}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.74rem;font-weight:600}
+.pill.aligned{background:rgba(52,211,153,.16);color:var(--good)}
+.pill.above,.pill.below{background:rgba(251,191,36,.16);color:var(--warn)}
+.note{font-size:.74rem;color:var(--t3);margin-top:8px}
+svg text{font-family:'DM Sans',sans-serif}
+.tip{position:fixed;pointer-events:none;background:#1f2738;border:1px solid var(--line2);border-radius:6px;padding:7px 9px;font-size:.78rem;box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:50;display:none;max-width:280px}
+.tip b{font-weight:600}
+.fundlist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.fundlist label{display:flex;gap:8px;align-items:center;padding:6px 10px;border-top:1px solid var(--line);cursor:pointer;font-size:.82rem}
+.fundlist label:first-child{border-top:none}
+.datanote{background:rgba(184,151,90,.08);border:1px solid var(--gold-line);border-radius:8px;padding:10px 12px;font-size:.8rem;color:var(--t2);margin-bottom:14px}
+/* ───── client report (light, print) ───── */
+#report{display:none;position:fixed;inset:0;background:#e9e6df;z-index:100;overflow:auto}
+#report.open{display:block}
+.rbar{position:sticky;top:0;background:#1b1f27;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 18px;z-index:2}
+.page{--cur:#257de0;--pro:#b07d1a;background:#FAF8F3;color:#1d1b17;width:210mm;min-height:297mm;margin:18px auto;padding:20mm 18mm;box-shadow:0 2px 14px rgba(0,0,0,.15);font-size:10.5pt;line-height:1.5}
+.page h1{font-family:'Lora',serif;font-size:24pt;font-weight:600;color:#1d1b17}
+.page h2{font-family:'Lora',serif;font-size:14pt;color:#1d1b17;margin:0 0 6px}
+.page p{margin:0 0 8px}
+.page .eyebrow{font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#8A6E3A;font-weight:600}
+.page .rule{height:2px;background:#B8975A;width:60px;margin:14px 0}
+.page table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.page th,.page td{padding:6px 8px;border-bottom:1px solid #ddd6c8;text-align:right;font-size:10pt}
+.page th:first-child,.page td:first-child{text-align:left}
+.page thead th{font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;color:#6b6457;font-weight:600}
+.page .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 16px}
+.page .big3>div{border-top:2px solid #B8975A;padding-top:8px}
+.page .big3 .v{font-family:'Lora',serif;font-size:20pt;font-weight:600}
+.page .big3 .l{font-size:9pt;color:#6b6457}
+.page .sec{margin-bottom:16px;break-inside:avoid}
+.page .foot{font-size:8pt;color:#6b6457;border-top:1px solid #ddd6c8;padding-top:8px;margin-top:16px}
+.page svg text{fill:#3a362f}
+.cover{display:flex;flex-direction:column;justify-content:space-between}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important}
+  body>*:not(#report){display:none!important}
+  #report{position:static;background:none;overflow:visible}
+  .rbar{display:none}
+  .page{margin:0;box-shadow:none;width:auto;height:297mm;min-height:0;overflow:hidden;page-break-after:always;position:relative}
+  .page .foot{position:absolute;left:18mm;right:18mm;bottom:12mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="top">
+    <div>
+      <h1>Portfolio Analytics</h1>
+      <div class="sub">Risk profile, current vs proposed, stress tests and projections, measured from PRULink price history.</div>
+    </div>
+    <div class="client-bar">
+      <input class="inp" id="client-name" placeholder="Client name" style="width:180px">
+      <select class="inp" id="saved" title="Saved analyses"><option value="">Saved analyses…</option></select>
+      <button class="btn" onclick="saveClient()">Save</button>
+      <button class="btn ghost" onclick="newClient()">New</button>
+      <button class="btn gold" onclick="openReport()">Client report</button>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-tab="profile"><span class="n">1</span>Risk profile</button>
+    <button class="tab" data-tab="portfolios"><span class="n">2</span>Portfolios</button>
+    <button class="tab" data-tab="analysis"><span class="n">3</span>Analysis</button>
+    <button class="tab" data-tab="explorer"><span class="n">4</span>Fund explorer</button>
+  </div>
+
+  <!-- 1 RISK PROFILE -->
+  <section class="pane active" id="pane-profile">
+    <div class="grid2" style="grid-template-columns:1.6fr 1fr">
+      <div class="card">
+        <div class="hd"><h2>Attitude to risk and capacity for loss</h2><span class="tiny">10 questions · about 5 minutes</span></div>
+        <div id="qs"></div>
+      </div>
+      <div>
+        <div class="card sticky" id="profile-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 PORTFOLIOS -->
+  <section class="pane" id="pane-portfolios">
+    <div class="card">
+      <div class="hd"><h2>Plan</h2><span class="tiny">Used for projections, fees and the probability of reaching the goal</span></div>
+      <div class="fields">
+        <div class="field"><label>Monthly contribution (S$)</label><input class="inp" id="monthly" type="number" min="0" value="0"></div>
+        <div class="field"><label>Horizon (years)</label><input class="inp" id="years" type="number" min="1" max="50" value="15"></div>
+        <div class="field"><label>Goal amount (S$, optional)</label><input class="inp" id="target" type="number" min="0" placeholder="e.g. 500000"></div>
+        <div class="field"><label>Sales charge on new money (%)</label><input class="inp" id="charge" type="number" min="0" max="5" step="0.5" value="5"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card" id="box-current"></div>
+      <div class="card" id="box-proposed"></div>
+    </div>
+  </section>
+
+  <!-- 3 ANALYSIS -->
+  <section class="pane" id="pane-analysis"><div id="analysis"></div></section>
+
+  <!-- 4 EXPLORER -->
+  <section class="pane" id="pane-explorer">
+    <div class="grid2" style="grid-template-columns:1fr 2.2fr">
+      <div class="card">
+        <h2>Funds</h2>
+        <div class="sub" style="margin-bottom:8px">Pick up to four to compare.</div>
+        <input class="inp" id="ex-search" placeholder="Search funds" style="width:100%;margin-bottom:8px">
+        <div class="fundlist" id="ex-list"></div>
+      </div>
+      <div class="card">
+        <div class="hd"><h2 id="ex-title">Price history, rebased to 100</h2><span class="tiny" id="ex-range"></span></div>
+        <div id="ex-chart"></div>
+        <div id="ex-table" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<div id="report">
+  <div class="rbar">
+    <span>Client report preview · A4</span>
+    <span><button class="btn sm" style="background:#2b313d" onclick="window.print()">Print or save as PDF</button>
+    <button class="btn sm" style="background:#2b313d" onclick="closeReport()">Close</button></span>
+  </div>
+  <div id="report-pages"></div>
+</div>
+
+<script src="/analytics-engine.js"></script>
+<script>
+'use strict';
+const A = window.SoulAnalytics;
+const EMBED = /[?&]embed=1/.test(location.search);
+if (EMBED) document.body.classList.add('embed');
+
+let FUNDS = [], BY = {}, HIST = null, META = {};
+const state = {
+  answers: {}, override: null, overrideReason: '',
+  current: [], proposed: [],
+  monthly: 0, years: 15, target: null, charge: 5,
+  explorer: [],
+};
+
+// ───────── format ─────────
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = (x, d = 1) => x == null || isNaN(x) ? '–' : (x * 100).toFixed(d) + '%';
+const spct = (x, d = 1) => x == null || isNaN(x) ? '–' : (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(d) + '%';
+const sgd = x => x == null || isNaN(x) ? '–' : (x < 0 ? '−' : '') + 'S$' + Math.round(Math.abs(x)).toLocaleString('en-SG');
+const sgdK = x => { if (x == null || isNaN(x)) return '–'; const a = Math.abs(x), s = x < 0 ? '−' : ''; return a >= 1e6 ? s + 'S$' + (a / 1e6).toFixed(2) + 'm' : a >= 1e4 ? s + 'S$' + Math.round(a / 1e3) + 'k' : s + 'S$' + Math.round(a).toLocaleString('en-SG'); };
+const short = n => A.shortName(n);
+const fmtDate = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('en-SG', { day: 'numeric', month: 'short', year: 'numeric' }) : '–';
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }
+
+// ───────── tooltip ─────────
+const tip = $('tip');
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; moveTip(e); }
+function moveTip(e) { const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX + 14, y = e.clientY + 14; if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + h > innerHeight - 8) y = e.clientY - h - 14; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+document.addEventListener('mousemove', e => { if (tip.style.display === 'block') moveTip(e); });
+function bindTips(root) {
+  root.querySelectorAll('[data-tip]').forEach(el => {
+    el.addEventListener('mouseenter', e => showTip(e, el.getAttribute('data-tip')));
+    el.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// ───────── tabs ─────────
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function showTab(t) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+  document.querySelectorAll('.pane').forEach(x => x.classList.toggle('active', x.id === 'pane-' + t));
+  if (t === 'analysis') renderAnalysis();
+  if (t === 'explorer') renderExplorer();
+}
+
+// ───────── 1. questionnaire ─────────
+function renderQuestions() {
+  const parts = [['willingness', 'Attitude to risk'], ['capacity', 'Capacity for loss']];
+  $('qs').innerHTML = parts.map(([p, label]) => `
+    <div class="tiny" style="text-transform:uppercase;letter-spacing:.08em;margin:${p === 'capacity' ? '18px' : '0'} 0 2px;color:var(--accent)">${label}</div>
+    ${A.QUESTIONS.filter(q => q.part === p).map((q, i) => `
+      <div class="q"><div class="q-t">${esc(q.text)}</div>
+      <div class="opts">${q.options.map((o, k) => `<button class="opt ${state.answers[q.id] === k ? 'on' : ''}" data-q="${q.id}" data-k="${k}">${esc(o)}</button>`).join('')}</div></div>`).join('')}`).join('');
+  $('qs').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    state.answers[b.dataset.q] = +b.dataset.k; renderQuestions(); renderProfile(); autosave();
+  }));
+}
+function clientScore() {
+  const r = A.scoreQuestionnaire(state.answers);
+  if (state.override != null && state.override !== '') return { ...r, score: +state.override, band: A.bandFor(+state.override), overridden: true };
+  return r;
+}
+function renderProfile() {
+  const r = clientScore();
+  const answered = Object.keys(state.answers).length;
+  let body;
+  if (r.score == null) {
+    body = `<div class="muted small" style="margin:6px 0 10px">${answered} of 10 answered. The profile appears when both parts are complete.</div>`;
+  } else {
+    const maxLoss = 0.1 + (r.score / 100) * 0.4;
+    body = `
+      <div style="display:flex;align-items:baseline;gap:12px;margin:8px 0 4px">
+        <div class="score-big">${r.score}</div><div><div style="font-weight:600;font-size:1.05rem">${r.band}</div><div class="tiny">Client risk score, 1–99</div></div>
+      </div>
+      ${bandScale([{ v: r.score, c: 'var(--accent)', l: 'Client' }], r.score)}
+      <div style="margin-top:12px">
+        <div class="kv"><span class="muted">Attitude to risk</span><b>${r.willingness ?? '–'}</b></div>
+        <div class="kv"><span class="muted">Capacity for loss</span><b>${r.capacity ?? '–'}</b></div>
+        <div class="kv"><span class="muted">Profile set by</span><b>${r.overridden ? 'Adviser override' : r.limitedBy === 'capacity' ? 'Capacity (lower)' : r.limitedBy === 'willingness' ? 'Attitude (lower)' : 'Both equal'}</b></div>
+        <div class="kv"><span class="muted">Suitable volatility</span><b>up to ${pct(A.volFromScore(r.score + 10), 0)} a year</b></div>
+        <div class="kv"><span class="muted">Bad-year fall this profile can accept</span><b>about ${pct(maxLoss, 0)}</b></div>
+      </div>
+      <div class="note">The profile is the lower of attitude and capacity, as MAS suitability expects: a client who is willing but cannot afford a loss is profiled on capacity.</div>`;
+  }
+  $('profile-result').innerHTML = `<h2>Client risk profile</h2>${body}
+    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <div class="field"><label>Adviser override (optional, 1–99)</label>
+        <div style="display:flex;gap:6px"><input class="inp" id="ov" type="number" min="1" max="99" value="${state.override ?? ''}" style="width:80px">
+        <input class="inp" id="ov-r" placeholder="Reason, kept in the record" value="${esc(state.overrideReason)}" style="flex:1"></div></div>
+      <button class="btn sm" style="margin-top:10px" onclick="showTab('portfolios')">Next: portfolios →</button>
+    </div>`;
+  $('ov').addEventListener('change', e => { state.override = e.target.value === '' ? null : Math.max(1, Math.min(99, +e.target.value)); renderProfile(); autosave(); });
+  $('ov-r').addEventListener('change', e => { state.overrideReason = e.target.value; autosave(); });
+}
+
+// The 1–99 risk scale: bands as neutral steps, markers on top
+function bandScale(markers, clientScore, opts = {}) {
+  const W = opts.w || 360, H = 70, x = v => 8 + (W - 16) * v / 100;
+  const greys = ['#2a3242', '#313a4c', '#384256', '#404b61', '#48546b'];
+  const light = opts.light; const g2 = ['#ece7dc', '#e4ddcf', '#dbd3c2', '#d3c9b6', '#cabfa9'];
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block" role="img" aria-label="Risk scale">`;
+  A.BANDS.forEach((b, i) => {
+    const from = i ? A.BANDS[i - 1].max : 0;
+    s += `<rect x="${x(from) + (i ? 1 : 0)}" y="22" width="${x(b.max) - x(from) - (i ? 1 : 0)}" height="10" fill="${(light ? g2 : greys)[i]}" ${i === 0 ? 'rx="3"' : ''}/>`;
+    s += `<text x="${(x(from) + x(b.max)) / 2}" y="46" text-anchor="middle" font-size="9" fill="${light ? '#6b6457' : '#8a8378'}">${b.name}</text>`;
+  });
+  if (clientScore != null) {
+    const lo = Math.max(1, clientScore - 10), hi = Math.min(99, clientScore + 10);
+    s += `<rect x="${x(lo)}" y="19" width="${x(hi) - x(lo)}" height="16" fill="none" stroke="${light ? '#8A6E3A' : '#B8975A'}" stroke-width="1.5" stroke-dasharray="3 2" rx="3"/>`;
+  }
+  markers.forEach((m, i) => {
+    s += `<g><circle cx="${x(m.v)}" cy="27" r="6" fill="${m.c}" stroke="${light ? '#FAF8F3' : '#0f1520'}" stroke-width="2"/>`;
+    s += `<text x="${x(m.v)}" y="${i % 2 ? 66 : 12}" text-anchor="middle" font-size="10" font-weight="600" fill="${light ? '#1d1b17' : '#f2efe8'}">${m.l} ${m.v}</text></g>`;
+  });
+  return s + '</svg>';
+}
+
+// ───────── 2. portfolios ─────────
+function fundOptions(sel) {
+  const groups = {};
+  FUNDS.forEach(f => { (groups[f.assetClass] = groups[f.assetClass] || []).push(f); });
+  return '<option value="">Choose a fund…</option>' + Object.keys(groups).sort().map(g =>
+    `<optgroup label="${esc(g)}">${groups[g].map(f => `<option value="${esc(f.name)}" ${f.name === sel ? 'selected' : ''}>${esc(short(f.name))}${A.isShariah(f) ? ' ☪' : ''}</option>`).join('')}</optgroup>`).join('');
+}
+function renderBox(which) {
+  const rows = state[which];
+  const isCur = which === 'current';
+  const total = rows.reduce((s, r) => s + (+r.value || 0), 0);
+  const parentHas = fn => { try { return EMBED && parent && typeof parent[fn] === 'function'; } catch (e) { return false; } };
+  $('box-' + which).innerHTML = `
+    <div class="hd"><h2><span class="legend-dot" style="background:var(${isCur ? '--cur' : '--pro'})"></span>${isCur ? 'Current portfolio' : 'Proposed portfolio'}</h2>
+      <span style="display:flex;gap:6px;flex-wrap:wrap">
+        ${isCur && parentHas('rbGetHoldings') ? `<button class="btn sm" onclick="loadFromRebalancer()">← From Rebalancer</button>` : ''}
+        ${!isCur && parentHas('switchAgentTab') ? `<button class="btn sm" onclick="loadFromBuilder()">← From Portfolio Builder</button>` : ''}
+        ${!isCur ? `<button class="btn sm" onclick="copyCurrent()">Copy current</button>` : ''}
+      </span></div>
+    <div class="sub small" style="margin-bottom:8px">${isCur ? 'What the client holds today: policies and funds at current value.' : 'Your recommendation. Amounts in S$; use the same total as current to compare like for like.'}</div>
+    <table class="h"><tbody>${rows.map((r, i) => `<tr>
+      <td><select class="inp" data-w="${which}" data-i="${i}" data-f="name">${fundOptions(r.name)}</select></td>
+      <td style="width:130px"><input class="inp" type="number" min="0" step="1000" data-w="${which}" data-i="${i}" data-f="value" value="${r.value || ''}" placeholder="S$"></td>
+      <td style="width:28px"><button class="del" data-w="${which}" data-i="${i}" title="Remove">×</button></td></tr>`).join('')}</tbody></table>
+    <button class="btn sm ghost" style="margin-top:6px" onclick="addRow('${which}')">+ Add fund</button>
+    <div class="total"><span>Total</span><span>${sgd(total)}</span></div>`;
+  const box = $('box-' + which);
+  box.querySelectorAll('select,input').forEach(el => el.addEventListener('change', e => {
+    const t = e.target, r = state[t.dataset.w][+t.dataset.i];
+    r[t.dataset.f] = t.dataset.f === 'value' ? Math.max(0, +t.value || 0) : t.value;
+    renderBox(t.dataset.w); autosave();
+  }));
+  box.querySelectorAll('.del').forEach(b => b.addEventListener('click', () => { state[b.dataset.w].splice(+b.dataset.i, 1); renderBox(b.dataset.w); autosave(); }));
+}
+function addRow(w) { state[w].push({ name: '', value: 0 }); renderBox(w); }
+function copyCurrent() { state.proposed = state.current.map(r => ({ ...r })); renderBox('proposed'); autosave(); }
+function loadFromRebalancer() {
+  try {
+    const h = parent.rbGetHoldings();
+    if (!h.length) { alert('The Rebalancer has no holdings yet. Add them there first.'); return; }
+    state.current = h.map(x => ({ name: x.name, value: x.value })); renderBox('current'); autosave();
+  } catch (e) { alert('Could not read the Rebalancer.'); }
+}
+function loadFromBuilder() {
+  try {
+    const a = parent.__soulLastAllocation;
+    if (!a || !a.length) { alert('Generate an allocation in the Portfolio Builder first.'); return; }
+    const total = state.current.reduce((s, r) => s + (+r.value || 0), 0) || 100000;
+    state.proposed = a.map(x => ({ name: x.name, value: Math.round(total * x.pct / 100) }));
+    renderBox('proposed'); autosave();
+  } catch (e) { alert('Could not read the Portfolio Builder.'); }
+}
+['monthly', 'years', 'target', 'charge'].forEach(id => $(id).addEventListener('change', e => {
+  state[id] = e.target.value === '' ? null : +e.target.value; autosave();
+}));
+
+// ───────── 3. analysis ─────────
+function plan() {
+  return { monthly: +state.monthly || 0, years: Math.max(1, +state.years || 15), target: +state.target || null, charge: (+state.charge || 0) / 100 };
+}
+function analyse() {
+  const holdings = w => state[w].filter(r => r.name && r.value > 0);
+  const cur = A.analysePortfolio(holdings('current'), BY, HIST);
+  const pro = A.analysePortfolio(holdings('proposed'), BY, HIST);
+  const p = plan();
+  const extra = port => {
+    if (!port) return null;
+    port.stress = A.stressTest(port, BY);
+    port.mc = A.monteCarlo({ start: port.total, monthly: p.monthly, years: p.years, ret: port.expRet, vol: port.vol, target: p.target, sims: 2000, seed: 7 });
+    port.fees = A.feeDrag({ start: port.total, monthly: p.monthly, years: p.years, grossRet: port.expRet, fee: port.fee, salesCharge: 0 });
+    return port;
+  };
+  return { cur: extra(cur), pro: extra(pro), plan: p, client: clientScore() };
+}
+
+function renderAnalysis() {
+  const r = analyse(); const el = $('analysis');
+  if (!r.cur && !r.pro) { el.innerHTML = `<div class="card empty">Add funds to the current or proposed portfolio on the <a href="#" onclick="showTab('portfolios');return false" style="color:var(--accent)">Portfolios</a> step to see the analysis.</div>`; return; }
+  const both = r.cur && r.pro;
+  const cs = r.client.score;
+  const al = p => p && cs != null ? A.alignment(cs, p.score) : null;
+  const alText = a => !a ? '' : a.status === 'aligned' ? '<span class="pill aligned">Matches profile</span>' : `<span class="pill ${a.status}">${Math.abs(a.d)} points ${a.status} profile</span>`;
+
+  const markers = [];
+  if (r.cur) markers.push({ v: r.cur.score, c: 'var(--cur)', l: 'Current' });
+  if (r.pro) markers.push({ v: r.pro.score, c: 'var(--pro)', l: 'Proposed' });
+  if (cs != null) markers.push({ v: cs, c: 'var(--accent-l)', l: 'Client' });
+  markers.sort((a, b) => a.v - b.v);
+
+  const col = (p) => p ? p : null;
+  const row = (label, f, better, tipTxt) => {
+    const a = r.cur ? f(r.cur) : null, b = r.pro ? f(r.pro) : null;
+    return `<tr><td ${tipTxt ? `data-tip="${esc(tipTxt)}" style="cursor:help;text-decoration:underline dotted var(--t3)"` : ''}>${label}</td>${r.cur ? `<td>${a}</td>` : ''}${r.pro ? `<td>${b}</td>` : ''}</tr>`;
+  };
+  const minHistory = HIST ? `${fmtDate(HIST.meta.start)} to ${fmtDate(HIST.meta.end)}` : '';
+
+  el.innerHTML = `
+    <div class="datanote">Risk is measured from daily PRULink prices (${minHistory}, ${HIST ? HIST.dates.length : 0} pricing days), blended with each fund's calendar-year returns since 2016 and a long-run norm for its market. The price record grows every weekday, so figures firm up over time.</div>
+
+    <div class="grid2" style="grid-template-columns:1.25fr 1fr;align-items:stretch">
+      <div class="card" style="display:flex;flex-direction:column">
+        <div class="hd"><h2>Risk match</h2><span>${cs == null ? '<span class="tiny">Complete the risk profile to compare</span>' : ''}</span></div>
+        <div style="margin:6px 0 4px">${bandScale(markers, cs, { w: 620 })}</div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:.84rem">
+          ${r.cur ? `<div><span class="legend-dot" style="background:var(--cur)"></span>Current: <b>${r.cur.score}</b> ${r.cur.band} ${alText(al(r.cur))}</div>` : ''}
+          ${r.pro ? `<div><span class="legend-dot" style="background:var(--pro)"></span>Proposed: <b>${r.pro.score}</b> ${r.pro.band} ${alText(al(r.pro))}</div>` : ''}
+        </div>
+        <div class="note">Dashed box: the client's comfortable range (score ± 10). Portfolio score = expected yearly volatility × 4, on the same 1–99 scale as the client.</div>
+        <div style="margin-top:auto;padding-top:14px">${verdict(r)}</div>
+      </div>
+      <div class="card">
+        <h2>Key numbers</h2>
+        <table class="cmp"><thead><tr><th></th>${r.cur ? '<th><span class="legend-dot" style="background:var(--cur)"></span>Current</th>' : ''}${r.pro ? '<th><span class="legend-dot" style="background:var(--pro)"></span>Proposed</th>' : ''}</tr></thead><tbody>
+          ${row('Value', p => sgd(p.total))}
+          ${row('Risk score', p => p.score + ' · ' + p.band)}
+          ${row('Expected return', p => pct(p.expRet), null, 'Long-run assumption per year after fund charges: half the asset-class assumption, half the fund\'s own 5-year (or 3-year) record.')}
+          ${row('Volatility', p => pct(p.vol), null, 'Typical yearly swing (one standard deviation), from daily prices and calendar-year returns, including how the funds move together.')}
+          ${row('Largest fall, 2026 record', p => p.mdd == null ? '–' : pct(p.mdd), null, 'Biggest peak-to-trough drop of this mix over the daily price record.')}
+          ${row('Return per unit of risk', p => p.sharpe == null ? '–' : p.sharpe.toFixed(2), null, 'Sharpe ratio: expected return above a 2.5% cash rate, divided by volatility.')}
+          ${row('Fund management fees', p => pct(p.fee, 2) + ' a year')}
+          ${row('Shariah-compliant', p => pct(p.shariahW, 0))}
+        </tbody></table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>Stress tests</h2><span class="tiny">Estimated fall in value if each event happened to today's portfolio</span></div>
+      ${stressChart(r)}
+      <div class="note">2022 and 2018 use each fund's actual return in that calendar year where it existed; other events scale the market fall by each fund's measured volatility. Past events do not predict future ones.</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="hd"><h2>Projection over ${r.plan.years} years</h2><span class="tiny">2,000 simulated markets</span></div>
+        ${mcChart(r)}
+        <table class="cmp" style="margin-top:8px"><thead><tr><th></th>${r.cur ? '<th>Current</th>' : ''}${r.pro ? '<th>Proposed</th>' : ''}</tr></thead><tbody>
+          ${row('Poor markets (1 in 10)', p => sgdK(p.mc.p10))}
+          ${row('Middle outcome', p => sgdK(p.mc.p50))}
+          ${row('Good markets (1 in 10)', p => sgdK(p.mc.p90))}
+          ${r.plan.target ? row('Chance of reaching ' + sgdK(r.plan.target), p => pct(p.mc.prob, 0)) : ''}
+          ${row('Total paid in', p => sgdK(p.mc.invested))}
+        </tbody></table>
+        ${r.plan.target ? '' : '<div class="note">Add a goal amount on the Portfolios step to see the chance of reaching it.</div>'}
+      </div>
+      <div class="card">
+        <h2>Allocation</h2>
+        ${allocBars(r, 'byClass', 'Asset class')}
+        ${allocBars(r, 'byRegion', 'Region')}
+        ${allocBars(r, 'byCurrency', 'Currency')}
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Diversification checks</h2>
+        ${r.cur ? `<div class="tiny" style="margin:8px 0 2px"><span class="legend-dot" style="background:var(--cur)"></span>Current</div>${flags(r.cur.flags)}` : ''}
+        ${r.pro ? `<div class="tiny" style="margin:12px 0 2px"><span class="legend-dot" style="background:var(--pro)"></span>Proposed</div>${flags(r.pro.flags)}` : ''}
+      </div>
+      <div class="card">
+        <h2>Cost of fees over ${r.plan.years} years</h2>
+        <table class="cmp"><thead><tr><th></th>${r.cur ? '<th>Current</th>' : ''}${r.pro ? '<th>Proposed</th>' : ''}</tr></thead><tbody>
+          ${row('Yearly fund fees', p => pct(p.fee, 2))}
+          ${row('Value lost to fees', p => sgdK(p.fees.cost))}
+          ${row('Share of the final value', p => pct(p.fees.cost / p.fees.noCost, 0))}
+        </tbody></table>
+        ${switchCost(r)}
+        <div class="note">Fees marked as estimates where Prudential does not publish a figure for the fund. Fund prices are already net of fees, so the expected return above is after them.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2>Fund by fund</h2><span class="tiny">Hover a heading for its definition</span></div>
+      ${fundTable(r)}
+    </div>`;
+  bindTips(el);
+}
+
+// Plain-language verdict for the meeting
+function verdict(r) {
+  const cs = r.client.score, lines = [];
+  const both = r.cur && r.pro;
+  if (both) {
+    const dv = r.pro.vol - r.cur.vol, dr = r.pro.expRet - r.cur.expRet;
+    const worstI = r.cur.stress.reduce((m, s, i, a) => s.r < a[m].r ? i : m, 0);
+    lines.push(`The proposal ${dv < -0.005 ? 'lowers' : dv > 0.005 ? 'raises' : 'keeps'} the yearly swing ${Math.abs(dv) > 0.005 ? `from ${pct(r.cur.vol)} to ${pct(r.pro.vol)}` : `at about ${pct(r.pro.vol)}`}, with expected return ${dr >= 0 ? 'up' : 'down'} ${Math.abs(dr * 100).toFixed(1)} points.`);
+    lines.push(`In a repeat of the ${A.SCENARIOS[worstI].name}, the loss would be ${sgdK(-r.pro.stress[worstI].loss)} instead of ${sgdK(-r.cur.stress[worstI].loss)}.`);
+  }
+  if (cs != null) {
+    const p = r.pro || r.cur, a = A.alignment(cs, p.score);
+    lines.push(a.status === 'aligned' ? `The ${r.pro ? 'proposal' : 'portfolio'} fits the client's ${r.client.band.toLowerCase()} profile.` :
+      a.status === 'below' ? `The ${r.pro ? 'proposal' : 'portfolio'} takes less risk than the client's profile allows: fine if they prefer it, but note it in the advice record.` :
+      `The ${r.pro ? 'proposal' : 'portfolio'} takes more risk than the client's profile: reduce it, or record why it is suitable.`);
+  }
+  if (!lines.length) return '';
+  return `<div class="tiny" style="text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">In plain words</div>` + lines.map(l => `<div style="font-size:.86rem;padding:3px 0">${esc(l)}</div>`).join('');
+}
+
+function flags(list) {
+  const ic = { warn: '!', good: '✓', info: 'i' };
+  return list.map(f => `<div class="flag"><span class="ic ${f.level}">${ic[f.level]}</span><span>${esc(f.text)}</span></div>`).join('');
+}
+
+function switchCost(r) {
+  if (!r.cur || !r.pro) return '';
+  // New money into funds the client does not already hold pays the sales charge
+  const have = {}; r.cur.items.forEach(x => have[x.name] = (have[x.name] || 0) + x.value);
+  let newMoney = 0; r.pro.items.forEach(x => { newMoney += Math.max(0, x.value - (have[x.name] || 0)); });
+  const ch = r.plan.charge;
+  if (!newMoney) return '<div class="note">The proposal only changes amounts within funds already held.</div>';
+  return `<div class="kv" style="margin-top:8px"><span class="muted">Money moving into new funds</span><b>${sgd(newMoney)}</b></div>
+    <div class="kv"><span class="muted">One-off cost at a ${(ch * 100).toFixed(1)}% sales charge</span><b>${sgd(newMoney * ch)}</b></div>
+    <div class="note">Fund switches within a Prudential ILP are often free of sales charge; set the charge to 0 on the Portfolios step if so.</div>`;
+}
+
+// grouped horizontal bars: one row per scenario, current & proposed
+function stressChart(r) {
+  const ports = [r.cur && { p: r.cur, c: 'var(--cur)', n: 'Current' }, r.pro && { p: r.pro, c: 'var(--pro)', n: 'Proposed' }].filter(Boolean);
+  const sc = A.SCENARIOS; const W = 900, lab = 210, right = 150, rowH = ports.length * 16 + 22, H = sc.length * rowH + 26;
+  const minR = Math.min(-0.05, ...ports.flatMap(x => x.p.stress.map(s => s.r)));
+  const x0 = W - right, scale = (x0 - lab - 10) / Math.abs(minR);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Stress test results">`;
+  [0, -0.1, -0.2, -0.3, -0.4, -0.5, -0.6].filter(v => v >= minR - 0.001).forEach(v => {
+    const x = x0 + v * scale; s += `<line x1="${x}" x2="${x}" y1="0" y2="${H - 18}" stroke="rgba(255,255,255,${v === 0 ? .25 : .06})"/><text x="${x}" y="${H - 4}" font-size="10" text-anchor="middle" fill="#6f695f">${v === 0 ? '0' : Math.round(v * 100) + '%'}</text>`;
+  });
+  sc.forEach((scn, i) => {
+    const y = i * rowH + 6;
+    s += `<text x="0" y="${y + 13}" font-size="12" fill="#f2efe8">${esc(scn.name)}</text><text x="0" y="${y + 27}" font-size="9.5" fill="#6f695f">${esc(scn.note.length > 38 ? scn.note.slice(0, 37) + '…' : scn.note)}</text>`;
+    ports.forEach((pp, k) => {
+      const st = pp.p.stress[i]; const w = Math.abs(Math.min(0, st.r)) * scale; const by = y + 4 + k * 16;
+      const tipH = `<b>${esc(scn.name)}</b><br>${pp.n}: ${spct(st.r)} (${sgd(st.loss)})${st.actualShare ? `<br><span style="color:#a9a297">${Math.round(st.actualShare * 100)}% of it from actual ${esc(scn.name.slice(0, 4))} returns</span>` : ''}`;
+      s += `<g data-tip="${esc(tipH)}"><rect x="${lab}" y="${by - 2}" width="${x0 - lab}" height="16" fill="transparent"/>`;
+      s += `<path d="${barPathLeft(x0 - w, by, w, 12)}" fill="${pp.c}"/>`;
+      s += `<text x="${x0 + 8}" y="${by + 10}" font-size="11" fill="#f2efe8" font-variant-numeric="tabular-nums">${spct(st.r)}  <tspan fill="#a9a297">${sgdK(st.loss)}</tspan></text></g>`;
+    });
+  });
+  return s + '</svg>' + legend(ports);
+}
+// bar growing left from the zero line, rounded at the data end (left)
+function barPathLeft(x, y, w, h) {
+  if (w < 1) return `M${x},${y}h1v${h}h-1z`;
+  const r = Math.min(4, w / 2, h / 2);
+  return `M${x + w},${y} H${x + r} Q${x},${y} ${x},${y + r} V${y + h - r} Q${x},${y + h} ${x + r},${y + h} H${x + w} Z`;
+}
+function barPathRight(x, y, w, h) {
+  if (w < 1) return `M${x},${y}h1v${h}h-1z`;
+  const r = Math.min(4, w / 2, h / 2);
+  return `M${x},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${y + h - r} Q${x + w},${y + h} ${x + w - r},${y + h} H${x} Z`;
+}
+function legend(ports) {
+  if (ports.length < 2) return '';
+  return `<div style="display:flex;gap:16px;font-size:.78rem;color:var(--t2);margin-top:4px">${ports.map(p => `<span><span class="legend-dot" style="background:${p.c}"></span>${p.n}</span>`).join('')}</div>`;
+}
+
+function allocBars(r, key, title) {
+  const ports = [r.cur && { p: r.cur, c: 'var(--cur)', n: 'Current' }, r.pro && { p: r.pro, c: 'var(--pro)', n: 'Proposed' }].filter(Boolean);
+  const cats = []; ports.forEach(pp => pp.p[key].forEach(x => { if (!cats.includes(x.k)) cats.push(x.k); }));
+  const W = 520, lab = 130, rowH = ports.length * 12 + 10, H = cats.length * rowH + 4;
+  const sc = (W - lab - 50);
+  let s = `<div class="tiny" style="margin:10px 0 4px;text-transform:uppercase;letter-spacing:.06em">${title}</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${title} allocation">`;
+  cats.forEach((c, i) => {
+    const y = i * rowH + 2;
+    s += `<text x="0" y="${y + ports.length * 6 + 4}" font-size="11.5" fill="#a9a297">${esc(c)}</text>`;
+    ports.forEach((pp, k) => {
+      const v = (pp.p[key].find(x => x.k === c) || { w: 0 }).w; const by = y + k * 12;
+      s += `<g data-tip="${esc(`<b>${esc(c)}</b><br>${pp.n}: ${pct(v, 0)}`)}"><rect x="${lab}" y="${by}" width="${sc + 50}" height="11" fill="transparent"/><path d="${barPathRight(lab, by, v * sc, 9)}" fill="${pp.c}"/>`;
+      s += `<text x="${lab + v * sc + 6}" y="${by + 8.5}" font-size="10" fill="#f2efe8">${pct(v, 0)}</text></g>`;
+    });
+  });
+  return s + '</svg>';
+}
+
+// fan chart: proposed 10–90 band + median lines for both
+function mcChart(r) {
+  const ports = [r.cur && { p: r.cur, c: 'var(--cur)', n: 'Current', hex: '#338ced' }, r.pro && { p: r.pro, c: 'var(--pro)', n: 'Proposed', hex: '#d28e05' }].filter(Boolean);
+  const W = 560, H = 230, L = 56, R = 70, T = 10, B = 24, yrs = r.plan.years;
+  const maxV = Math.max(...ports.map(pp => pp.p.mc.bands[yrs].p90), r.plan.target || 0) * 1.05;
+  const X = y => L + (W - L - R) * y / yrs, Y = v => T + (H - T - B) * (1 - v / maxV);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Projected value">`;
+  const ticks = niceTicks(maxV, 4);
+  ticks.forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${L - 6}" y="${Y(v) + 3}" font-size="10" text-anchor="end" fill="#6f695f">${sgdK(v)}</text>`; });
+  const step = yrs <= 10 ? 2 : yrs <= 20 ? 5 : 10;
+  for (let y = 0; y <= yrs; y += step) s += `<text x="${X(y)}" y="${H - 6}" font-size="10" text-anchor="middle" fill="#6f695f">${y === 0 ? 'Now' : 'Yr ' + y}</text>`;
+  ports.forEach(pp => {
+    const b = pp.p.mc.bands;
+    const area = b.map(d => `${X(d.y)},${Y(d.p90)}`).join(' ') + ' ' + b.slice().reverse().map(d => `${X(d.y)},${Y(d.p10)}`).join(' ');
+    s += `<polygon points="${area}" fill="${pp.hex}" opacity="${ports.length > 1 ? .13 : .2}"/>`;
+  });
+  if (r.plan.target) s += `<line x1="${L}" x2="${W - R}" y1="${Y(r.plan.target)}" y2="${Y(r.plan.target)}" stroke="#a9a297" stroke-dasharray="4 3"/><text x="${L + 4}" y="${Y(r.plan.target) - 4}" font-size="10" fill="#a9a297">Goal ${sgdK(r.plan.target)}</text>`;
+  const ends = ports.map(pp => ({ pp, y: Y(pp.p.mc.bands[yrs].p50) + 4 }));
+  if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 13) { const up = ends[0].y <= ends[1].y ? 0 : 1, mid = (ends[0].y + ends[1].y) / 2; ends[up].y = mid - 7; ends[1 - up].y = mid + 7; }
+  ends.forEach(({ pp, y }) => {
+    const b = pp.p.mc.bands;
+    s += `<polyline points="${b.map(d => `${X(d.y)},${Y(d.p50)}`).join(' ')}" fill="none" stroke="${pp.hex}" stroke-width="2"/>`;
+    s += `<text x="${W - R + 4}" y="${y}" font-size="10.5" font-weight="600" fill="#f2efe8">${pp.n}</text>`;
+  });
+  // hover columns
+  for (let y = 0; y <= yrs; y++) {
+    const html = `<b>Year ${y}</b>` + ports.map(pp => { const d = pp.p.mc.bands[y]; return `<br>${pp.n}: ${sgdK(d.p50)} <span style="color:#a9a297">(${sgdK(d.p10)} – ${sgdK(d.p90)})</span>`; }).join('');
+    s += `<rect data-tip="${esc(html)}" x="${X(y) - (W - L - R) / yrs / 2}" y="${T}" width="${(W - L - R) / yrs}" height="${H - T - B}" fill="transparent"/>`;
+  }
+  return s + '</svg><div class="note">Lines: middle outcome. Shaded: the range between poor and good markets (10th to 90th percentile).</div>';
+}
+function niceTicks(max, n) {
+  const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw))); const st = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= raw);
+  const out = []; for (let v = 0; v <= max; v += st) out.push(v); return out;
+}
+
+function fundTable(r) {
+  const seen = new Map();
+  [['cur', r.cur], ['pro', r.pro]].forEach(([k, p]) => p && p.items.forEach(x => {
+    const e = seen.get(x.name) || { s: x, cur: 0, pro: 0 }; e[k] += x.w; seen.set(x.name, e);
+  }));
+  const src = { 'daily+calendar+norm': 'Daily prices, calendar years, market norm', 'daily+norm': 'Daily prices, market norm', 'calendar+norm': 'Calendar years, market norm', 'norm': 'Market norm only' };
+  const th = (t, d) => `<th data-tip="${esc(d)}" style="cursor:help">${t}</th>`;
+  return `<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Fund</th>
+    ${r.cur ? '<th>Current</th>' : ''}${r.pro ? '<th>Proposed</th>' : ''}
+    ${th('Risk score', 'Yearly volatility × 4, on the 1–99 scale')}${th('Volatility', 'Typical yearly swing (one standard deviation)')}
+    ${th('Largest fall', 'Biggest peak-to-trough drop in the daily record')}${th('Worst year', 'Worst calendar year since 2016')}
+    ${th('1Y', 'Return over the last year')}${th('Fee', 'Annual management fee; ~ means estimated')}${th('Measured from', 'Where the volatility comes from')}</tr></thead><tbody>
+    ${[...seen.values()].sort((a, b) => b.s.score - a.s.score).map(({ s, cur, pro }) => `<tr>
+      <td style="color:var(--t1)">${esc(s.short)}${s.shariah ? ' <span title="Shariah-compliant">☪</span>' : ''}</td>
+      ${r.cur ? `<td>${cur ? pct(cur, 0) : '–'}</td>` : ''}${r.pro ? `<td>${pro ? pct(pro, 0) : '–'}</td>` : ''}
+      <td>${s.score}</td><td>${pct(s.vol)}</td><td>${s.mdd == null ? '–' : pct(s.mdd)}</td>
+      <td>${s.worstYear ? spct(s.worstYear.r, 0) + ' <span class="tiny">' + s.worstYear.y + '</span>' : '–'}</td>
+      <td>${spct(s.ret1y)}</td><td>${s.feeEstimated ? '~' : ''}${pct(s.fee, 2)}</td><td class="tiny" style="text-align:right">${src[s.volSource]}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
+// ───────── 4. explorer ─────────
+const EX_COLORS = ['#338ced', '#d28e05', '#00a888', '#e24d8b'];
+function renderExplorer() {
+  const q = ($('ex-search').value || '').toLowerCase();
+  $('ex-list').innerHTML = FUNDS.filter(f => !q || f.name.toLowerCase().includes(q)).map(f => {
+    const on = state.explorer.includes(f.name);
+    return `<label><input type="checkbox" data-n="${esc(f.name)}" ${on ? 'checked' : ''} ${!on && state.explorer.length >= 4 ? 'disabled' : ''}><span>${esc(short(f.name))}</span></label>`;
+  }).join('');
+  $('ex-list').querySelectorAll('input').forEach(i => i.addEventListener('change', () => {
+    const n = i.dataset.n; state.explorer = i.checked ? [...state.explorer, n] : state.explorer.filter(x => x !== n); renderExplorer();
+  }));
+  const names = state.explorer;
+  if (!names.length) { $('ex-chart').innerHTML = '<div class="empty">Tick a fund on the left to chart its price history.</div>'; $('ex-table').innerHTML = ''; $('ex-range').textContent = ''; return; }
+  const series = names.map((n, i) => { const s = A.seriesFor(HIST, n); return { n, c: EX_COLORS[i], s: s.map(x => ({ d: x.d, v: x.p / s[0].p * 100 })) }; });
+  $('ex-range').textContent = HIST ? `${fmtDate(HIST.meta.start)} – ${fmtDate(HIST.meta.end)}` : '';
+  $('ex-chart').innerHTML = lineChart(series);
+  const stats = names.map(n => A.fundStats(BY[n], HIST));
+  $('ex-table').innerHTML = `<table class="cmp"><thead><tr><th>Fund</th><th>Period return</th><th>Volatility</th><th>Largest fall</th><th>Risk score</th><th>3Y p.a.</th><th>5Y p.a.</th></tr></thead><tbody>
+    ${stats.map((s, i) => `<tr><td style="color:var(--t1)"><span class="legend-dot" style="background:${EX_COLORS[i]}"></span>${esc(s.short)}</td><td>${spct(s.periodReturn)}</td><td>${pct(s.vol)}</td><td>${s.mdd == null ? '–' : pct(s.mdd)}</td><td>${s.score} · ${s.band}</td><td>${spct(s.ret3y)}</td><td>${spct(s.ret5y)}</td></tr>`).join('')}</tbody></table>
+    ${names.length > 1 ? correlTable(names) : ''}`;
+  const svg = $('ex-chart').querySelector('svg'); if (svg) attachCrosshair(svg, series);
+}
+function correlTable(names) {
+  let h = '<div class="tiny" style="margin:14px 0 4px;text-transform:uppercase;letter-spacing:.06em">How closely they move together (1 = in step)</div><table class="cmp"><thead><tr><th></th>' + names.map((n, i) => `<th><span class="legend-dot" style="background:${EX_COLORS[i]}"></span></th>`).join('') + '</tr></thead><tbody>';
+  names.forEach((a, i) => {
+    h += `<tr><td><span class="legend-dot" style="background:${EX_COLORS[i]}"></span>${esc(short(a)).slice(0, 34)}</td>`;
+    names.forEach((b, j) => { const c = i === j ? 1 : A.correlation(HIST, a, b).rho; h += `<td>${c == null ? '–' : c.toFixed(2)}</td>`; });
+    h += '</tr>';
+  });
+  return h + '</tbody></table>';
+}
+let LC = null;
+function lineChart(series) {
+  const W = 760, H = 300, L = 44, R = 16, T = 12, B = 26;
+  const dates = HIST.dates; const xi = new Map(dates.map((d, i) => [d, i]));
+  const all = series.flatMap(s => s.s.map(x => x.v)); let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+  const X = i => L + (W - L - R) * i / (dates.length - 1), Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  LC = { W, H, L, R, T, B, X, Y, dates };
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Price history">`;
+  const st = (hi - lo) / 4; for (let k = 0; k <= 4; k++) { const v = lo + st * k; s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.06)"/><text x="${L - 6}" y="${Y(v) + 3}" font-size="10" text-anchor="end" fill="#6f695f">${v.toFixed(0)}</text>`; }
+  if (lo < 100 && hi > 100) s += `<line x1="${L}" x2="${W - R}" y1="${Y(100)}" y2="${Y(100)}" stroke="rgba(255,255,255,.22)" stroke-dasharray="3 3"/>`;
+  let lastM = ''; dates.forEach((d, i) => { const m = d.slice(0, 7); if (m !== lastM) { lastM = m; s += `<text x="${X(i)}" y="${H - 8}" font-size="10" fill="#6f695f">${new Date(d + 'T00:00:00').toLocaleDateString('en-SG', { month: 'short' })}</text>`; } });
+  // gap in the record (no prices published)
+  for (let i = 1; i < dates.length; i++) { const g = (new Date(dates[i]) - new Date(dates[i - 1])) / 864e5; if (g > 7) s += `<rect x="${X(i - 1)}" y="${T}" width="${X(i) - X(i - 1)}" height="${H - T - B}" fill="rgba(255,255,255,.03)"/><text x="${(X(i - 1) + X(i)) / 2}" y="${T + 12}" font-size="9" text-anchor="middle" fill="#6f695f">no prices</text>`; }
+  series.forEach(se => { s += `<polyline fill="none" stroke="${se.c}" stroke-width="2" stroke-linejoin="round" points="${se.s.map(x => `${X(xi.get(x.d))},${Y(x.v)}`).join(' ')}"/>`; });
+  s += `<line id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="rgba(255,255,255,.3)" style="display:none"/>`;
+  series.forEach((se, k) => { s += `<circle class="xhd" data-k="${k}" r="4" fill="${se.c}" stroke="#0f1520" stroke-width="2" style="display:none"/>`; });
+  s += `<rect class="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>`;
+  return s + '</svg>';
+}
+function attachCrosshair(svg, series) {
+  const hit = svg.querySelector('.hit'), xh = svg.querySelector('#xh'), dots = svg.querySelectorAll('.xhd');
+  const maps = series.map(se => new Map(se.s.map(x => [x.d, x.v])));
+  hit.addEventListener('mousemove', e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.max(0, Math.min(LC.dates.length - 1, Math.round((p.x - LC.L) / (LC.W - LC.L - LC.R) * (LC.dates.length - 1))));
+    const d = LC.dates[i]; xh.setAttribute('x1', LC.X(i)); xh.setAttribute('x2', LC.X(i)); xh.style.display = '';
+    let html = `<b>${fmtDate(d)}</b>`;
+    series.forEach((se, k) => { const v = maps[k].get(d); const dot = dots[k]; if (v != null) { dot.setAttribute('cx', LC.X(i)); dot.setAttribute('cy', LC.Y(v)); dot.style.display = ''; html += `<br><span class="legend-dot" style="background:${se.c}"></span>${esc(short(se.n)).slice(0, 30)}: ${v.toFixed(1)}`; } else dot.style.display = 'none'; });
+    showTip(e, html);
+  });
+  hit.addEventListener('mouseleave', () => { xh.style.display = 'none'; dots.forEach(d => d.style.display = 'none'); hideTip(); });
+}
+$('ex-search').addEventListener('input', renderExplorer);
+
+// ───────── client report ─────────
+function openReport() {
+  const r = analyse();
+  if (!r.pro && !r.cur) { alert('Add a current or proposed portfolio first.'); return; }
+  const name = $('client-name').value.trim() || 'Client';
+  const today = new Date().toLocaleDateString('en-SG', { day: 'numeric', month: 'long', year: 'numeric' });
+  const adviser = load('soul-analytics-adviser', '');
+  const main = r.pro || r.cur, cs = r.client.score;
+  const cols = (f) => `${r.cur ? `<td>${f(r.cur)}</td>` : ''}${r.pro ? `<td>${f(r.pro)}</td>` : ''}`;
+  const head = `<tr><th></th>${r.cur ? '<th>Current</th>' : ''}${r.pro ? '<th>Proposed</th>' : ''}</tr>`;
+  const al = cs != null ? A.alignment(cs, main.score) : null;
+  const matchTxt = !al ? 'A risk profile has not been completed.' : al.status === 'aligned'
+    ? `The ${r.pro ? 'proposed' : 'current'} portfolio's risk score of ${main.score} sits within your comfortable range of ${Math.max(1, cs - 10)}–${Math.min(99, cs + 10)}.`
+    : `The ${r.pro ? 'proposed' : 'current'} portfolio's risk score of ${main.score} is ${Math.abs(al.d)} points ${al.status} your profile of ${cs}.`;
+  const markers = []; if (r.cur) markers.push({ v: r.cur.score, c: 'var(--cur)', l: 'Current' }); if (r.pro) markers.push({ v: r.pro.score, c: 'var(--pro)', l: 'Proposed' }); if (cs != null) markers.push({ v: cs, c: '#8A6E3A', l: 'You' }); markers.sort((a, b) => a.v - b.v);
+  const worst = main.stress.reduce((a, b) => b.r < a.r ? b : a);
+  const pages = [];
+  pages.push(`<div class="page cover"><div>
+      <div class="eyebrow">SOUL Advisors · Wealth Services</div>
+      <div style="height:70mm"></div>
+      <h1>Portfolio review</h1><div class="rule"></div>
+      <div style="font-size:14pt;font-family:Lora,serif">Prepared for ${esc(name)}</div>
+      <div style="color:#6b6457;margin-top:4px">${today}</div></div>
+      <div><div style="font-size:9.5pt;color:#6b6457">Prepared by<br><input id="adv-name" value="${esc(adviser)}" placeholder="Adviser name and contact" style="border:none;background:transparent;font:inherit;color:#1d1b17;width:100%;border-bottom:1px dashed #cfc6b4" onchange="store('soul-analytics-adviser',this.value)"></div></div></div>`);
+  pages.push(`<div class="page">
+    <div class="eyebrow">Summary</div><h2 style="font-size:18pt;margin-top:4px">${r.pro ? 'What we recommend, and why' : 'Where your portfolio stands'}</h2><div class="rule"></div>
+    <div class="big3">
+      <div><div class="v">${main.score}</div><div class="l">${r.pro ? 'Proposed' : 'Current'} risk score · ${main.band}</div></div>
+      <div><div class="v">${pct(main.expRet)}</div><div class="l">Expected return a year, long run</div></div>
+      <div><div class="v">${sgdK(main.mc.p50)}</div><div class="l">Middle projected value in ${r.plan.years} years</div></div>
+    </div>
+    <div class="sec"><h2>Your risk profile</h2>
+      <p>${cs == null ? 'A risk profile has not been completed.' : `Your answers give a risk score of <b>${cs}</b> (${r.client.band}). ${r.client.overridden ? 'Your adviser adjusted it: ' + esc(state.overrideReason || 'reason recorded separately') + '.' : r.client.limitedBy === 'capacity' ? 'It is set by your capacity for loss, which is lower than your attitude to risk.' : ''}`} ${matchTxt}</p>
+      ${bandScale(markers, cs, { w: 620, light: true })}
+    </div>
+    <div class="sec"><h2>Current and proposed</h2><table><thead>${head}</thead><tbody>
+      <tr><td>Value</td>${cols(p => sgd(p.total))}</tr>
+      <tr><td>Risk score</td>${cols(p => p.score + ' · ' + p.band)}</tr>
+      <tr><td>Expected return a year</td>${cols(p => pct(p.expRet))}</tr>
+      <tr><td>Typical yearly swing (volatility)</td>${cols(p => pct(p.vol))}</tr>
+      <tr><td>Fund management fees a year</td>${cols(p => pct(p.fee, 2))}</tr>
+      <tr><td>Shariah-compliant share</td>${cols(p => pct(p.shariahW, 0))}</tr>
+      <tr><td>Number of funds</td>${cols(p => p.items.length)}</tr></tbody></table></div>
+    <div class="foot">SOUL Advisors · Portfolio review for ${esc(name)} · ${today} · Page 2</div></div>`);
+  pages.push(`<div class="page">
+    <div class="eyebrow">Risk and outlook</div><div class="rule"></div>
+    <div class="sec"><h2>If markets fall</h2><p>In a repeat of the ${esc(worst.name)}, the ${r.pro ? 'proposed' : 'current'} portfolio would be expected to fall about <b>${pct(-worst.r, 0)}</b>, or <b>${sgd(-worst.loss)}</b> on today's value.</p>
+      <table><thead>${head.replace('<th></th>', '<th>Event</th>')}</thead><tbody>${A.SCENARIOS.map((s, i) => `<tr><td>${esc(s.name)}</td>${cols(p => spct(p.stress[i].r) + ' · ' + sgdK(p.stress[i].loss))}</tr>`).join('')}</tbody></table></div>
+    <div class="sec"><h2>Looking ahead: ${r.plan.years} years</h2>
+      <p>${r.plan.monthly ? `With ${sgd(r.plan.monthly)} added each month, ` : ''}2,000 simulated market paths give this range of outcomes.${r.plan.target ? ` The chance of reaching your goal of ${sgd(r.plan.target)} is shown below.` : ''}</p>
+      <table><thead>${head}</thead><tbody>
+        <tr><td>Poor markets (1 in 10)</td>${cols(p => sgd(p.mc.p10))}</tr>
+        <tr><td>Middle outcome</td>${cols(p => sgd(p.mc.p50))}</tr>
+        <tr><td>Good markets (1 in 10)</td>${cols(p => sgd(p.mc.p90))}</tr>
+        ${r.plan.target ? `<tr><td>Chance of reaching ${sgdK(r.plan.target)}</td>${cols(p => pct(p.mc.prob, 0))}</tr>` : ''}
+        <tr><td>Total paid in</td>${cols(p => sgd(p.mc.invested))}</tr></tbody></table></div>
+    <div class="foot">SOUL Advisors · Portfolio review for ${esc(name)} · ${today} · Page 3</div></div>`);
+  pages.push(`<div class="page">
+    <div class="eyebrow">Holdings</div><div class="rule"></div>
+    <div class="sec"><h2>Funds, current and proposed</h2><table><thead><tr><th>Fund</th>${r.cur ? '<th>Current</th>' : ''}${r.pro ? '<th>Proposed</th>' : ''}<th>Risk score</th></tr></thead><tbody>
+      ${(() => { const m = new Map(); [['c', r.cur], ['p', r.pro]].forEach(([k, p]) => p && p.items.forEach(x => { const e = m.get(x.name) || { s: x, c: 0, p: 0 }; e[k] += x.value; m.set(x.name, e); })); return [...m.values()].map(e => `<tr><td>${esc(e.s.short)}${e.s.shariah ? ' ☪' : ''}</td>${r.cur ? `<td>${e.c ? sgd(e.c) : '–'}</td>` : ''}${r.pro ? `<td>${e.p ? sgd(e.p) : '–'}</td>` : ''}<td>${e.s.score}</td></tr>`).join(''); })()}
+      </tbody></table></div>
+    <div class="sec"><h2>Diversification</h2>${r.cur && r.pro ? '<p><b>Current</b></p>' + r.cur.flags.map(f => `<p>• ${esc(f.text)}</p>`).join('') + '<p style="margin-top:8px"><b>Proposed</b></p>' : ''}${(r.pro || r.cur).flags.map(f => `<p>• ${esc(f.text)}</p>`).join('')}</div>
+    <div class="foot">SOUL Advisors · Portfolio review for ${esc(name)} · ${today} · Page 4</div></div>`);
+  pages.push(`<div class="page">
+    <div class="eyebrow">Appendix</div><h2 style="margin-top:4px">Assumptions and important notes</h2><div class="rule"></div>
+    <table><tbody>
+      <tr><td>Price data</td><td style="text-align:left">Daily PRULink bid prices from ${fmtDate(HIST.meta.start)} to ${fmtDate(HIST.meta.end)} (${HIST.dates.length} pricing days), each fund's calendar-year returns since 2016, and a long-run volatility norm for its market (weights 35 / 25 / 40).</td></tr>
+      <tr><td>Risk score</td><td style="text-align:left">Expected yearly volatility × 4, from 1 (cash-like) to 99 (about 25% a year). Your profile is the lower of your attitude to risk and capacity for loss.</td></tr>
+      <tr><td>Expected returns</td><td style="text-align:left">Equity 7.0%, multi-asset 5.5%, fixed income 3.5%, real estate 6.0%, cash 2.5% a year, blended half-and-half with each fund's own 5-year (or 3-year) record and kept within 2 points of the assumption.</td></tr>
+      <tr><td>Stress tests</td><td style="text-align:left">2018 and 2022 use each fund's actual return in that year where available. 2008, 2020 and the Asia slowdown apply the market fall for the fund's region, scaled by its volatility.</td></tr>
+      <tr><td>Projections</td><td style="text-align:left">2,000 simulated paths with monthly compounding, using the expected return and volatility above. Fund prices are already net of fund charges; policy charges are not included.</td></tr>
+    </tbody></table>
+    <p style="font-size:9pt;color:#4a463e;margin-top:10px">This review is for discussion with your adviser. Projections are illustrations, not guarantees: actual returns will differ and you may get back less than you invest. Past performance is not a reliable indicator of future results. Investment-linked policy illustrations provided by the insurer, prepared at the industry illustration rates, are the reference for any policy decision. Please read the product summary and fund factsheets before investing.</p>
+    <div class="foot">SOUL Advisors · Portfolio review for ${esc(name)} · ${today} · Page 5</div></div>`);
+  $('report-pages').innerHTML = pages.join('');
+  $('report').classList.add('open');
+}
+function closeReport() { $('report').classList.remove('open'); }
+
+// ───────── save / load (this browser only) ─────────
+const KEY = 'soul-analytics-clients';
+function snapshot() { return { ...state, client: $('client-name').value.trim(), savedAt: new Date().toISOString() }; }
+function autosave() { store('soul-analytics-draft', snapshot()); }
+function saveClient() {
+  const n = $('client-name').value.trim(); if (!n) { $('client-name').focus(); alert('Enter the client name first.'); return; }
+  const all = load(KEY, {}); all[n] = snapshot(); store(KEY, all); refreshSaved(n);
+}
+function refreshSaved(sel) {
+  const all = load(KEY, {});
+  $('saved').innerHTML = '<option value="">Saved analyses…</option>' + Object.keys(all).sort().map(n => `<option ${n === sel ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+$('saved').addEventListener('change', e => { const all = load(KEY, {}); const s = all[e.target.value]; if (s) applyState(s); });
+function newClient() {
+  if (!confirm('Start a new analysis? Unsaved changes to this one will be lost.')) return;
+  applyState({ answers: {}, override: null, overrideReason: '', current: [{ name: '', value: 0 }], proposed: [{ name: '', value: 0 }], monthly: 0, years: 15, target: null, charge: 5, explorer: [], client: '' });
+}
+function applyState(s) {
+  Object.assign(state, { answers: s.answers || {}, override: s.override ?? null, overrideReason: s.overrideReason || '', current: s.current || [], proposed: s.proposed || [], monthly: s.monthly ?? 0, years: s.years ?? 15, target: s.target ?? null, charge: s.charge ?? 5, explorer: s.explorer || [] });
+  $('client-name').value = s.client || '';
+  ['monthly', 'years', 'target', 'charge'].forEach(id => $(id).value = state[id] ?? '');
+  renderQuestions(); renderProfile(); renderBox('current'); renderBox('proposed');
+  const active = document.querySelector('.tab.active').dataset.tab; if (active === 'analysis') renderAnalysis(); if (active === 'explorer') renderExplorer();
+  autosave();
+}
+$('client-name').addEventListener('change', autosave);
+
+// ───────── boot ─────────
+async function boot() {
+  const [d, h] = await Promise.all([fetch('/prulink-data.json').then(r => r.json()), fetch('/prulink-history.json').then(r => r.json()).catch(() => null)]);
+  FUNDS = d.funds.slice().sort((a, b) => a.name.localeCompare(b.name)); META = d.meta; HIST = h;
+  FUNDS.forEach(f => BY[f.name] = f);
+  refreshSaved();
+  const draft = load('soul-analytics-draft', null);
+  applyState(draft || { current: [{ name: '', value: 0 }, { name: '', value: 0 }], proposed: [{ name: '', value: 0 }, { name: '', value: 0 }] });
+  if (location.hash === '#demo') loadDemo();
+}
+function loadDemo() {
+  const pick = re => (FUNDS.find(f => re.test(f.name)) || {}).name;
+  applyState({
+    client: 'Sample client', answers: { q1: 2, q2: 2, q3: 2, q4: 1, q5: 2, q6: 3, q7: 2, q8: 2, q9: 2, q10: 2 },
+    current: [{ name: pick(/Greater China Fund$/), value: 60000 }, { name: pick(/Greater China Fund \(USD\)/), value: 40000 }, { name: pick(/Global Technology/), value: 50000 }],
+    proposed: [{ name: pick(/Global Equity Fund$/), value: 60000 }, { name: pick(/Asian Equity Fund$/), value: 30000 }, { name: pick(/Global Bond Fund$/), value: 40000 }, { name: pick(/Singapore Dynamic Bond Fund \(Acc/), value: 20000 }],
+    monthly: 1000, years: 15, target: 600000, charge: 0, explorer: [],
+  });
+}
+boot();
+</script>
+</body>
+</html>

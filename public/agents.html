@@ -1848,6 +1848,11 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
         Rebalancer
       </button>
 
+      <button class="ag-navitem" onclick="switchAgentTab('analytics',this)" data-nav="analytics">
+        <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+        Portfolio Analytics
+      </button>
+
       <button class="ag-navitem" onclick="switchAgentTab('singleprem',this)">
         <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
         Single Premium
@@ -3370,6 +3375,10 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
   </div>
 
   <!-- ── CLIENT CARE PANEL ── -->
+  <div class="ag-panel" id="p-analytics">
+    <iframe id="analytics-frame" title="Portfolio Analytics" style="width:100%;height:calc(100vh - 70px);border:0;background:#07090e;display:block"></iframe>
+  </div>
+
   <div class="ag-panel" id="p-wasiat">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 1.5rem 0.75rem;flex-wrap:wrap">
       <div>
@@ -4810,6 +4819,10 @@ function switchAgentTab(tab, btn) {
   if (tab === 'rebalancer' && !document.getElementById('rb-holdings-body').children.length && fAllFunds.length) {
     rbAddRow(); rbAddRow();
   }
+  if (tab === 'analytics') {
+    const af = document.getElementById('analytics-frame');
+    if (!af.src) af.src = '/analytics?embed=1';
+  }
   // Wasiat Generator — load the iframe on first open
   if (tab === 'wasiat') {
     const wf = document.getElementById('wasiat-frame');
@@ -5676,6 +5689,7 @@ function runAllocator() {
     ? withRet.reduce((s,x) => s + (x.f.performance['3y'] ?? 0) * x.alloc, 0) / 100
     : null;
 
+  window.__soulLastAllocation = portfolio.map(x => ({ name: x.f.name, pct: x.alloc }));
   renderAllocation(portfolio, score, tierObj, profile, expRet);
 }
 
