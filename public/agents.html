@@ -1796,6 +1796,11 @@ body.csb-session-on .csb-hide-field { display: none !important; }
         Cash Flow
       </button>
 
+      <button class="ag-navitem" onclick="switchAgentTab('invreview',this);invCalc()">
+        <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M12 3a9 9 0 0 1 9 9h-9z"/></svg>
+        Investment Review
+      </button>
+
       <button class="ag-navitem" onclick="switchAgentTab('health',this)" data-nav="health">
         <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
         Financial Health
@@ -2508,6 +2513,14 @@ body.csb-session-on .csb-hide-field { display: none !important; }
           <div class="al-field"><label class="al-label">Existing Life Cover (SGD)</label><input class="al-input" type="number" id="na-life" placeholder="e.g. 100000"></div>
           <div class="al-field"><label class="al-label">Existing CI Cover (SGD)</label><input class="al-input" type="number" id="na-ci" placeholder="e.g. 50000"></div>
           <div class="al-field"><label class="al-label">Existing Disability Cover (SGD/mo) <span class="tip-icon" data-tip="Monthly benefit from any income protection or disability policy the client already holds.">ⓘ</span></label><input class="al-input" type="number" id="na-dis" placeholder="e.g. 0"></div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">Existing TPD Cover (SGD)</label><input class="al-input" type="number" id="na-tpd" placeholder="blank = same as life"></div>
+            <div class="al-field"><label class="al-label">Existing Early-Stage CI (SGD)</label><input class="al-input" type="number" id="na-eci" placeholder="e.g. 50000"></div>
+          </div>
+          <div class="ret-section-hdr">Policies in Force <span style="text-transform:none;letter-spacing:0;opacity:0.6">(optional)</span></div>
+          <div class="al-hint" style="margin-bottom:0.4rem">List each policy to see when cover ends. When policies are listed, their totals replace the Existing Cover figures above.</div>
+          <div id="na-pol-list"></div>
+          <div style="margin:0.5rem 0 0.9rem"><button class="edu-add-btn" type="button" onclick="naAddPolicy()">+ Add Policy</button></div>
           <button class="sp-calc-btn" onclick="naCalc()">Analyse Protection Gaps →</button>
         </div>
         <div class="na-results" id="na-results">
@@ -2978,6 +2991,33 @@ body.csb-session-on .csb-hide-field { display: none !important; }
       </div>
     </div>
   </div><!-- /p-cashflow -->
+
+  <!-- ── INVESTMENT REVIEW PANEL ── -->
+  <div class="ag-panel" id="p-invreview">
+    <div class="sp-wrap">
+      <div class="sp-grid">
+        <div class="sp-form">
+          <div class="sp-form-title">☪️ Investment Review</div>
+          <div class="sp-form-sub">List the client's investments and policies with investment value, mark which are Shariah-compliant, decide what to do with each, and regroup them into goal pots.</div>
+          <div class="al-field-row">
+            <div class="al-field"><label class="al-label">Target Shariah-Compliant</label>
+              <select class="al-input" id="inv-target" onchange="invCalc()"><option value="100">100%</option><option value="75">75%</option><option value="50">50%</option><option value="0">No preference</option></select>
+            </div>
+          </div>
+          <div class="ret-section-hdr">Holdings</div>
+          <div id="inv-list"></div>
+          <div style="margin:0.5rem 0 0.9rem"><button class="edu-add-btn" type="button" onclick="invAddHolding();invCalc()">+ Add Holding</button></div>
+          <div class="ret-section-hdr">Goal Pots</div>
+          <div class="al-hint" style="margin-bottom:0.4rem">A pot appears for each goal used above. Add the horizon, target mix and funds for each.</div>
+          <div id="inv-pots"></div>
+          <datalist id="inv-goal-list"><option value="Retirement"><option value="Education"><option value="Emergency fund"><option value="Wealth"></datalist>
+        </div>
+        <div class="sp-results">
+          <div id="inv-results"><div class="sp-empty">Add the client's holdings to see how much is Shariah-compliant and how it regroups by goal.</div></div>
+        </div>
+      </div>
+    </div>
+  </div><!-- /p-invreview -->
 
 
   <!-- ── eLEARNING PANEL ── -->
@@ -5939,7 +5979,7 @@ function showAIError(msg, container) {
 // ─────────────────────────────────────────────
 function openMasterAdvisoryReport() {
   var rd = window.reportData || {};
-  var health = rd.health, na = rd.na, ret = rd.ret, edu = rd.edu, cf = rd.cf, tax = rd.tax;
+  var health = rd.health, na = rd.na, ret = rd.ret, edu = rd.edu, cf = rd.cf, tax = rd.tax, inv = rd.inv;
   var advisorName = ((document.getElementById('ag-user-name')||{}).textContent||'').trim();
   var clientName   = ((document.getElementById('csb-name')   ||{}).value||'').trim()||'Client';
   var clientAge    = ((document.getElementById('csb-age')    ||{}).value||'').trim();
@@ -5947,8 +5987,8 @@ function openMasterAdvisoryReport() {
   var dateStr = new Date().toLocaleDateString('en-SG',{day:'numeric',month:'long',year:'numeric'});
   var fmt   = function(n){return 'S$'+Math.round(n||0).toLocaleString();};
   var fmtmo = function(n){return fmt(n)+'/mo';};
-  var sectCount = (health?1:0)+(na?1:0)+(ret?1:0)+(edu&&edu.children&&edu.children.length?1:0)+(cf?1:0)+(tax?1:0);
-  if (!sectCount) { alert('Please run at least one advisory tool (Financial Health, Need Analysis, Retirement, Education, Cash Flow or Tax Optimisation) before generating the report.'); return; }
+  var sectCount = (health?1:0)+(na?1:0)+(ret?1:0)+(edu&&edu.children&&edu.children.length?1:0)+(cf?1:0)+(tax?1:0)+(inv?1:0);
+  if (!sectCount) { alert('Please run at least one advisory tool (Financial Health, Need Analysis, Retirement, Education, Cash Flow, Tax Optimisation or Investment Review) before generating the report.'); return; }
   var esc = function(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
   var strip = function(h){ return String(h||'').replace(/<[^>]+>/g,''); };
   var secHd = function(t){ return '<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">'+t+'</div>'; };
@@ -5998,7 +6038,7 @@ function openMasterAdvisoryReport() {
     }).join('');
     var sbH=''; for(var i=0;i<10;i++){var f=i<Math.round(health.avgScore/10);sbH+='<div style="flex:1;height:7px;border-radius:2px;background:'+(f?gc2:'#e5e7eb')+'"></div>';}
     healthSec = '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px 12px;margin-bottom:12px">'
-      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">1 \xB7 Financial Health Scorecard</div>'
+      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">{{N}}Financial Health Scorecard</div>'
       +'<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">'
       +'<div style="width:52px;height:52px;border-radius:50%;background:'+gc2+';display:flex;align-items:center;justify-content:center;flex-shrink:0"><span style="font-size:24pt;font-weight:900;color:#fff;line-height:1">'+health.grade+'</span></div>'
       +'<div style="flex:1"><div style="font-size:11pt;font-weight:800;color:#1B2D4F">'+(gradeL[health.grade]||'')+' Financial Health</div>'
@@ -6024,8 +6064,29 @@ function openMasterAdvisoryReport() {
         +'<div style="font-size:6.5pt;font-weight:700;padding:2px 6px;background:'+bd+';border-radius:8px;color:'+col+';display:inline-block;margin-top:3px">'+lbl+'</div>'
         +'</div>';
     };
+    var protExtra = '';
+    if (na.ranges && window.naRangeText) {
+      var RT = window.naRangeText;
+      var th = function(t,al){ return '<th style="text-align:'+(al||'left')+';padding:3px 6px;font-size:6.5pt;font-weight:700;text-transform:uppercase;color:#9ca3af">'+t+'</th>'; };
+      protExtra += '<div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin:10px 0 3px">Cover in place against the recommended range</div>'
+        +'<table style="width:100%;border-collapse:collapse;font-size:7.5pt"><thead><tr style="border-bottom:1.5px solid #e5e7eb">'+th('Risk')+th('In place')+th('Recommended')+th('Gap')+'</tr></thead><tbody>'
+        + na.ranges.map(function(r){ return '<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:3px 6px">'+r.name+'</td><td style="padding:3px 6px">'+RT.rk(r.have)+r.unit+'</td><td style="padding:3px 6px">'+RT.rng(r.lo,r.hi,r.unit)+'</td><td style="padding:3px 6px;font-weight:700;color:'+(r.gapHi>0?'#dc2626':'#15803d')+'">'+(r.gapHi>0?RT.rng(r.gapLo,r.gapHi,r.unit):'None')+'</td></tr>'; }).join('')
+        +'</tbody></table>';
+      if (na.coverByAge) {
+        var ages = [na.age, 55, 65, 70, 80].filter(function(a,i,arr){ return a >= na.age && a <= 85 && arr.indexOf(a) === i; });
+        var at = function(a){ return na.coverByAge.filter(function(x){ return x.age === a; })[0] || {}; };
+        protExtra += '<div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin:10px 0 3px">How your cover changes with age</div>'
+          +'<div style="display:grid;grid-template-columns:3fr 2fr;gap:10px;align-items:center"><div>'+naCoverChartSvg(na.coverByAge, na.retAge, true)+'</div><div>'
+          +'<table style="width:100%;border-collapse:collapse;font-size:7pt"><thead><tr style="border-bottom:1.5px solid #e5e7eb">'+th('Age')+th('Death','right')+th('Major CI','right')+th('Early CI','right')+'</tr></thead><tbody>'
+          + ages.map(function(a){ var r = at(a); return '<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:2px 6px">'+(a===na.age?'Today ('+a+')':a)+'</td><td style="padding:2px 6px;text-align:right">'+RT.rk(r.death||0)+'</td><td style="padding:2px 6px;text-align:right">'+RT.rk(r.ci||0)+'</td><td style="padding:2px 6px;text-align:right">'+RT.rk(r.eci||0)+'</td></tr>'; }).join('')
+          +'</tbody></table>'
+          +(na.coverEndNote?'<div style="font-size:7.5pt;color:#374151;margin-top:5px">'+na.coverEndNote+'</div>':'')
+          +'</div></div>'
+          +'<div style="font-size:6.5pt;color:#9ca3af;margin-top:3px">Policies: '+na.policies.map(function(p){ return esc(p.name)+(p.end<100?' (to '+p.end+')':' (for life)'); }).join(' · ')+'</div>';
+      }
+    }
     protSec = '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px 12px;margin-bottom:12px">'
-      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">2 \xB7 Protection &amp; Insurance Analysis</div>'
+      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">{{N}}Protection: what you have against what your family needs</div>'
       +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
       +pCard(lC,lBg,lBd,'🏥','Life Cover',fmt(na.lifeNeeded),fmt(na.exLife),(na.lifeGap>0?'Gap: '+fmt(na.lifeGap):'✓ Fully Covered'),covLbl(na.lifeCov))
       +pCard(cC,cBg,cBd,'🩺','Critical Illness',fmt(na.ciNeeded),fmt(na.exCI),(na.ciGap>0?'Gap: '+fmt(na.ciGap):'✓ Fully Covered'),covLbl(na.ciCov))
@@ -6033,6 +6094,7 @@ function openMasterAdvisoryReport() {
       +'</div>'
       +(na.recs&&na.recs.length?'<div style="margin-top:7px;padding:6px 8px;background:#fff;border-radius:4px;border:1px solid #e5e7eb"><div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px">Protection Notes</div>'
         +na.recs.map(function(r){return '<div style="font-size:7.5pt;color:#374151;padding:2px 0;border-bottom:1px solid #f3f4f6">• '+r+'</div>';}).join('')+'</div>':'')
+      + protExtra
       +'</div>';
   }
 
@@ -6042,7 +6104,7 @@ function openMasterAdvisoryReport() {
     var rc=ret.covered>=1?'#15803d':ret.covered>=0.5?'#ca8a04':'#dc2626';
     var rgc=ret.gap>0?'#dc2626':'#15803d';
     retSec = '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px 12px;margin-bottom:12px">'
-      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">3 \xB7 Retirement Planning</div>'
+      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">{{N}}Retirement Planning</div>'
       +'<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:8px">'
       +'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:2px">Years to Retire</div><div style="font-size:14pt;font-weight:900;color:#1B2D4F">'+ret.yrs+'</div></div>'
       +'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:2px">Corpus Needed</div><div style="font-size:8.5pt;font-weight:900;color:#1B2D4F">'+fmt(ret.corpusNeeded)+'</div></div>'
@@ -6064,7 +6126,7 @@ function openMasterAdvisoryReport() {
   if (edu&&edu.children&&edu.children.length) {
     var erows = edu.children.map(function(c){return '<tr><td style="padding:3px 6px">'+c.name+'</td><td style="padding:3px 6px">'+c.dest+'</td><td style="padding:3px 6px">'+c.yrs.toFixed(1)+' yrs</td><td style="padding:3px 6px">'+(c.projCost?fmt(c.projCost):'—')+'</td><td style="padding:3px 6px;color:#C9A86C;font-weight:700">'+(c.moInv?fmt(c.moInv)+'/mo':'—')+'</td></tr>';}).join('');
     eduSec = '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:10px 12px;margin-bottom:12px">'
-      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">4 \xB7 Education Planning</div>'
+      +'<div style="font-size:7pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A86C;border-bottom:1.5px solid #C9A86C;padding-bottom:3px;margin-bottom:8px">{{N}}Education Planning</div>'
       +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">'
       +'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:2px">Total Projected Cost</div><div style="font-size:10pt;font-weight:900;color:#1B2D4F">'+(edu.totalProj?fmt(edu.totalProj):'—')+'</div></div>'
       +'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:2px">Monthly Cash Saving</div><div style="font-size:10pt;font-weight:900;color:#1B2D4F">'+(edu.totalCash?fmtmo(edu.totalCash):'—')+'</div></div>'
@@ -6089,7 +6151,7 @@ function openMasterAdvisoryReport() {
       + row('Take-home', num(cf.takeHomeAnn), true)
       + row('Less cash spending'+(cf.cpfPaid>0?' (excluding '+fmtmo(cf.cpfPaid)+' paid from CPF)':''), '−'+num(cf.cashSpend*12))
       + row('Annual cash surplus', num(cf.surplusAnn), true);
-    cfSec = secBox('5 \xB7 Cash Flow: your surplus, put to work',
+    cfSec = secBox('{{N}}Cash Flow: your surplus, put to work',
       '<div style="font-size:8pt;color:#374151;margin-bottom:8px">Your salary leaves about <strong>'+fmtmo(cf.surplusMo)+'</strong> after CPF, tax and spending'+(cf.bonusNet>0?', and your bonus adds about <strong>'+fmt(cf.bonusNet)+'</strong> a year after CPF':'')+'.'+(cf.isSep?'':' A further <strong>'+fmtmo(cf.eeMo+cf.erMo)+'</strong> goes into CPF from you and your employer.')+'</div>'
       +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">'
       + kpi('Monthly surplus', fmt(cf.surplusMo), cf.surplusMo>=0?'#15803d':'#dc2626')
@@ -6114,7 +6176,7 @@ function openMasterAdvisoryReport() {
       + row('Tax'+(tax.rebBefore>0?' after rebate':''), num(tax.netBefore), true);
     var relRows = tax.reliefs.map(function(r){ return row(esc(r.name), num(r.amount)); }).join('');
     var levRows = tax.levers.map(function(r){ return row(esc(r.name), num(r.amount)); }).join('');
-    taxSec = secBox('6 \xB7 Income Tax: YA '+tax.ya+' (income earned in '+tax.incomeYear+')',
+    taxSec = secBox('{{N}}Income Tax: YA '+tax.ya+' (income earned in '+tax.incomeYear+')',
       '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">'
       + kpi('Tax payable now', fmt(tax.netBefore))
       + kpi('With the plan', fmt(tax.netAfter), '#1B2D4F')
@@ -6131,14 +6193,38 @@ function openMasterAdvisoryReport() {
       +(tax.qcrCount>0&&tax.qcrShare<1?'<div style="font-size:7pt;color:#6b7280;margin-top:5px">Child relief is '+(tax.qcrShare===0?'claimed by your spouse':'split with your spouse')+'. Compare who should claim it: the parent with the higher tax rate saves more.</div>':''));
   }
 
+  // Investment review section
+  var invSec = '';
+  if (inv) {
+    var stCol = { compliant: ['#15803d','#f0fdf4'], notscreened: ['#991b1b','#fef2f2'], conventional: ['#92400e','#fffbeb'] };
+    var stLbl = { compliant: 'Compliant', notscreened: 'Not screened', conventional: 'Conventional' };
+    var th2 = function(t,al){ return '<th style="text-align:'+(al||'left')+';padding:3px 6px;font-size:6.5pt;font-weight:700;text-transform:uppercase;color:#9ca3af">'+t+'</th>'; };
+    var nonComp = inv.holdings.filter(function(h){ return h.status !== 'compliant'; });
+    invSec = secBox('{{N}}Investments: '+(inv.target>0?'moving from '+Math.round(inv.pct*100)+'% to '+Math.round(inv.target*100)+'% Shariah-compliant':'review of holdings'),
+      '<div style="font-size:8pt;color:#374151;margin-bottom:8px">You have <strong>'+fmt(inv.total)+'</strong> invested across '+inv.holdings.length+' holding'+(inv.holdings.length>1?'s':'')+'.'+(nonComp.length?' '+nonComp.length+' of them ('+fmt(inv.total-inv.compliant)+') '+(nonComp.length>1?'are':'is')+' not Shariah-compliant.':' All are Shariah-compliant.')+'</div>'
+      +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px">'
+      + kpi('Total invested', fmt(inv.total)) + kpi('Shariah-compliant', Math.round(inv.pct*100)+'%', inv.target===0||inv.pct>=inv.target?'#15803d':'#ca8a04') + kpi('To move', fmt(inv.total-inv.compliant))
+      +'</div>'
+      +'<div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin:6px 0 3px">What to do with each holding</div>'
+      +'<table style="width:100%;border-collapse:collapse;font-size:7.5pt"><thead><tr style="border-bottom:1.5px solid #e5e7eb">'+th2('Holding')+th2('Value','right')+th2('Status')+th2('Action')+'</tr></thead><tbody>'
+      + inv.holdings.slice().sort(function(a,b){ return b.value-a.value; }).map(function(h){ var c = stCol[h.status]; return '<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:3px 6px">'+esc(h.name)+'</td><td style="padding:3px 6px;text-align:right">'+fmt(h.value)+'</td><td style="padding:3px 6px"><span style="font-size:6.5pt;font-weight:700;padding:1px 6px;border-radius:8px;background:'+c[1]+';color:'+c[0]+'">'+stLbl[h.status]+'</span></td><td style="padding:3px 6px">'+esc(h.action)+'</td></tr>'; }).join('')
+      +'</tbody></table>'
+      +(inv.pots.length?'<div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin:10px 0 3px">Your money, regrouped by goal</div>'
+        +'<table style="width:100%;border-collapse:collapse;font-size:7.5pt"><thead><tr style="border-bottom:1.5px solid #e5e7eb">'+th2('Goal pot')+th2('Horizon')+th2('Target mix')+th2('Funds')+th2('Starting money','right')+'</tr></thead><tbody>'
+        + inv.pots.map(function(p){ return '<tr style="border-bottom:1px solid #f3f4f6"><td style="padding:3px 6px;font-weight:700">'+esc(p.name)+'</td><td style="padding:3px 6px">'+(p.horizon?esc(p.horizon)+' years':'—')+'</td><td style="padding:3px 6px">'+(esc(p.mix)||'—')+'</td><td style="padding:3px 6px">'+(esc(p.funds)||'—')+'</td><td style="padding:3px 6px;text-align:right">'+fmt(p.value)+'</td></tr>'; }).join('')
+        +'</tbody></table>':''));
+  }
+
   // Your plan at a glance (editable)
   var glance = [];
   if (cf) glance.push('<b>Cash flow.</b> You have about '+fmtmo(cf.surplusMo)+' left each month after CPF, tax and spending'+(cf.bonusNet>0?', plus about '+fmt(cf.bonusNet)+' of bonus a year':'')+'.');
   if (cf && cf.efShort>0) glance.push('<b>Emergency fund.</b> '+fmt(cf.cash)+' covers '+cf.efNow.toFixed(1)+' months of spending. The target is '+cf.efMonths+' months ('+fmt(cf.efTarget)+').');
   if (na) {
     var pg = []; if (na.lifeGap>0) pg.push('life '+fmt(na.lifeGap)); if (na.ciGap>0) pg.push('critical illness '+fmt(na.ciGap)); if (na.disGap>0) pg.push('disability income '+fmtmo(na.disGap));
-    glance.push(pg.length ? '<b>Protection.</b> Gaps to close: '+pg.join(', ')+'. Keep existing policies and add to them.' : '<b>Protection.</b> Your cover meets the benchmarks.');
+    if (na.ranges && window.naRangeText) { pg = na.ranges.filter(function(r){ return r.gapHi>0; }).map(function(r){ return (r.name === 'TPD' ? r.name : r.name.toLowerCase())+' '+window.naRangeText.rng(r.gapLo, r.gapHi, r.unit); }); }
+    glance.push((pg.length ? '<b>Protection.</b> Gaps to close: '+pg.join(', ')+'. Keep existing policies and add to them.' : '<b>Protection.</b> Your cover meets the benchmarks.') + (na.coverEndNote ? ' '+na.coverEndNote : ''));
   }
+  if (inv) glance.push('<b>Investments.</b> '+Math.round(inv.pct*100)+'% of '+fmt(inv.total)+' is Shariah-compliant'+(inv.target>0&&inv.pct<inv.target?'; the plan moves this to '+Math.round(inv.target*100)+'%.':'.'));
   if (ret) glance.push(ret.gap>0 ? '<b>Retirement.</b> You are '+Math.round(ret.covered*100)+'% funded today. About '+fmtmo(ret.pmtMid)+' at 6% a year closes the gap by age '+ret.retAge+'.' : '<b>Retirement.</b> On track for retirement at '+ret.retAge+'.');
   var eduMo = (cf && cf.edu) ? cf.edu : (edu ? edu.totalInv : 0);
   if (edu && edu.children && edu.children.length) glance.push('<b>Education.</b> '+fmtmo(eduMo)+' at 5% a year funds '+edu.children.map(function(c){return esc(c.name);}).join(' and ')+' (projected cost '+fmt(edu.totalProj)+').');
@@ -6152,11 +6238,20 @@ function openMasterAdvisoryReport() {
     health.ratios.filter(function(r){return r.status==='red';}).forEach(function(r){ add(2,'Within 30 days', esc(r.name)+': '+strip(r.comment)); });
     health.ratios.filter(function(r){return r.status==='amber';}).forEach(function(r){ add(4,'Within 90 days', esc(r.name)+': '+strip(r.comment)); });
   }
-  if (na) {
+  if (na && na.ranges && window.naRangeText) {
+    var _R = {}; na.ranges.forEach(function(r){ _R[r.name] = r; }); var _g = function(r){ return window.naRangeText.rng(r.gapLo, r.gapHi, r.unit); };
+    if (_R['Death'].gapHi>0 || _R['TPD'].gapHi>0) add(3,'Within 60 days','Add death / TPD cover of about '+_g(_R['Death'].gapHi>=_R['TPD'].gapHi?_R['Death']:_R['TPD'])+' (laddered term cover, takaful first if preferred).');
+    if (_R['Major critical illness'].gapHi>0) add(3,'Within 60 days','Add major critical illness cover of about '+_g(_R['Major critical illness'])+'.');
+    if (_R['Early-stage critical illness'].gapHi>0) add(3,'Within 60 days','Add about '+_g(_R['Early-stage critical illness'])+' of multi-stage critical illness cover, including early stages.');
+    if (_R['Disability income'].gapHi>0) add(3,'Within 60 days','Top up disability income by about '+_g(_R['Disability income'])+'.');
+    if (na.coverEndNote) add(9,'Alongside','Plan cover for later life: '+na.coverEndNote);
+  } else if (na) {
     if (na.lifeGap>0) add(3,'Within 60 days','Add about '+fmt(na.lifeGap)+' of death / TPD cover (term cover, takaful first if preferred).');
     if (na.ciGap>0)   add(3,'Within 60 days','Add about '+fmt(na.ciGap)+' of critical illness cover, including early stages.');
     if (na.disGap>0)  add(3,'Within 60 days','Set up disability income of about '+fmtmo(na.disGap)+'.');
   }
+  if (inv) inv.holdings.filter(function(h){ return h.status !== 'compliant' && h.action; }).forEach(function(h){ add(4,'Within 90 days', esc(h.name)+': '+esc(h.action)+'.'); });
+  if (inv && inv.pots.length) add(4,'Within 90 days','Regroup investments into goal pots: '+inv.pots.map(function(p){ return esc(p.name); }).join(', ')+'.');
   if (cf && cf.efShort>0) add(6,'Each bonus','Build the emergency fund to '+cf.efMonths+' months ('+fmt(cf.efTarget)+')'+(cf.efYears>0&&cf.bonusNet>0?' using the next '+cf.efYears+' bonus'+(cf.efYears>1?'es':''):'')+'.');
   if (ret && ret.gap>0) add(4,'Within 90 days','Start retirement savings: '+(cf&&cf.retBase>0?fmtmo(cf.retBase)+' now from the surplus, rising as the plan frees up money. ':'')+'About '+fmtmo(ret.pmtMid)+' at 6% a year closes the gap by age '+ret.retAge+'.');
   if (edu && eduMo>0) add(4,'Within 90 days','Start education savings of '+fmtmo(eduMo)+' at 5% a year for '+edu.children.map(function(c){return esc(c.name);}).join(' and ')+'.');
@@ -6184,13 +6279,14 @@ function openMasterAdvisoryReport() {
     +'</div>'
     +'<div style="padding:8px 12px;background:#faf9f7;border-left:3px solid #C9A86C;border-radius:0 4px 4px 0;font-size:8.5pt;color:#374151;line-height:1.6;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">'
     +'<div><strong style="color:#1B2D4F;font-size:10pt">'+clientName+'</strong>'+(clientAge?' &nbsp;\xB7&nbsp; Age '+clientAge:'')+(clientIncome?' &nbsp;\xB7&nbsp; S$'+Math.round(parseFloat(clientIncome)||0).toLocaleString()+'/mo income':'')+'</div>'
-    +'<div style="font-size:8pt;color:#9ca3af">'+(advisorName?'Prepared by '+esc(advisorName)+' \xB7 ':'')+sectCount+' of 6 areas assessed</div>'
+    +'<div style="font-size:8pt;color:#9ca3af">'+(advisorName?'Prepared by '+esc(advisorName)+' \xB7 ':'')+sectCount+' of 7 areas assessed</div>'
     +'</div>'
-    + statusBar + summarySec + healthSec + protSec + retSec + eduSec + cfSec + taxSec + actionSec
+    + statusBar + summarySec + healthSec + protSec + invSec + retSec + eduSec + cfSec + taxSec + actionSec
     +'<div style="margin-top:12px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:6.5pt;color:#9ca3af;line-height:1.5"><strong>Important Notice:</strong> This report is for educational and advisory discussion purposes only. It is based on information provided during this session and does not constitute formal financial advice, a suitability assessment, or any guarantee of outcome. All projections are illustrative. Any recommendation must be supported by a full Fact Find, product illustrations, and Prudential Singapore suitability requirements. Prudential Singapore Ltd (UEN: 199002477Z).'
     +'<div style="display:flex;justify-content:space-between;margin-top:5px"><span>SOUL Advisors \xB7 Prudential Singapore \xB7 <strong>Not for independent distribution</strong></span><span>Generated '+dateStr+' \xB7 '+sectCount+' modules</span></div>'
     +'</div></div></body></html>';
 
+  var _secN = 0; html = html.replace(/\{\{N\}\}/g, function(){ return (++_secN) + ' \xB7 '; });
   var w = window.open('', '_blank', 'width=940,height=900,scrollbars=yes');
   if (w) { w.document.write(html); w.document.close(); }
   else { alert('Pop-up blocked. Please allow pop-ups for this site and try again.'); }
@@ -8004,6 +8100,89 @@ function cfCalc() {
   res.innerHTML = html;
 }
 
+// INVESTMENT REVIEW
+// ─────────────────────────────────────────────
+var invCounter = 0, invPotInfo = {};
+var INV_STATUS = { compliant: 'Shariah-compliant', notscreened: 'Not screened', conventional: 'Conventional' };
+var INV_DEFAULT_ACTION = { compliant: 'Keep', notscreened: 'Exit after checking surrender value', conventional: 'Hold to maturity, then move to Shariah funds' };
+function invAddHolding(h) {
+  h = h || {};
+  var uid = ++invCounter, q = function(v){ return String(v == null ? '' : v).replace(/"/g, '&quot;'); };
+  var d = document.createElement('div');
+  d.className = 'edu-child-block inv-h'; d.id = 'inv-h-' + uid;
+  var st = h.status || 'compliant';
+  d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem"><span class="edu-block-title" style="font-size:0.72rem">Holding</span><button class="edu-remove-btn" type="button" onclick="document.getElementById(\'inv-h-' + uid + '\').remove();invCalc()">✕ Remove</button></div>'
+    + '<div class="al-field-row"><div class="al-field" style="flex:2"><label class="al-label">Name</label><input class="al-input inv-name" type="text" placeholder="e.g. HSBC Islamic Global Equity Index" value="' + q(h.name) + '" oninput="invCalc()"></div>'
+    + '<div class="al-field"><label class="al-label">Value (SGD)</label><input class="al-input inv-value" type="number" min="0" placeholder="0" value="' + q(h.value) + '" oninput="invCalc()"></div></div>'
+    + '<div class="al-field-row"><div class="al-field"><label class="al-label">Status</label><select class="al-input inv-status" onchange="invStatusChange(this)">'
+    + Object.keys(INV_STATUS).map(function(k){ return '<option value="' + k + '"' + (k === st ? ' selected' : '') + '>' + INV_STATUS[k] + '</option>'; }).join('') + '</select></div>'
+    + '<div class="al-field"><label class="al-label">Goal Pot</label><input class="al-input inv-goal" list="inv-goal-list" placeholder="e.g. Retirement" value="' + q(h.goal) + '" oninput="invCalc()"></div></div>'
+    + '<div class="al-field"><label class="al-label">Action</label><input class="al-input inv-action" type="text" value="' + q(h.action != null ? h.action : INV_DEFAULT_ACTION[st]) + '" oninput="this.dataset.edited=1;invCalc()"></div>';
+  document.getElementById('inv-list').appendChild(d);
+}
+function invStatusChange(sel) {
+  var act = sel.closest('.inv-h').querySelector('.inv-action');
+  if (!act.dataset.edited) act.value = INV_DEFAULT_ACTION[sel.value];
+  invCalc();
+}
+function invRenderPots(names) {
+  var box = document.getElementById('inv-pots');
+  var have = Array.prototype.map.call(box.querySelectorAll('.inv-pot'), function(e){ return e.dataset.pot; });
+  if (have.join('|') === names.join('|')) return;
+  var q = function(v){ return String(v == null ? '' : v).replace(/"/g, '&quot;'); };
+  box.innerHTML = names.map(function(n) {
+    var i = invPotInfo[n] || {};
+    return '<div class="edu-child-block inv-pot" data-pot="' + q(n) + '"><div class="edu-block-title" style="font-size:0.72rem;margin-bottom:0.3rem">' + n.replace(/</g,'&lt;') + '</div>'
+      + '<div class="al-field-row"><div class="al-field"><label class="al-label">Horizon (yrs)</label><input class="al-input inv-pot-h" type="number" min="0" value="' + q(i.horizon) + '" oninput="invPotEdit(this)"></div>'
+      + '<div class="al-field" style="flex:2"><label class="al-label">Target Mix</label><input class="al-input inv-pot-mix" type="text" placeholder="e.g. 80% equity / 20% sukuk" value="' + q(i.mix) + '" oninput="invPotEdit(this)"></div></div>'
+      + '<div class="al-field"><label class="al-label">Funds</label><input class="al-input inv-pot-funds" type="text" placeholder="e.g. HSBC Islamic Global Equity Index + Franklin Global Sukuk" value="' + q(i.funds) + '" oninput="invPotEdit(this)"></div></div>';
+  }).join('') || '<div class="al-hint">Fill in a goal pot on a holding first.</div>';
+}
+function invPotEdit(el) {
+  var b = el.closest('.inv-pot'), n = b.dataset.pot;
+  invPotInfo[n] = { horizon: b.querySelector('.inv-pot-h').value, mix: b.querySelector('.inv-pot-mix').value, funds: b.querySelector('.inv-pot-funds').value };
+  invCalc(true);
+}
+function invCalc(skipPots) {
+  var res = document.getElementById('inv-results');
+  if (!res) return;
+  var fmt = function(n){ return 'S$' + Math.round(n).toLocaleString(); };
+  var hs = [];
+  document.querySelectorAll('#inv-list .inv-h').forEach(function(b) {
+    var h = { name: b.querySelector('.inv-name').value.trim(), value: parseFloat(b.querySelector('.inv-value').value) || 0, status: b.querySelector('.inv-status').value, goal: b.querySelector('.inv-goal').value.trim(), action: b.querySelector('.inv-action').value.trim() };
+    if (h.name || h.value) hs.push(h);
+  });
+  var potNames = [];
+  hs.forEach(function(h){ if (h.goal && potNames.indexOf(h.goal) === -1) potNames.push(h.goal); });
+  if (!skipPots) invRenderPots(potNames);
+  window.reportData = window.reportData || {};
+  if (!hs.length) { res.innerHTML = '<div class="sp-empty">Add the client\'s holdings to see how much is Shariah-compliant and how it regroups by goal.</div>'; window.reportData.inv = null; return; }
+  var total = hs.reduce(function(t,h){ return t + h.value; }, 0);
+  var comp = hs.filter(function(h){ return h.status === 'compliant'; }).reduce(function(t,h){ return t + h.value; }, 0);
+  var pct = total > 0 ? comp / total : 0, target = (parseFloat(document.getElementById('inv-target').value) || 0) / 100;
+  var pots = potNames.map(function(n) {
+    var i = invPotInfo[n] || {}, members = hs.filter(function(h){ return h.goal === n; });
+    return { name: n, horizon: i.horizon || '', mix: i.mix || '', funds: i.funds || '', value: members.reduce(function(t,h){ return t + h.value; }, 0), holdings: members.map(function(h){ return h.name; }) };
+  });
+  var unassigned = hs.filter(function(h){ return !h.goal; }).reduce(function(t,h){ return t + h.value; }, 0);
+  window.reportData.inv = { holdings: hs, total: total, compliant: comp, pct: pct, target: target, pots: pots, unassigned: unassigned };
+  var col = { compliant: '#6ee7b7', notscreened: '#fca5a5', conventional: '#fbbf24' };
+  var html = '<div class="ret-kpi-grid" style="grid-template-columns:repeat(3,1fr)">'
+    + '<div class="ret-kpi"><div class="ret-kpi-lbl">Total Invested</div><div class="ret-kpi-val">' + fmt(total) + '</div></div>'
+    + '<div class="ret-kpi"><div class="ret-kpi-lbl">Shariah-Compliant</div><div class="ret-kpi-val" style="color:' + (target === 0 || pct >= target ? '#4caf50' : 'var(--accent)') + '">' + Math.round(pct * 100) + '%</div></div>'
+    + '<div class="ret-kpi"><div class="ret-kpi-lbl">To Move</div><div class="ret-kpi-val">' + fmt(total - comp) + '</div></div></div>'
+    + '<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:0.8rem 0 0.3rem">' + hs.map(function(h){ return h.value > 0 ? '<div title="' + h.name.replace(/"/g,'') + '" style="flex:' + h.value + ';background:' + col[h.status] + ';border-right:1px solid rgba(0,0,0,0.35)"></div>' : ''; }).join('') + '</div>'
+    + '<div style="display:flex;gap:12px;font-size:0.68rem;color:rgba(255,255,255,0.55);margin-bottom:0.8rem">' + Object.keys(INV_STATUS).map(function(k){ return '<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:' + col[k] + ';margin-right:4px"></span>' + INV_STATUS[k] + '</span>'; }).join('') + '</div>'
+    + '<table class="edu-table"><thead><tr><th>Holding</th><th>Value</th><th>Status</th><th>Action</th></tr></thead><tbody>'
+    + hs.slice().sort(function(a,b){ return b.value - a.value; }).map(function(h){ return '<tr><td>' + h.name.replace(/</g,'&lt;') + '</td><td>' + fmt(h.value) + '</td><td style="color:' + col[h.status] + '">' + INV_STATUS[h.status] + '</td><td>' + h.action.replace(/</g,'&lt;') + '</td></tr>'; }).join('')
+    + '</tbody></table>';
+  if (pots.length) html += '<div class="ret-section-hdr-out" style="margin-top:1rem">Regrouped by goal</div><table class="edu-table"><thead><tr><th>Goal pot</th><th>Horizon</th><th>Target mix</th><th>Funds</th><th>Starting money</th></tr></thead><tbody>'
+    + pots.map(function(p){ return '<tr><td>' + p.name.replace(/</g,'&lt;') + '</td><td>' + (p.horizon ? p.horizon + ' yrs' : '—') + '</td><td>' + (p.mix || '—').replace(/</g,'&lt;') + '</td><td>' + (p.funds || '—').replace(/</g,'&lt;') + '</td><td>' + fmt(p.value) + '</td></tr>'; }).join('') + '</tbody></table>';
+  if (unassigned > 0) html += '<div class="al-hint" style="margin-top:0.4rem">' + fmt(unassigned) + ' is not in a goal pot yet.</div>';
+  html += '<div style="text-align:right;margin-top:1rem"><button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button></div>';
+  res.innerHTML = html;
+}
+
 // NEED ANALYSIS CALCULATOR
 // ─────────────────────────────────────────────
 function naFmt(n) { return 'S$' + Math.abs(Math.round(n)).toLocaleString(); }
@@ -8045,7 +8224,78 @@ function drawNaRadar(lifeCov, ciCov, disCov) {
   return svg;
 }
 
+// Policy list (Need Analysis): one row per policy, used for totals and cover-by-age
+var naPolCounter = 0;
+function naAddPolicy(p) {
+  p = p || {};
+  var uid = ++naPolCounter, v = function(k){ return p[k] != null ? p[k] : ''; };
+  var f = function(cls, lbl, ph, val, extra){ return '<div class="al-field"><label class="al-label">' + lbl + '</label><input class="al-input ' + cls + '" ' + (extra||'type="number" min="0"') + ' placeholder="' + ph + '" value="' + val + '"></div>'; };
+  var d = document.createElement('div');
+  d.className = 'edu-child-block na-pol'; d.id = 'na-pol-' + uid;
+  d.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem"><span class="edu-block-title" style="font-size:0.72rem">Policy</span><button class="edu-remove-btn" type="button" onclick="document.getElementById(\'na-pol-' + uid + '\').remove()">✕ Remove</button></div>'
+    + '<div class="al-field-row">' + f('na-pol-name', 'Name', 'e.g. Term to 65', String(v('name')).replace(/"/g,'&quot;'), 'type="text"') + f('na-pol-end', 'Cover Ends at Age', 'blank = for life', v('end')) + '</div>'
+    + '<div class="al-field-row">' + f('na-pol-death', 'Death', '0', v('death')) + f('na-pol-tpd', 'TPD', '0', v('tpd')) + f('na-pol-ci', 'Major CI', '0', v('ci')) + '</div>'
+    + '<div class="al-field-row">' + f('na-pol-eci', 'Early CI', '0', v('eci')) + f('na-pol-dis', 'Disability $/mo', '0', v('dis')) + '</div>';
+  document.getElementById('na-pol-list').appendChild(d);
+}
+function naReadPolicies() {
+  var out = [];
+  document.querySelectorAll('#na-pol-list .na-pol').forEach(function(b) {
+    var n = function(c){ var e = b.querySelector('.' + c); return e ? (parseFloat(e.value) || 0) : 0; };
+    var endEl = b.querySelector('.na-pol-end'), end = endEl && endEl.value.trim() !== '' ? parseFloat(endEl.value) : 100;
+    var pol = { name: (b.querySelector('.na-pol-name').value || 'Policy').trim(), end: end, death: n('na-pol-death'), tpd: n('na-pol-tpd'), ci: n('na-pol-ci'), eci: n('na-pol-eci'), dis: n('na-pol-dis') };
+    if (pol.death || pol.tpd || pol.ci || pol.eci || pol.dis) out.push(pol);
+  });
+  return out;
+}
+// Total cover at each age, from current age to 85
+function naCoverByAge(policies, age) {
+  var rows = [];
+  for (var a = Math.floor(age); a <= 85; a++) {
+    var r = { age: a, death: 0, tpd: 0, ci: 0, eci: 0, dis: 0 };
+    policies.forEach(function(p){ if (p.end > a) { r.death += p.death; r.tpd += p.tpd; r.ci += p.ci; r.eci += p.eci; r.dis += p.dis; } });
+    rows.push(r);
+  }
+  return rows;
+}
+// Step chart of cover by age. light = report colours, otherwise dark theme.
+function naCoverChartSvg(cba, retAge, light) {
+  if (!cba || cba.length < 2) return '';
+  var W = 560, H = 190, L = 54, R = 12, T = 14, B = 30;
+  var a0 = cba[0].age, a1 = cba[cba.length - 1].age;
+  var max = 0; cba.forEach(function(r){ max = Math.max(max, r.death, r.ci, r.eci); });
+  if (max <= 0) return '';
+  var step = Math.pow(10, Math.floor(Math.log10(max))), nice = Math.ceil(max / step) * step;
+  var x = function(a){ return L + (a - a0) / (a1 - a0) * (W - L - R); }, y = function(v){ return T + (1 - v / nice) * (H - T - B); };
+  var grid = light ? '#e5e7eb' : 'rgba(255,255,255,0.08)', txt = light ? '#6b7280' : 'rgba(255,255,255,0.5)';
+  var series = [ ['death', light ? '#1B2D4F' : '#e5e7eb', 'Death'], ['ci', '#C9A86C', 'Major CI'], ['eci', '#3B7EA8', 'Early CI'] ];
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;font-family:inherit">';
+  for (var i = 0; i <= 4; i++) { var v = nice * i / 4, yy = y(v); svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + grid + '"/><text x="' + (L - 6) + '" y="' + (yy + 3) + '" text-anchor="end" font-size="9" fill="' + txt + '">' + (v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'm' : Math.round(v / 1000) + 'k') + '</text>'; }
+  for (var a = Math.ceil(a0 / 5) * 5; a <= a1; a += 5) svg += '<text x="' + x(a) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="9" fill="' + txt + '">' + a + '</text>';
+  if (retAge > a0 && retAge < a1) svg += '<line x1="' + x(retAge) + '" x2="' + x(retAge) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + txt + '" stroke-dasharray="3 3"/><text x="' + (x(retAge) + 3) + '" y="' + (T + 8) + '" font-size="8.5" fill="' + txt + '">retire ' + retAge + '</text>';
+  series.forEach(function(sr) {
+    if (!cba.some(function(r){ return r[sr[0]] > 0; })) return;
+    var d = 'M' + x(cba[0].age) + ' ' + y(cba[0][sr[0]]);
+    for (var k = 1; k < cba.length; k++) d += ' H' + x(cba[k].age) + ' V' + y(cba[k][sr[0]]);
+    svg += '<path d="' + d + '" fill="none" stroke="' + sr[1] + '" stroke-width="2"/>';
+  });
+  var lx = L;
+  series.forEach(function(sr){ if (!cba.some(function(r){ return r[sr[0]] > 0; })) return; svg += '<rect x="' + lx + '" y="' + (H - 7) + '" width="10" height="3" fill="' + sr[1] + '"/><text x="' + (lx + 14) + '" y="' + (H - 3) + '" font-size="9" fill="' + txt + '">' + sr[2] + '</text>'; lx += 74; });
+  svg += '<text x="' + (W - R) + '" y="' + (H - 3) + '" text-anchor="end" font-size="9" fill="' + txt + '">Age</text>';
+  return svg + '</svg>';
+}
+
 function naCalc() {
+  // If policies are listed, their totals become the existing cover
+  var _pols = naReadPolicies();
+  if (_pols.length) {
+    var _sum = function(k){ return _pols.reduce(function(t,p){ return t + p[k]; }, 0); };
+    document.getElementById('na-life').value = _sum('death');
+    document.getElementById('na-tpd').value = _sum('tpd');
+    document.getElementById('na-ci').value = _sum('ci');
+    document.getElementById('na-eci').value = _sum('eci');
+    document.getElementById('na-dis').value = _sum('dis');
+  }
   const income  = parseFloat(document.getElementById('na-income').value)  || 0;
   const expenses= parseFloat(document.getElementById('na-expenses').value) || 0;
   const loans   = parseFloat(document.getElementById('na-loans').value)   || 0;
@@ -8122,6 +8372,36 @@ function naCalc() {
   else recs.push(`Disability income protection: recommend ${naFmt(disBenefit)}/month to cover ${yrsToRetire} years to retirement.`);
   if (expenses && expenses * 6 > 0) recs.push(`Emergency fund target: ${naFmt(efNeeded)} (6 months expenses). Confirm client has this in liquid assets.`);
 
+  // Recommended ranges (low–high) and gaps, for the ranges table and the report
+  const exTPD = document.getElementById('na-tpd').value.trim() === '' ? exLife : (parseFloat(document.getElementById('na-tpd').value) || 0);
+  const exECI = parseFloat(document.getElementById('na-eci').value) || 0;
+  const mkR = function(name, have, lo, hi, unit) { return { name: name, have: have, lo: lo, hi: hi, gapLo: Math.max(lo - have, 0), gapHi: Math.max(hi - have, 0), unit: unit || '' }; };
+  const ranges = [
+    mkR('Death', exLife, annualIncome * mult, lifeNeeded),
+    mkR('TPD', exTPD, annualIncome * mult, lifeNeeded),
+    mkR('Major critical illness', exCI, Math.max(annualIncome * 4, 100000), Math.max(annualIncome * 5, 100000)),
+    mkR('Early-stage critical illness', exECI, annualIncome * 1.5, annualIncome * 2),
+    mkR('Disability income', exDis, income * 0.6, income * 0.75, '/mo')
+  ];
+  const rk = function(n){ return n >= 1e6 ? 'S$' + parseFloat((n/1e6).toFixed(2)) + 'm' : (n >= 1000 ? 'S$' + Math.round(n/1000) + 'k' : naFmt(n)); };
+  const rng = function(a, b, u){ var f = u ? naFmt : rk; return Math.round(a) === Math.round(b) ? f(a) + u : f(a) + '–' + f(b).replace('S$','') + u; };
+  window.naRangeText = { rk: rk, rng: rng };
+  const cba = _pols.length ? naCoverByAge(_pols, age) : null;
+  let coverEndNote = '';
+  if (cba) {
+    const d0 = cba[0].death, at = function(a){ var r = cba.filter(function(x){ return x.age === a; })[0]; return r ? r.death : 0; };
+    const lost65 = d0 > 0 ? 1 - at(66) / d0 : 0;
+    if (d0 > 0 && lost65 >= 0.5) coverEndNote = 'Most of the death cover (' + Math.round(lost65 * 100) + '%) ends by age 65. After that ' + (at(66) > 0 ? rk(at(66)) + ' remains.' : 'there is none.');
+    else if (d0 > 0) coverEndNote = rk(at(66)) + ' of death cover continues after age 65.';
+  }
+  const naRangesHtml = '<div class="na-card"><div class="na-card-head"><div class="na-card-title">📏 Recommended Ranges</div></div>'
+    + '<table class="edu-table"><thead><tr><th>Risk</th><th>In place</th><th>Recommended</th><th>Gap</th></tr></thead><tbody>'
+    + ranges.map(function(r){ return '<tr><td>' + r.name + '</td><td>' + rk(r.have) + r.unit + '</td><td>' + rng(r.lo, r.hi, r.unit) + '</td><td style="color:' + (r.gapHi > 0 ? '#fca5a5' : '#6ee7b7') + '">' + (r.gapHi > 0 ? rng(r.gapLo, r.gapHi, r.unit) : 'None') + '</td></tr>'; }).join('')
+    + '</tbody></table>'
+    + '<div class="al-hint" style="margin-top:0.4rem">Death / TPD: ' + mult + '× income, up to ' + mult + '× income + loans. Major CI: 4–5× income. Early CI: 1.5–2× income. Disability: 60–75% of monthly income.</div>'
+    + (cba ? '<div class="ret-section-hdr-out" style="margin-top:0.9rem">How cover changes with age</div>' + naCoverChartSvg(cba, retAge, false) + (coverEndNote ? '<div class="al-hint">' + coverEndNote + '</div>' : '') : '<div class="al-hint" style="margin-top:0.4rem">Add policies on the left to see when cover ends.</div>')
+    + '</div>';
+
   const lifeNote = multCapped
     ? `${mult}× multiplier (capped from ${flatMult}× — ${yrsToRetire} yrs to retirement)` + (loans ? `; includes S$${Math.round(loans/1000)}k loans` : '')
     : (loans ? `Includes S$${Math.round(loans/1000)}k outstanding loans` : '');
@@ -8133,9 +8413,11 @@ function naCalc() {
       ciSubRows) +
     card('♿','Disability / Income Protection', disBenefit, exDis, disGap, disCov,
       `75% income replacement · ${yrsToRetire} yrs to retirement · Total: ${naFmt(disBenefit * 12 * yrsToRetire)}`) +
+    naRangesHtml +
     `<div class="na-summary"><div class="na-summary-title">Advisor Notes</div><div class="na-recs">${recs.map(r=>`<div class="na-rec">• ${r}</div>`).join('')}</div></div>`;
   window.reportData = window.reportData || {};
-  window.reportData.na = { lifeCov:lifeCov, ciCov:ciCov, disCov:disCov, lifeNeeded:lifeNeeded, lifeGap:lifeGap, exLife:exLife, ciNeeded:ciNeeded, ciGap:ciGap, exCI:exCI, disBenefit:disBenefit, disGap:disGap, exDis:exDis, recs:recs.slice(0,3), radarSvg:drawNaRadar(lifeCov,ciCov,disCov) };
+  window.reportData.na = { lifeCov:lifeCov, ciCov:ciCov, disCov:disCov, lifeNeeded:lifeNeeded, lifeGap:lifeGap, exLife:exLife, ciNeeded:ciNeeded, ciGap:ciGap, exCI:exCI, disBenefit:disBenefit, disGap:disGap, exDis:exDis, recs:recs.slice(0,3), radarSvg:drawNaRadar(lifeCov,ciCov,disCov),
+    ranges: ranges, policies: _pols, coverByAge: cba, age: age, retAge: retAge, coverEndNote: coverEndNote };
   var _naBtn = document.createElement('div'); _naBtn.style.cssText='text-align:right;margin-top:1rem'; _naBtn.innerHTML='<button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button>'; el.appendChild(_naBtn);
 }
 
