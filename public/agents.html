@@ -2897,7 +2897,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
                 <option value="Foreigner">Foreigner (EP / SP)</option>
               </select>
             </div>
-            <div class="al-field"><label class="al-label">Tax Year <span class="tip-icon" data-tip="YA 2027 taxes income earned in 2026 (CPF salary ceiling $8,000/mo). YA 2026 taxes 2025 income (ceiling $7,400/mo, 60% rebate capped at $200).">ⓘ</span></label>
+            <div class="al-field"><label class="al-label">Tax Year <span class="tip-icon" data-tip="YA 2027 taxes income earned in 2026 (CPF salary ceiling $8,000/mo). YA 2026 taxes 2025 income (ceiling $7,400/mo). No personal income tax rebate for either year (the 60% rebate was YA 2025 only).">ⓘ</span></label>
               <select class="al-input" id="tax-ya" onchange="taxCalc()">
                 <option value="2027" selected>YA 2027</option>
                 <option value="2026">YA 2026</option>
@@ -2928,6 +2928,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
             <div class="al-field"><label class="al-label" id="tax-income-label">Employment Income</label><input class="al-input" type="number" id="tax-income" placeholder="e.g. 72000" oninput="taxCalc()"><div class="al-hint" id="tax-income-hint">Auto-filled from Client Session × 12</div></div>
             <div class="al-field" id="tax-bonus-row"><label class="al-label">Bonus / Variable</label><input class="al-input" type="number" id="tax-bonus" placeholder="0" oninput="taxCalc()"></div>
             <div class="al-field"><label class="al-label">Other Income</label><input class="al-input" type="number" id="tax-other" placeholder="0" oninput="taxCalc()"><div class="al-hint">Rental, freelance, etc.</div></div>
+            <div class="al-field" id="tax-ms-row" style="display:none"><label class="al-label">MediSave Paid Last Year <span class="tip-icon" data-tip="Compulsory MediSave paid in the income year (e.g. 2025 for YA 2026). It is billed on an earlier year's income, so take it from the CPF statement or last Notice of Assessment. IRAS gives relief on the full amount from YA 2026. Leave blank to estimate.">ⓘ</span></label><input class="al-input" type="number" id="tax-ms-paid" placeholder="estimate if blank" oninput="taxCalc()"><div class="al-hint" id="tax-ms-hint">From CPF statement or Notice of Assessment</div></div>
             <div class="al-field" id="tax-div-row" style="display:none"><label class="al-label">Dividends (not taxable) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">reference only</span></label><input class="al-input" type="number" id="tax-dividends" placeholder="0" oninput="taxCalc()"><div class="al-hint">SG one-tier: dividends are not personal income. Enter for structuring reference.</div></div>
           </div>
 
@@ -3036,8 +3037,13 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
           </div>
           <div class="tax-relief-row">
             <input type="checkbox" id="tax-r-donation" onchange="taxCalc()">
-            <label for="tax-r-donation">Donations to Approved IPCs <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">250% deduction · outside $80k relief cap</span></label>
+            <label for="tax-r-donation">Donations Already Made to Approved IPCs <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">amount given · 250% deduction · counted in Before and After</span></label>
             <input class="al-input" type="number" id="tax-donation" placeholder="0" min="0" oninput="document.getElementById('tax-r-donation').checked=true;taxCalc()">
+          </div>
+          <div class="tax-relief-row">
+            <input type="checkbox" id="tax-r-donation-extra" onchange="taxCalc()">
+            <label for="tax-r-donation-extra">Extra Donation (optimisation) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">additional giving · 250% deduction · outside $80k relief cap</span></label>
+            <input class="al-input" type="number" id="tax-donation-extra" placeholder="0" min="0" oninput="document.getElementById('tax-r-donation-extra').checked=true;taxCalc()">
           </div>
 
           <div class="ret-section-hdr" style="margin-top:1.2rem">Tax Rebates</div>
@@ -6659,7 +6665,7 @@ function openMasterAdvisoryReport() {
   var taxSec = '';
   if (tax) {
     var tRows = row('Total income', num(tax.totalIncome))
-      + row('Less '+esc(tax.cpfLabel), '−'+num(tax.cpfRelief))
+      + row('Less '+esc(tax.cpfLabel)+(tax.cpfEstimated?' (estimated)':''), '−'+num(tax.cpfRelief))
       + (tax.donationDeduct>0?row('Less donations (250%)', '−'+num(tax.donationDeduct)):'')
       + row('Less personal reliefs', '−'+num(tax.reliefsBefore))
       + row('Chargeable income', num(tax.chargeableBefore), true)
@@ -8001,6 +8007,8 @@ function taxEmpTypeChange() {
   if (incHint) incHint.textContent = t === 'sep' ? 'Revenue minus allowable business expenses' : (t === 'director' ? 'Salary drawn + director fees (dividends separate below)' : 'Auto-filled from Client Session × 12');
   if (bonusRow) bonusRow.style.display = t === 'sep' ? 'none' : '';
   if (divRow)  divRow.style.display   = t === 'director' ? '' : 'none';
+  var msRow = document.getElementById('tax-ms-row');
+  if (msRow) msRow.style.display = t === 'sep' ? '' : 'none';
   taxCalc();
 }
 
@@ -8089,7 +8097,7 @@ function drawSrsProjection(srsAnnual, marginalRate, currentAge) {
 function getTaxYearInfo() {
   var el = document.getElementById('tax-ya');
   var ya = el ? parseInt(el.value, 10) : 2027;
-  if (ya === 2026) return { ya: 2026, incomeYear: 2025, owCeil: 7400, rebatePct: 0.60, rebateCap: 200 };
+  if (ya === 2026) return { ya: 2026, incomeYear: 2025, owCeil: 7400, rebatePct: 0, rebateCap: 0 }; // 60%/$200 rebate was YA2025 only
   return { ya: 2027, incomeYear: 2026, owCeil: 8000, rebatePct: 0, rebateCap: 0 };
 }
 
@@ -8147,11 +8155,17 @@ function taxCalc() {
   if (yaSub) yaSub.textContent = 'Singapore YA ' + taxYearInfo.ya + ' (income earned in ' + taxYearInfo.incomeYear + ')';
 
   // CPF / MediSave relief — different for SEP vs employee/director
-  var cpfRelief = 0;
+  var cpfRelief = 0, msIsEstimate = false;
   if (empType === 'sep') {
-    // Self-employed: mandatory MediSave contribution on NTI
-    var msRate = ageV < 35 ? 0.08 : (ageV < 45 ? 0.085 : (ageV < 50 ? 0.09 : (ageV < 55 ? 0.095 : (ageV < 60 ? 0.085 : (ageV < 65 ? 0.08 : (ageV < 70 ? 0.065 : 0.05))))));
-    cpfRelief = Math.min(annIncome * msRate, 5500); // MACC ~$5,500 — verify at cpf.gov.sg annually
+    // Self-employed: from YA2026 IRAS allows the full compulsory MediSave actually paid in the
+    // income year, uncapped. Use the amount paid when given; otherwise estimate it from NTI
+    // (SEP MediSave rates for NTI above $18,000, on NTI up to 12 × the CPF Ordinary Wage ceiling)
+    var msPaidEl = document.getElementById('tax-ms-paid');
+    var msPaid = msPaidEl && msPaidEl.value.trim() !== '' ? parseFloat(msPaidEl.value) : NaN;
+    var msRate = ageV < 35 ? 0.08 : (ageV < 45 ? 0.09 : (ageV < 50 ? 0.10 : 0.105));
+    var msEstimate = Math.min(annIncome, taxYearInfo.owCeil * 12) * msRate;
+    msIsEstimate = isNaN(msPaid);
+    cpfRelief = msIsEstimate ? msEstimate : Math.max(msPaid, 0);
   } else {
     // Employee / Director (salaried): employee CPF on Ordinary Wages (salary) + Additional Wages (bonus)
     var empRate = cpfEmployeeRate(ageV, taxYearInfo.incomeYear);
@@ -8167,7 +8181,7 @@ function taxCalc() {
   // Update auto-badge
   var autoBadge = document.getElementById('tax-auto-badge');
   if (autoBadge && totalIncome > 0) {
-    var cpfLbl = empType === 'sep' ? 'MediSave Relief' : 'CPF / PF Relief';
+    var cpfLbl = empType === 'sep' ? (msIsEstimate ? 'MediSave Relief (estimate, enter amount paid for accuracy)' : 'MediSave Relief') : 'CPF / PF Relief';
     autoBadge.innerHTML = '⚙️ Earned Income Relief: <b>' + fmt(eir) + '</b>&nbsp;&nbsp;·&nbsp;&nbsp;' + cpfLbl + ': <b>' + fmt(cpfRelief) + '</b>&nbsp;&nbsp;<span style="opacity:0.5;font-size:0.67rem">auto-granted by IRAS</span>';
   }
 
@@ -8249,7 +8263,11 @@ function taxCalc() {
 
   // Donations: 250% deduction on assessable income, NOT subject to $80k relief cap
   var donationRaw = parseFloat(document.getElementById('tax-donation').value) || 0;
-  var donationDeduct = document.getElementById('tax-r-donation') && document.getElementById('tax-r-donation').checked ? Math.min(donationRaw * 2.5, assessable) : 0;
+  var donationExisting = document.getElementById('tax-r-donation') && document.getElementById('tax-r-donation').checked ? Math.min(donationRaw * 2.5, assessable) : 0;
+  var donationExtraRaw = parseFloat((document.getElementById('tax-donation-extra') || {}).value) || 0;
+  var donationExtra = document.getElementById('tax-r-donation-extra') && document.getElementById('tax-r-donation-extra').checked ? Math.min(donationExtraRaw * 2.5, Math.max(assessable - donationExisting, 0)) : 0;
+  var donationDeduct = donationExisting + donationExtra;
+  var assessableBefore = Math.max(assessable - donationExisting, 0);
   var assessablePostDonation = Math.max(assessable - donationDeduct, 0);
 
   // "Before" = reliefs the client already qualifies for; "After" adds the optimisation levers (SRS, CPF top-ups, donations)
@@ -8259,13 +8277,13 @@ function taxCalc() {
   var totalReliefsOpt = Math.min(eir + totalClaimable, 80000);
   var totalReliefsBefore = Math.min(eir + existingReliefs, 80000);
 
-  var chargeableBefore = Math.max(assessable - totalReliefsBefore, 0);
+  var chargeableBefore = Math.max(assessableBefore - totalReliefsBefore, 0);
   var chargeableAfter  = Math.max(assessablePostDonation - totalReliefsOpt, 0);
 
   var taxBefore = calcSgTax(chargeableBefore);
   var taxAfter  = calcSgTax(chargeableAfter);
 
-  // Personal income tax rebate for the selected YA (YA2026: 60% capped at $200; none announced for YA2027)
+  // Personal income tax rebate for the selected YA (none for YA2026 or YA2027; kept for future years)
   var rebBefore = Math.min(taxBefore * taxYearInfo.rebatePct, taxYearInfo.rebateCap);
   var rebAfter  = Math.min(taxAfter  * taxYearInfo.rebatePct, taxYearInfo.rebateCap);
   var netBefore = Math.max(taxBefore - rebBefore, 0);
@@ -8304,12 +8322,12 @@ function taxCalc() {
     + drawTaxBracketSvg(chargeableBefore, chargeableAfter);
 
   var donationRow = donationDeduct > 0
-    ? '<tr><td>Less: Approved Donations (2.5×)</td><td>—</td><td>(' + fmt(donationDeduct) + ')</td></tr>'
-      + '<tr><td>Assessable Income (post-donation)</td><td>' + fmt(assessable) + '</td><td>' + fmt(assessablePostDonation) + '</td></tr>'
+    ? '<tr><td>Less: Approved Donations (2.5×)</td><td>' + (donationExisting > 0 ? '(' + fmt(donationExisting) + ')' : '—') + '</td><td>(' + fmt(donationDeduct) + ')</td></tr>'
+      + '<tr><td>Assessable Income (post-donation)</td><td>' + fmt(assessableBefore) + '</td><td>' + fmt(assessablePostDonation) + '</td></tr>'
     : '';
   var comp = '<table class="edu-table" style="margin-top:1rem"><thead><tr><th></th><th>Before</th><th>After Optimisation</th></tr></thead><tbody>'
     + '<tr><td>Total Income</td><td>' + fmt(totalIncome) + '</td><td>' + fmt(totalIncome) + '</td></tr>'
-    + '<tr><td>Less: ' + (empType === 'sep' ? 'MediSave Relief (auto)' : 'CPF Relief (auto)') + '</td><td>(' + fmt(cpfRelief) + ')</td><td>(' + fmt(cpfRelief) + ')</td></tr>'
+    + '<tr><td>Less: ' + (empType === 'sep' ? (msIsEstimate ? 'MediSave Relief (estimated)' : 'MediSave Relief (paid)') : 'CPF Relief (auto)') + '</td><td>(' + fmt(cpfRelief) + ')</td><td>(' + fmt(cpfRelief) + ')</td></tr>'
     + '<tr><td>Assessable Income</td><td>' + fmt(assessable) + '</td><td>' + fmt(assessable) + '</td></tr>'
     + donationRow
     + '<tr><td>Less: Personal Reliefs <span style="font-size:0.66rem;opacity:0.55">(Before = reliefs already claimable · After = + SRS / CPF top-ups)</span></td><td>(' + fmt(totalReliefsBefore) + ')</td><td>(' + fmt(totalReliefsOpt) + ')</td></tr>'
@@ -8367,7 +8385,7 @@ function taxCalc() {
     wmcrEst = Math.min(wmcrEst, earnedIncome2);
     if (wmcrEst > 0) wins.push('Claim WMCR (~' + fmt(wmcrEst) + ' relief) → save <b>' + fmt(wmcrEst * getMarginalRate(chargeableAfter)) + '/yr</b>');
   }
-  if (!document.getElementById('tax-r-donation') || !document.getElementById('tax-r-donation').checked) {
+  if (!donationExtra) {
     wins.push('Donations to approved IPCs: every <b>$1,000</b> donated saves <b>' + fmt(2500 * margR) + '</b> in tax (250% deduction, outside $80k cap)');
   }
   var winsHtml = wins.length > 0
@@ -8399,9 +8417,10 @@ function taxCalc() {
   }
   var donationHtml = '';
   if (donationDeduct > 0) {
-    var donationSave = donationDeduct * getMarginalRate(chargeableAfter);
+    var donationSave = donationExtra * getMarginalRate(chargeableAfter);
     donationHtml = '<div class="ret-section-hdr" style="margin-top:1rem">Donations Strategy</div>'
-      + '<div class="al-hint">Donated <b>' + fmt(donationRaw) + '</b> to approved IPC(s) → <b>' + fmt(donationDeduct) + '</b> deducted from assessable income (250%), saving <b>' + fmt(donationSave) + '/yr</b>. '
+      + '<div class="al-hint">' + (donationExisting > 0 ? 'Already donated <b>' + fmt(donationRaw) + '</b> → <b>' + fmt(donationExisting) + '</b> deducted (250%), included in today\u2019s tax. ' : '')
+      + (donationExtra > 0 ? 'Giving another <b>' + fmt(donationExtraRaw) + '</b> deducts <b>' + fmt(donationExtra) + '</b> more, saving about <b>' + fmt(donationSave) + '/yr</b>. ' : '')
       + 'This deduction sits outside the $80,000 personal relief cap — it stacks on top of all other reliefs. '
       + 'Eligible giving: Community Chest, mosques &amp; temples under MUIS/HEB IPC status, registered charities at <i>charity.gov.sg</i>.</div>';
   }
@@ -8417,12 +8436,12 @@ function taxCalc() {
   window.reportData = window.reportData || {};
   window.reportData.tax = {
     ya: taxYearInfo.ya, incomeYear: taxYearInfo.incomeYear, totalIncome: totalIncome, cpfRelief: cpfRelief, cpfLabel: empType === 'sep' ? 'MediSave relief' : 'CPF relief',
-    assessable: assessable, reliefsBefore: totalReliefsBefore, reliefsAfter: totalReliefsOpt, donationDeduct: donationDeduct,
+    assessable: assessable, reliefsBefore: totalReliefsBefore, reliefsAfter: totalReliefsOpt, donationDeduct: donationExisting, donationExtra: donationExtra, cpfEstimated: msIsEstimate,
     chargeableBefore: chargeableBefore, chargeableAfter: chargeableAfter, grossBefore: taxBefore, grossAfter: taxAfter,
     rebBefore: rebBefore, rebAfter: rebAfter, ptrApplied: ptrApplied, netBefore: netBefore, netAfter: netAfter, savings: savings,
     margBefore: margBefore, margAfter: margAfter,
     reliefs: _rl([['Earned income relief', eir], ['Child relief (QCR)' + (qcrShare === 0.5 ? ', split with spouse' : ''), qcr], ['NSman relief', nsmanAmt], ['Spouse relief', spouseRel], ['Parent relief', parentRel], ['Life insurance relief', lifeIns], ["Working mother's child relief", wmcr], ['Handicapped sibling relief', hcapSibling], ['NSman wife / parent relief', nsmanFam], ['Grandparent caregiver relief', gpcrAmt]]),
-    levers: _rl([['SRS contribution', srs], ['CPF cash top-up (self)', cpfTopSelf], ['CPF cash top-up (family)', cpfTopFam], ['Donations to IPCs (250%)', donationDeduct]]),
+    levers: _rl([['SRS contribution', srs], ['CPF cash top-up (self)', cpfTopSelf], ['CPF cash top-up (family)', cpfTopFam], ['Extra donations to IPCs (250%)', donationExtra]]),
     wins: wins.slice(), qcrShare: qcrShare, qcrCount: qcrCount
   };
   var _taxBtn = '<div style="text-align:right;margin-top:1rem"><button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button></div>';
