@@ -1755,6 +1755,23 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
 #ov-present .ov-goal-open { display:none; }
 #ov-present-close { position:fixed; top:14px; right:18px; z-index:10000; background:#1B2D4F; color:#fff !important; border:none; border-radius:20px; padding:.45rem 1rem; font-family:inherit; font-size:.78rem; font-weight:600; cursor:pointer; }
 @media print { body.ov-printing > *:not(#ov-present) { display:none !important; } #ov-present { position:static; padding:0; background:#fff; } #ov-present-close { display:none; } #ov-present .ov-paper { box-shadow:none; } }
+
+.ov-bars { width:100%; border-collapse:collapse; font-size:13px; margin-top:.4rem; }
+.ov-bars td { padding:.32rem .2rem; }
+.ov-bars .r { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; width:92px; }
+.ov-bars .lbl { width:210px; padding-left:1.15rem; }
+.ov-bars .bar div { height:10px; border-radius:0 4px 4px 0; }
+.ov-bars tr.grp td { font-weight:700; padding-top:.75rem; border-bottom:1px solid #ECE6DA; }
+.ov-bars tr.grp i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:.45rem; vertical-align:-1px; }
+.ov-bars tr.tot td { font-weight:700; border-top:1.5px solid #1B2D4F; padding-top:.5rem; }
+.ov-compare { display:flex; gap:2.4rem; flex-wrap:wrap; margin-bottom:1rem; }
+.ov-cmp-val { font-family:'Lora',serif; font-size:22px; font-weight:600; }
+.viz-wrap { position:relative; margin:1rem 0 1.2rem; }
+.viz-wrap svg { width:100%; height:auto; display:block; font-family:'Plus Jakarta Sans','DM Sans',system-ui,sans-serif; }
+.viz-title { font-size:13px; font-weight:700; margin-bottom:.3rem; }
+.viz-tick { font-size:11px; fill:#5B6472; font-variant-numeric:tabular-nums; }
+.viz-lbl { font-size:11.5px; font-weight:700; fill:#1B2D4F; }
+.viz-tip { display:none; position:absolute; top:28px; width:180px; background:#ffffff; border:1px solid rgba(11,11,11,.10); box-shadow:0 4px 14px rgba(27,45,79,.12); border-radius:8px; padding:.45rem .6rem; font-size:12px; line-height:1.45; pointer-events:none; z-index:2; }
 </style>
 </head>
 <body>
@@ -4264,12 +4281,12 @@ function ovBuildPaper() {
   var date = new Date().toLocaleDateString('en-SG', { day: 'numeric', month: 'long', year: 'numeric' });
   var d = ovData();
   var assets = [
-    { k: 'Cash & deposits', v: d.cash, c: '#3D6B8C', liq: 'liquid' },
-    { k: 'Investments & policy values', v: d.inv, c: '#B8975A', liq: 'liquid' },
-    { k: 'CPF', v: d.cpf, c: '#6C8EAD', liq: 'locked' },
-    { k: 'Property', v: d.property, c: '#8C7A64', liq: 'illiquid' },
-    { k: 'Business & private holdings', v: d.business, c: '#5B6B4E', liq: 'illiquid' },
-    { k: 'Other assets', v: d.other, c: '#A9A196', liq: 'illiquid' }
+    { k: 'Cash & deposits', v: d.cash, liq: 'liquid' },
+    { k: 'Investments & policy values', v: d.inv, liq: 'liquid' },
+    { k: 'CPF', v: d.cpf, liq: 'locked' },
+    { k: 'Property', v: d.property, liq: 'illiquid' },
+    { k: 'Business & private holdings', v: d.business, liq: 'illiquid' },
+    { k: 'Other assets', v: d.other, liq: 'illiquid' }
   ].filter(function (a) { return a.v > 0; });
   var totA = assets.reduce(function (t, a) { return t + a.v; }, 0), nw = totA - d.loans;
   var liquid = d.cash + d.inv, runway = d.spend > 0 ? liquid / d.spend : null;
@@ -4289,12 +4306,7 @@ function ovBuildPaper() {
     h += '<div class="ov-hero"><div><div class="ov-hero-lbl ov-muted">Net worth</div><div class="ov-hero-val">' + ovFmt(nw) + '</div><div class="ov-hero-sub ov-muted">Assets ' + ovFmt(totA) + ' less loans ' + ovFmt(d.loans) + '</div></div>'
       + '<div><div class="ov-hero-lbl ov-muted">Available now</div><div class="ov-hero-val">' + ovFmt(liquid) + '</div><div class="ov-hero-sub ov-muted">Cash and investments</div></div>'
       + '<div><div class="ov-hero-lbl ov-muted">Locked until retirement</div><div class="ov-hero-val">' + ovFmt(d.cpf) + '</div><div class="ov-hero-sub ov-muted">CPF</div></div></div>';
-    h += '<div class="ov-stack">' + assets.map(function (a) { return '<div title="' + a.k + '" style="width:' + (a.v / totA * 100).toFixed(2) + '%;background:' + a.c + '"></div>'; }).join('') + '</div>';
-    h += '<div class="ov-legend">' + assets.map(function (a) { return '<span><i style="background:' + a.c + '"></i>' + a.k + ' ' + Math.round(a.v / totA * 100) + '%</span>'; }).join('') + '</div>';
-    h += '<table class="ov-table"><thead><tr><th>Balance sheet</th><th class="r">Value</th><th class="r">Share</th></tr></thead><tbody>'
-      + assets.map(function (a) { return '<tr><td>' + a.k + '</td><td class="r">' + ovFmt(a.v) + '</td><td class="r ov-muted">' + Math.round(a.v / totA * 100) + '%</td></tr>'; }).join('')
-      + (d.loans > 0 ? '<tr><td>Less loans</td><td class="r">' + ovFmt(-d.loans) + '</td><td></td></tr>' : '')
-      + '<tr class="tot"><td>Net worth</td><td class="r">' + ovFmt(nw) + '</td><td></td></tr></tbody></table>';
+    h += ovAssetBars(assets, d.loans, nw);
     if (inv && inv.total > 0) h += '<div class="ov-muted" style="font-size:12px;margin-top:.5rem">' + Math.round(inv.pct) + '% of reviewed investments (' + ovFmt(inv.total) + ') are Shariah-compliant.</div>';
   }
   h += '</div>';
@@ -4306,7 +4318,7 @@ function ovBuildPaper() {
     var rs = ovStatus(ret.covered);
     goals.push({ name: 'Retirement at ' + ret.retAge, st: rs, f: ret.covered, tab: 'retirement',
       lines: ['Projected savings ' + ovFmt(ret.nonCpfCorpus) + ' of ' + ovFmt(ret.corpusNeeded) + ' needed',
-        ret.gap > 0 ? 'Save about <b>' + ovFmt(ret.pmtMid) + '/mo</b> at 6% a year to close the gap' : 'Savings on course to cover retirement spending',
+        ret.gap > 0 ? 'Save about <b>' + ovFmt(ret.pmtStrat) + '/mo</b> at ' + Math.round(ret.stratRate * 1000) / 10 + '% a year to close the gap' : 'Savings on course to cover retirement spending',
         ret.cpfPayoutMonthly > 0 ? 'CPF LIFE ' + ovFmt(ret.cpfPayoutMonthly) + '/mo from 65' + (ret.cpfPayoutToday && ret.cpfPayoutToday < ret.cpfPayoutMonthly - 1 ? ' (≈ ' + ovFmt(ret.cpfPayoutToday) + ' today)' : '') : ''] });
   }
   if (edu && edu.children && edu.children.length) {
@@ -4332,7 +4344,7 @@ function ovBuildPaper() {
   if (!goals.length) h += '<div class="ov-empty">Run Retirement, Education, Need Analysis or Cash Flow to see goal progress here.</div>';
   else {
     var onTrack = goals.filter(function (g) { return g.st && g.st.cls === 'ov-green'; }).length;
-    h += '<div class="ov-lead">' + onTrack + ' of ' + goals.length + ' goals are on track.' + (onTrack < goals.length ? ' The steps in section 0' + (cf ? 4 : 3) + ' close the rest.' : '') + '</div><div class="ov-goals">';
+    h += '<div class="ov-lead">' + onTrack + ' of ' + goals.length + ' goals are on track.' + (onTrack < goals.length ? ' The steps in section 0' + (3 + (ret && ret.age ? 1 : 0) + (cf ? 1 : 0)) + ' close the rest.' : '') + '</div><div class="ov-goals">';
     goals.forEach(function (g) {
       var pc = g.f === null || g.f === undefined ? null : Math.round(Math.min(g.f, 1) * 100);
       h += '<div class="ov-goal"><div class="ov-goal-top"><div class="ov-goal-name">' + g.name + '</div>' + (g.st ? '<span class="ov-pill ' + g.st.cls + '">' + g.st.txt + '</span>' : '') + '</div>';
@@ -4345,7 +4357,11 @@ function ovBuildPaper() {
   }
   h += '</div>';
 
-  // 3. Cash flow
+  // 3. Retirement: today's path vs with the plan, year by year
+  var proj = ret && ret.age ? ovRetCompare(ret) : null;
+  if (proj) { sec++; h += ovRetSection(proj, ret, sec); }
+
+  // 4. Cash flow
   if (cf) {
     sec++;
     var spendPct = cf.takeHomeMo > 0 ? Math.min(cf.cashSpend / cf.takeHomeMo, 1) : 0;
@@ -4366,7 +4382,7 @@ function ovBuildPaper() {
     if (R['Disability income'] && R['Disability income'].gapHi > 0) steps.push(['Within 60 days', 'Set up disability income of about ' + g2(R['Disability income']) + '.']);
   } else if (na && na.lifeGap > 0) steps.push(['Within 60 days', 'Add about ' + ovFmt(na.lifeGap) + ' of death and TPD cover.']);
   if (efT > 0 && d.cash < efT) steps.push([cf && cf.bonusNet > 0 ? 'Each bonus' : 'Within 6 months', 'Build the emergency fund to ' + ovFmt(efT) + '.']);
-  if (ret && ret.gap > 0) steps.push(['Within 90 days', 'Start retirement savings of about ' + ovFmt(ret.pmtMid) + ' a month.']);
+  if (ret && ret.gap > 0) steps.push(['Within 90 days', 'Start retirement savings of about ' + ovFmt(ret.pmtStrat) + ' a month, invested at about ' + Math.round(ret.stratRate * 1000) / 10 + '% a year.']);
   if (edu && edu.totalInv > 1) steps.push(['Within 90 days', 'Start education savings of about ' + ovFmt(edu.totalInv) + ' a month.']);
   if (tax && tax.savings > 0) steps.push(['Before 31 Dec', 'Use ' + tax.levers.map(function (l) { return l.name; }).join(', ') + ' to save about ' + ovFmt(tax.savings) + ' in tax.']);
   if (inv && inv.pct < 100 && inv.total > 0) steps.push(['Within 90 days', 'Review the ' + (100 - Math.round(inv.pct)) + '% of investments that are not Shariah-compliant.']);
@@ -4380,6 +4396,159 @@ function ovBuildPaper() {
     + 'CPF LIFE uses the 2026 retirement sums (BRS S$110,200, FRS S$220,400, ERS S$440,800), grown 3.5% a year for later cohorts, Standard Plan. '
     + 'Policy illustrations follow LIA rates. Figures are estimates for discussion, not guarantees, and should be read with the full report.</div>';
   return h;
+}
+
+// Chart palette: validated (dataviz validator) for colour-blind separation and 3:1 contrast.
+// Light = cream/white paper; dark = the app's dark surface. Status colours are reserved for good/bad.
+var VIZ = {
+  light: { s1:'#2f6db5', s2:'#b97720', s3:'#00927b', s4:'#7357c9', ink:'#1B2D4F', ink2:'#5B6472', grid:'#E7E2D8', base:'#C9C2B4', surface:'#FAF8F3' },
+  dark:  { s1:'#4a8ad6', s2:'#c48a30', s3:'#13a88d', s4:'#9183e8', ink:'#EFEFEF', ink2:'#9C9C9C', grid:'rgba(255,255,255,0.08)', base:'rgba(255,255,255,0.22)', surface:'#141b28' },
+  good:'#1F7A4D', warn:'#C98A1B', bad:'#DC3C3D', badTint:'#EFA9A7'
+};
+// Shared chart chrome so every chart in the tools and reports looks the same
+function vizFrame(T, W, H, L, R, Tp, B, ticks, Y, fmt) {
+  var g = '';
+  ticks.forEach(function (t) { g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(t).toFixed(1) + '" y2="' + Y(t).toFixed(1) + '" stroke="' + (t ? T.grid : T.base) + '" stroke-width="1"/><text x="' + (L - 7) + '" y="' + (Y(t) + 3.8).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + T.ink2 + '">' + fmt(t) + '</text>'; });
+  return g;
+}
+function vizSvgOpen(W, H, label) { return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + label + '" style="width:100%;height:auto;display:block;margin:0.4rem 0 1.2rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif">'; }
+function vizLegend(T, items) { return '<div style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:' + T.ink2 + ';margin:-0.7rem 0 1.1rem">' + items.map(function (it) { return '<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:' + it[0] + ';display:inline-block"></span>' + it[1] + '</span>'; }).join('') + '</div>'; }
+function vizTheme(light) { return light === false ? VIZ.dark : (light === true ? VIZ.light : (document.body.classList.contains('light-mode') ? VIZ.light : VIZ.dark)); }
+function vizK(n) { var a = Math.abs(n); return (n < 0 ? '−' : '') + (a >= 1e6 ? 'S$' + parseFloat((a / 1e6).toFixed(a >= 1e7 ? 0 : 1)) + 'm' : a >= 1000 ? 'S$' + Math.round(a / 1000) + 'k' : 'S$' + Math.round(a)); }
+function vizTicks(max, n) {
+  if (max <= 0) return { top: 1, ticks: [0] };
+  var raw = max / (n || 4), mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+  var step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * mag, top = Math.ceil(max / step) * step, t = [];
+  for (var v = 0; v <= top + step / 1e6; v += step) t.push(v);
+  return { top: top, ticks: t };
+}
+// Shared hover: a crosshair + tooltip for any chart registered in window._viz
+window._viz = window._viz || {};
+function vizHover(e, id) {
+  var c = window._viz[id]; if (!c) return;
+  var svg = document.getElementById(id); if (!svg) return;
+  var r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * c.W;
+  var i = Math.max(0, Math.min(c.n - 1, Math.round((x - c.x0) / c.step)));
+  var cx = c.x0 + i * c.step, line = svg.querySelector('.viz-x'), tip = document.getElementById(id + '-tip');
+  if (line) { line.setAttribute('x1', cx); line.setAttribute('x2', cx); line.style.display = ''; }
+  if (tip) { tip.innerHTML = c.tip(i); tip.style.display = 'block'; var px = cx / c.W * r.width; tip.style.left = Math.min(Math.max(px - 90, 0), r.width - 180) + 'px'; }
+}
+function vizLeave(id) { var svg = document.getElementById(id); if (!svg) return; var l = svg.querySelector('.viz-x'); if (l) l.style.display = 'none'; var t = document.getElementById(id + '-tip'); if (t) t.style.display = 'none'; }
+
+// Balance sheet as sorted bars, grouped by how quickly the money can be used
+function ovAssetBars(assets, loans, nw) {
+  var T = VIZ.light, groups = [
+    { key: 'liquid', name: 'Available now', col: T.s1 },
+    { key: 'locked', name: 'Locked until retirement', col: T.s3 },
+    { key: 'illiquid', name: 'Property and other illiquid assets', col: T.s2 }];
+  var max = Math.max.apply(null, assets.map(function (a) { return a.v; }).concat([1]));
+  var tot = assets.reduce(function (t, a) { return t + a.v; }, 0), h = '<table class="ov-bars"><tbody>';
+  groups.forEach(function (g) {
+    var items = assets.filter(function (a) { return a.liq === g.key; }).sort(function (a, b) { return b.v - a.v; });
+    if (!items.length) return;
+    var sum = items.reduce(function (t, a) { return t + a.v; }, 0);
+    h += '<tr class="grp"><td colspan="2"><i style="background:' + g.col + '"></i>' + g.name + '</td><td class="r">' + ovFmt(sum) + '</td><td class="r ov-muted">' + Math.round(sum / tot * 100) + '%</td></tr>';
+    items.forEach(function (a) {
+      h += '<tr title="' + a.k + ': ' + ovFmt(a.v) + '"><td class="lbl">' + a.k + '</td><td class="bar"><div style="width:' + Math.max(a.v / max * 100, 0.8).toFixed(1) + '%;background:' + g.col + '"></div></td><td class="r">' + ovFmt(a.v) + '</td><td class="r ov-muted">' + Math.round(a.v / tot * 100) + '%</td></tr>';
+    });
+  });
+  if (loans > 0) h += '<tr class="grp"><td colspan="2">Less loans</td><td class="r">' + ovFmt(-loans) + '</td><td></td></tr>';
+  h += '<tr class="tot"><td colspan="2">Net worth</td><td class="r">' + ovFmt(nw) + '</td><td></td></tr></tbody></table>';
+  return h;
+}
+
+// Year-by-year retirement projection, in today's dollars, using the Retirement tab's own assumptions
+function ovRetProject(ret, pmt) {
+  var r = ret.stratRate, g = Math.pow(1 + ret.infRate, 1 / 12) - 1;
+  var accM = Math.max(ret.retAge - ret.age, 1) * 12, retM = Math.max(ret.lifeExp - ret.retAge, 1) * 12;
+  var cash = ret.cash, inv = ret.investments, oth = ret.otherAssets, pot = 0;
+  var years = [], m = 0, defl = function (mm) { return Math.pow(1 + g, mm); }, runOut = null;
+  var yr = { age: ret.age, pot: cash + inv + oth, cpf: 0, sav: 0, short: 0 };
+  for (; m < accM; m++) {
+    cash *= 1 + ret.cashRate / 12; inv = inv * (1 + r / 12) + pmt; oth *= 1 + ret.otherRate / 12;
+    if ((m + 1) % 12 === 0) { years.push(yr); yr = { age: ret.age + (m + 1) / 12, pot: (cash + inv + oth) / defl(m + 1), cpf: 0, sav: 0, short: 0 }; }
+  }
+  pot = cash + inv + oth;
+  for (var k = 0; k < retM; k++, m++) {
+    var need = ret.adjMonthly * Math.pow(1 + g, k), ageNow = ret.retAge + k / 12;
+    var cpf = ageNow >= 65 ? Math.min(ret.cpfPayoutMonthly, need) : 0, want = need - cpf;
+    pot *= 1 + r / 12;
+    var take = Math.min(pot, want); pot -= take;
+    if (want - take > 0.5 && runOut === null) runOut = Math.floor(ageNow);
+    var d = defl(m + 1); yr.cpf += cpf / d; yr.sav += take / d; yr.short += (want - take) / d;
+    if ((k + 1) % 12 === 0) { years.push(yr); yr = { age: ret.retAge + (k + 1) / 12, pot: pot / d, cpf: 0, sav: 0, short: 0 }; }
+  }
+  years.push(yr);
+  return { years: years, runOut: runOut, endPot: pot / defl(m) };
+}
+function ovRetCompare(ret) {
+  if (!ret || !ret.adjMonthly) return null;
+  var pmt = ret.gap > 0 ? ret.pmtStrat : 0;
+  return { now: ovRetProject(ret, 0), plan: ovRetProject(ret, pmt), pmt: pmt };
+}
+
+function ovRetSection(P, ret, sec) {
+  var nowOk = P.now.runOut === null, rate = Math.round(ret.stratRate * 1000) / 10;
+  var h = '<div class="ov-sec"><div class="ov-sec-num ov-gold">0' + sec + '</div><div class="ov-h2">Retirement: today’s path and the plan</div>';
+  h += '<div class="ov-lead">' + (nowOk ? 'On today’s path your savings last to ' + ret.lifeExp + '.' : 'On today’s path your savings run out at <b>' + P.now.runOut + '</b>.')
+    + (P.pmt > 0 ? ' Saving <b>' + ovFmt(P.pmt) + ' a month</b> from now makes them last to ' + ret.lifeExp + '.' : '') + ' All amounts are in today’s dollars.</div>';
+  h += '<div class="ov-compare"><div><div class="ov-hero-lbl ov-muted">Today’s path</div><div class="ov-cmp-val ' + (nowOk ? 'ov-green' : 'ov-red') + '">' + (nowOk ? '✓ Lasts to ' + ret.lifeExp : '✕ Runs out at ' + P.now.runOut) + '</div><div class="ov-hero-sub ov-muted">No extra savings</div></div>'
+    + (P.pmt > 0 ? '<div><div class="ov-hero-lbl ov-muted">With the plan</div><div class="ov-cmp-val ' + (P.plan.runOut === null ? 'ov-green' : 'ov-amber') + '">' + (P.plan.runOut === null ? '✓ Lasts to ' + ret.lifeExp : '! Runs out at ' + P.plan.runOut) + '</div><div class="ov-hero-sub ov-muted">Save ' + ovFmt(P.pmt) + '/mo at ' + rate + '% a year</div></div>' : '')
+    + '</div>';
+  h += ovSavingsChart(P, ret) + ovIncomeChart(P.now, ret);
+  return h + '</div>';
+}
+
+// Line chart: savings by age, two scenarios, one axis
+function ovSavingsChart(P, ret) {
+  var T = VIZ.light, id = 'viz-sav', W = 680, H = 250, L = 58, R = 92, Tp = 18, B = 30, cw = W - L - R, ch = H - Tp - B;
+  var a = P.now.years, b = P.plan.years, n = Math.max(a.length, b.length);
+  var max = Math.max.apply(null, a.concat(b).map(function (y) { return y.pot; }).concat([1])), tk = vizTicks(max, 4);
+  var step = cw / Math.max(n - 1, 1), X = function (i) { return L + i * step; }, Y = function (v) { return Tp + ch - v / tk.top * ch; };
+  var path = function (ys) { return ys.map(function (y, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y.pot).toFixed(1); }).join(' '); };
+  var s = '<div class="viz-wrap"><div class="viz-title">Your savings by age</div><svg id="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Savings by age, today’s path and with the plan">';
+  tk.ticks.forEach(function (t) { s += '<line x1="' + L + '" x2="' + (L + cw) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + (t ? T.grid : T.base) + '" stroke-width="1"/><text x="' + (L - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end" class="viz-tick">' + vizK(t) + '</text>'; });
+  for (var i = 0; i < n; i++) { var ag = a[i] ? a[i].age : b[i].age; if (ag % 5 === 0) s += '<text x="' + X(i) + '" y="' + (H - 10) + '" text-anchor="middle" class="viz-tick">' + ag + '</text>'; }
+  var ri = ret.retAge - ret.age; if (ri > 0 && ri < n) s += '<line x1="' + X(ri) + '" x2="' + X(ri) + '" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.base + '"/><text x="' + (X(ri) - 5) + '" y="' + (Tp + ch - 6) + '" text-anchor="end" class="viz-tick">Retire ' + ret.retAge + '</text>';
+  var c65 = 65 - ret.age; if (c65 > ri && c65 < n) s += '<line x1="' + X(c65) + '" x2="' + X(c65) + '" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.grid + '"/><text x="' + (X(c65) + 5) + '" y="' + (Tp + ch - 6) + '" class="viz-tick">CPF LIFE starts</text>';
+  var showPlan = P.pmt > 0;
+  s += '<path d="' + path(a) + '" fill="none" stroke="' + T.s2 + '" stroke-width="2" stroke-linejoin="round"/>';
+  if (showPlan) s += '<path d="' + path(b) + '" fill="none" stroke="' + T.s1 + '" stroke-width="2" stroke-linejoin="round"/>';
+  // direct labels at the peaks
+  var lab = function (ys, col, txt) { var pi = 0; ys.forEach(function (y, k) { if (y.pot > ys[pi].pot) pi = k; }); return '<circle cx="' + X(pi) + '" cy="' + Y(ys[pi].pot) + '" r="4" fill="' + col + '" stroke="' + T.surface + '" stroke-width="2"/><text x="' + (X(pi) + 8) + '" y="' + (Y(ys[pi].pot) - 8) + '" class="viz-lbl">' + txt + ' ' + vizK(ys[pi].pot) + '</text>'; };
+  if (showPlan) s += lab(b, T.s1, 'With the plan');
+  s += lab(a, T.s2, 'Today’s path');
+  s += '<line class="viz-x" x1="0" x2="0" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.ink2 + '" stroke-width="1" style="display:none"/>';
+  s += '<rect x="' + L + '" y="' + Tp + '" width="' + cw + '" height="' + ch + '" fill="transparent" onmousemove="vizHover(event,\'' + id + '\')" onmouseleave="vizLeave(\'' + id + '\')"/></svg><div class="viz-tip" id="' + id + '-tip"></div>';
+  s += '<div class="ov-legend"><span><i style="background:' + T.s2 + '"></i>Today’s path</span>' + (showPlan ? '<span><i style="background:' + T.s1 + '"></i>With the plan (' + ovFmt(P.pmt) + '/mo)</span>' : '') + '</div></div>';
+  window._viz[id] = { W: W, x0: L, step: step, n: n, tip: function (i) { var y1 = a[Math.min(i, a.length - 1)], y2 = b[Math.min(i, b.length - 1)]; return '<b>Age ' + y1.age + '</b><br>Today’s path: ' + ovFmt(y1.pot) + (showPlan ? '<br>With the plan: ' + ovFmt(y2.pot) : ''); } };
+  return s;
+}
+
+// Stacked bars: each retirement year's spending, covered by CPF LIFE, savings, or not covered
+function ovIncomeChart(proj, ret) {
+  var T = VIZ.light, id = 'viz-inc', ys = proj.years.filter(function (y) { return y.age >= ret.retAge && y.age < ret.lifeExp; });
+  if (!ys.length) return '';
+  var W = 680, H = 230, L = 58, R = 16, Tp = 14, B = 30, cw = W - L - R, ch = H - Tp - B;
+  var max = Math.max.apply(null, ys.map(function (y) { return y.cpf + y.sav + y.short; }).concat([1])), tk = vizTicks(max, 4);
+  var step = cw / ys.length, bw = Math.max(step - 2, 2), Y = function (v) { return Tp + ch - v / tk.top * ch; };
+  var s = '<div class="viz-wrap"><div class="viz-title">How each year of retirement is paid for, on today’s path</div><svg id="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Retirement spending by year, split into CPF LIFE, savings and shortfall">';
+  tk.ticks.forEach(function (t) { s += '<line x1="' + L + '" x2="' + (L + cw) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + (t ? T.grid : T.base) + '"/><text x="' + (L - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end" class="viz-tick">' + vizK(t) + '</text>'; });
+  ys.forEach(function (y, i) {
+    var x = L + i * step + 1, base = 0;
+    [[y.cpf, T.s1], [y.sav, T.s3], [y.short, VIZ.badTint]].forEach(function (seg) {
+      if (seg[0] <= 0) return;
+      var y0 = Y(base), y1 = Y(base + seg[0]); s += '<rect x="' + x.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(y0 - y1 - (base > 0 ? 1 : 0), 0.5).toFixed(1) + '" fill="' + seg[1] + '"/>'; base += seg[0];
+    });
+    if (y.age % 5 === 0) s += '<text x="' + (x + bw / 2) + '" y="' + (H - 10) + '" text-anchor="middle" class="viz-tick">' + y.age + '</text>';
+  });
+  s += '<line class="viz-x" x1="0" x2="0" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.ink2 + '" style="display:none"/>';
+  s += '<rect x="' + L + '" y="' + Tp + '" width="' + cw + '" height="' + ch + '" fill="transparent" onmousemove="vizHover(event,\'' + id + '\')" onmouseleave="vizLeave(\'' + id + '\')"/></svg><div class="viz-tip" id="' + id + '-tip"></div>';
+  var totShort = ys.reduce(function (t, y) { return t + y.short; }, 0);
+  s += '<div class="ov-legend"><span><i style="background:' + T.s1 + '"></i>CPF LIFE</span><span><i style="background:' + T.s3 + '"></i>From savings</span><span><i style="background:' + VIZ.badTint + '"></i>✕ Not covered' + (totShort > 0 ? ': ' + ovFmt(totShort) + ' over retirement' : '') + '</span></div>';
+  s += '<div class="ov-muted" style="font-size:11.5px;margin-top:.3rem">Spending stays level in today’s dollars. CPF LIFE pays a flat amount, so its share shrinks as prices rise.</div></div>';
+  window._viz[id] = { W: W, x0: L + step / 2, step: step, n: ys.length, tip: function (i) { var y = ys[i]; return '<b>Age ' + y.age + '</b><br>CPF LIFE: ' + ovFmt(y.cpf) + '<br>From savings: ' + ovFmt(y.sav) + (y.short > 0 ? '<br>✕ Not covered: ' + ovFmt(y.short) : ''); } };
+  return s;
 }
 
 function ovRender() {
@@ -7651,49 +7820,26 @@ function eduOnSgChange(cb) {
   eduCalc();
 }
 
-function drawEduTimeline(children) {
+function drawEduTimeline(children, light) {
   if (!children || !children.length) return '';
-  var maxYrs = 0;
-  children.forEach(function(c) { maxYrs = Math.max(maxYrs, c.yrs + (c.degYrs||4)); });
+  var T = vizTheme(light), maxYrs = 0;
+  children.forEach(function (c) { maxYrs = Math.max(maxYrs, c.yrs + (c.degYrs || 4)); });
   if (maxYrs <= 0) return '';
-  var W=540, rowH=32, rowGap=6, PL=72, PR=16, PT=24, PB=24;
-  var H = PT + children.length*(rowH+rowGap) - rowGap + PB;
-  var cW = W-PL-PR;
-  var xS = function(y){ return PL + (y/maxYrs)*cW; };
-  var cols = ['#7fc4e8','#b89760','#6ee7b7','#a78bfa','#f9a8d4'];
-  var svg = '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin-top:1rem;border-radius:8px">';
-  svg += '<rect width="'+W+'" height="'+H+'" rx="8" fill="rgba(0,0,0,0.2)"/>';
-  svg += '<text x="'+(W/2)+'" y="16" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.4)" font-family="system-ui,sans-serif">Education Funding Timeline</text>';
-  for (var yr=0; yr<=Math.ceil(maxYrs); yr++) {
-    if (yr%5===0) {
-      var gx = xS(yr);
-      svg += '<line x1="'+gx.toFixed(1)+'" x2="'+gx.toFixed(1)+'" y1="'+PT+'" y2="'+(H-PB)+'" stroke="rgba(255,255,255,0.055)" stroke-width="0.8"/>';
-      svg += '<text x="'+gx.toFixed(1)+'" y="'+(H-PB+12)+'" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,0.3)" font-family="system-ui,sans-serif">'+(yr===0?'Now':'+'+yr+'yr')+'</text>';
-    }
-  }
-  children.forEach(function(c,i) {
-    var col = cols[i%cols.length];
-    var rowY = PT + i*(rowH+rowGap);
-    var midY = rowY + rowH/2;
-    svg += '<text x="'+(PL-6)+'" y="'+(midY+3.5)+'" text-anchor="end" font-size="9" fill="rgba(255,255,255,0.6)" font-family="system-ui,sans-serif">'+c.name+'</text>';
-    var sw = Math.max(xS(c.yrs)-PL, 2);
-    if (sw > 2) {
-      svg += '<rect x="'+PL+'" y="'+rowY+'" width="'+sw.toFixed(1)+'" height="'+rowH+'" rx="3" fill="'+col+'" fill-opacity="0.18" stroke="'+col+'" stroke-opacity="0.4" stroke-width="0.8"/>';
-      if (sw > 55) svg += '<text x="'+(PL+sw/2).toFixed(1)+'" y="'+(midY+3.5)+'" text-anchor="middle" font-size="8" fill="'+col+'" font-family="system-ui,sans-serif">Save '+c.yrs.toFixed(0)+'yr</text>';
-    }
-    var ux = xS(c.yrs), uw = xS(c.yrs+(c.degYrs||4)) - ux;
-    svg += '<rect x="'+ux.toFixed(1)+'" y="'+rowY+'" width="'+uw.toFixed(1)+'" height="'+rowH+'" rx="3" fill="'+col+'" fill-opacity="0.65"/>';
-    if (uw > 28) svg += '<text x="'+(ux+uw/2).toFixed(1)+'" y="'+(midY+3.5)+'" text-anchor="middle" font-size="8" fill="white" fill-opacity="0.9" font-family="system-ui,sans-serif">Uni '+(c.degYrs||4)+'yr</text>';
-  });
+  var W = 600, rowH = 26, gap = 10, L = 96, R = 16, Tp = 24, B = 26, H = Tp + children.length * (rowH + gap) - gap + B, cw = W - L - R;
+  var X = function (y) { return L + y / maxYrs * cw; }, cols = [T.s1, T.s2, T.s3, T.s4];
+  var s = vizSvgOpen(W, H, 'Education timeline') + '<text x="' + L + '" y="12" font-size="12" font-weight="700" fill="' + T.ink + '">Saving years and university years</text>';
+  for (var yr = 0; yr <= Math.ceil(maxYrs); yr += 5) s += '<line x1="' + X(yr) + '" x2="' + X(yr) + '" y1="' + Tp + '" y2="' + (H - B) + '" stroke="' + T.grid + '"/><text x="' + X(yr) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="' + T.ink2 + '">' + (yr === 0 ? 'Now' : '+' + yr + ' yrs') + '</text>';
   var overlap = false;
-  for (var a=0;a<children.length;a++) {
-    for (var b=a+1;b<children.length;b++) {
-      if (children[a].yrs < children[b].yrs+(children[b].degYrs||4) && children[b].yrs < children[a].yrs+(children[a].degYrs||4)) overlap=true;
-    }
-  }
-  if (overlap) svg += '<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="8" fill="rgba(252,165,165,0.7)" font-family="system-ui,sans-serif">⚠ University periods overlap — cashflow will be higher during overlap years</text>';
-  svg += '</svg>';
-  return svg;
+  children.forEach(function (c, i) {
+    var col = cols[i % cols.length], y = Tp + i * (rowH + gap), sw = X(c.yrs) - L, ux = X(c.yrs), uw = X(c.yrs + (c.degYrs || 4)) - ux;
+    s += '<text x="' + (L - 8) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="end" font-size="11" fill="' + T.ink + '">' + ovEsc(c.name) + '</text>';
+    if (sw > 1) s += '<rect x="' + L + '" y="' + (y + rowH / 2 - 2) + '" width="' + sw.toFixed(1) + '" height="4" rx="2" fill="' + col + '" fill-opacity="0.45"/>';
+    s += '<rect x="' + ux.toFixed(1) + '" y="' + y + '" width="' + uw.toFixed(1) + '" height="' + rowH + '" rx="4" fill="' + col + '"/>';
+    if (uw > 40) s += '<text x="' + (ux + uw / 2).toFixed(1) + '" y="' + (y + rowH / 2 + 4) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">University</text>';
+    children.forEach(function (d, j) { if (j > i && c.yrs < d.yrs + (d.degYrs || 4) && d.yrs < c.yrs + (c.degYrs || 4)) overlap = true; });
+  });
+  s += '</svg>';
+  return s + (overlap ? '<div style="font-size:11.5px;color:' + T.ink2 + ';margin:-0.7rem 0 1rem">! University years overlap, so yearly costs peak during those years.</div>' : '');
 }
 
 function eduPMT(fv, annRate, months) {
@@ -7765,7 +7911,7 @@ function eduCalc() {
   var note = '<div class="al-hint" style="margin-top:0.6rem">Costs in today\'s SGD grown by each country\'s historical education inflation rate. Monthly @5% assumes a consistent net investment return; Cash assumes no growth. Costs cover tuition + living at a reputable (non-Ivy) institution.</div>';
   res.innerHTML = kpi + tbl + note + drawEduTimeline(children);
   window.reportData = window.reportData || {};
-  window.reportData.edu = { children:children, totalProj:totalProj, totalCash:totalCash, totalInv:totalInv, timelineSvg:drawEduTimeline(children) };
+  window.reportData.edu = { children:children, totalProj:totalProj, totalCash:totalCash, totalInv:totalInv, timelineSvg:drawEduTimeline(children, true) };
   var _eduBtn = document.createElement('div'); _eduBtn.style.cssText='text-align:right;margin-top:0.5rem'; _eduBtn.innerHTML='<button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button>'; res.appendChild(_eduBtn);
 }
 
@@ -8265,7 +8411,7 @@ function cpfEmployerRate(age) {
   return 0.075;
 }
 
-var CF_COLOURS = { protection: '#1B2D4F', education: '#B8975A', retirement: '#3B7EA8', emergency: '#8FA89A' };
+var CF_COLOURS = { protection: '#00927b', education: '#7357c9', retirement: '#2f6db5', emergency: '#b97720' }; // validated chart palette
 
 // Monthly surplus split into phases: bonus fills the emergency fund first, then goes to retirement;
 // the car loan repayment joins retirement once the loan ends.
@@ -8478,41 +8624,17 @@ function invCalc(skipPots) {
 // ─────────────────────────────────────────────
 function naFmt(n) { return 'S$' + Math.abs(Math.round(n)).toLocaleString(); }
 
-function drawNaRadar(lifeCov, ciCov, disCov) {
-  var W=320, H=200, cx=160, cy=105, R=72;
-  var PI = Math.PI;
-  var angles = [-PI/2, PI/6, 5*PI/6];
-  var covs = [Math.min(lifeCov,1), Math.min(ciCov,1), Math.min(disCov,1)];
-  var labels = ['Life Cover', 'Critical Illness', 'Disability'];
-  function pt(r, i) { return { x: cx + r*Math.cos(angles[i]), y: cy + r*Math.sin(angles[i]) }; }
-  function polyPts(r) { return [0,1,2].map(function(i){ var p=pt(r,i); return p.x.toFixed(1)+','+p.y.toFixed(1); }).join(' '); }
-  function covPolyPts() { return covs.map(function(c,i){ var p=pt(R*c,i); return p.x.toFixed(1)+','+p.y.toFixed(1); }).join(' '); }
-  var avg = (covs[0]+covs[1]+covs[2])/3;
-  var col = avg >= 0.7 ? '#6ee7b7' : avg >= 0.4 ? '#fbbf24' : '#fca5a5';
-  var svg = '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:300px;display:block;margin:0 auto 1rem;border-radius:8px">';
-  svg += '<rect width="'+W+'" height="'+H+'" rx="8" fill="rgba(0,0,0,0.2)"/>';
-  svg += '<text x="'+(W/2)+'" y="14" text-anchor="middle" font-size="9" fill="rgba(255,255,255,0.35)" font-family="system-ui,sans-serif">Protection Coverage</text>';
-  [0.25,0.5,0.75,1.0].forEach(function(pct) {
-    svg += '<polygon points="'+polyPts(R*pct)+'" fill="none" stroke="rgba(255,255,255,'+(pct===1?'0.14':'0.07')+')" stroke-width="'+(pct===1?'1':'0.6')+'"/>';
+function drawNaRadar(lifeCov, ciCov, disCov, light) {
+  // Coverage as plain bars: share of the recommended amount already in place, with a worded status
+  var T = vizTheme(light), rows = [['Death / TPD', lifeCov], ['Critical illness', ciCov], ['Disability income', disCov]];
+  var h = '<div style="margin:0.4rem 0 1.2rem;font-family:\'Plus Jakarta Sans\',system-ui,sans-serif"><div style="font-size:12px;font-weight:700;color:' + T.ink + ';margin-bottom:6px">Cover in place, as a share of what is recommended</div>';
+  rows.forEach(function (r) {
+    var v = Math.max(0, Math.min(r[1] || 0, 1)), st = v >= 0.9 ? ['✓ On track', VIZ.good] : v >= 0.6 ? ['! Needs attention', VIZ.warn] : ['✕ Action needed', VIZ.bad];
+    h += '<div style="display:grid;grid-template-columns:120px 1fr 44px 118px;gap:10px;align-items:center;margin:6px 0;font-size:12px;color:' + T.ink + '"><span>' + r[0] + '</span>'
+      + '<div style="height:10px;background:' + T.grid + ';border-radius:4px;overflow:hidden"><div style="width:' + (v * 100).toFixed(1) + '%;height:100%;background:' + st[1] + ';border-radius:0 4px 4px 0"></div></div>'
+      + '<span style="text-align:right;font-variant-numeric:tabular-nums">' + Math.round(v * 100) + '%</span><span style="font-weight:700;color:' + st[1] + '">' + st[0] + '</span></div>';
   });
-  for (var i=0;i<3;i++) { var e=pt(R,i); svg += '<line x1="'+cx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+e.x.toFixed(1)+'" y2="'+e.y.toFixed(1)+'" stroke="rgba(255,255,255,0.1)" stroke-width="0.8"/>'; }
-  svg += '<polygon points="'+covPolyPts()+'" fill="'+col+'" fill-opacity="0.12" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round"/>';
-  covs.forEach(function(c,i) {
-    var p = pt(R*c, i);
-    svg += '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="3.5" fill="'+col+'"/>';
-    var off = c > 0.08 ? R*c+15 : 18;
-    var lp = pt(off, i);
-    var anch = i===0?'middle':(i===1?'start':'end');
-    svg += '<text x="'+lp.x.toFixed(1)+'" y="'+(lp.y+3.5).toFixed(1)+'" text-anchor="'+anch+'" font-size="9" fill="'+col+'" font-weight="600" font-family="system-ui,sans-serif">'+Math.round(c*100)+'%</text>';
-  });
-  var labelAnch = ['middle','start','end'];
-  labels.forEach(function(lbl,i) {
-    var lp = pt(R+20, i);
-    var dy = i===0 ? -2 : 5;
-    svg += '<text x="'+lp.x.toFixed(1)+'" y="'+(lp.y+dy).toFixed(1)+'" text-anchor="'+labelAnch[i]+'" font-size="9.5" fill="rgba(255,255,255,0.45)" font-family="system-ui,sans-serif">'+lbl+'</text>';
-  });
-  svg += '</svg>';
-  return svg;
+  return h + '</div>';
 }
 
 // Policy list (Need Analysis): one row per policy, used for totals and cover-by-age
@@ -8552,28 +8674,23 @@ function naCoverByAge(policies, age) {
 // Step chart of cover by age. light = report colours, otherwise dark theme.
 function naCoverChartSvg(cba, retAge, light) {
   if (!cba || cba.length < 2) return '';
-  var W = 560, H = 190, L = 54, R = 12, T = 14, B = 30;
-  var a0 = cba[0].age, a1 = cba[cba.length - 1].age;
-  var max = 0; cba.forEach(function(r){ max = Math.max(max, r.death, r.ci, r.eci); });
+  var T = vizTheme(light), W = 600, H = 220, L = 62, R = 16, Tp = 22, B = 28, cw = W - L - R, ch = H - Tp - B;
+  var a0 = cba[0].age, a1 = cba[cba.length - 1].age, max = 0;
+  cba.forEach(function (r) { max = Math.max(max, r.death, r.ci, r.eci); });
   if (max <= 0) return '';
-  var step = Math.pow(10, Math.floor(Math.log10(max))), nice = Math.ceil(max / step) * step;
-  var x = function(a){ return L + (a - a0) / (a1 - a0) * (W - L - R); }, y = function(v){ return T + (1 - v / nice) * (H - T - B); };
-  var grid = light ? '#e5e7eb' : 'rgba(255,255,255,0.08)', txt = light ? '#6b7280' : 'rgba(255,255,255,0.5)';
-  var series = [ ['death', light ? '#1B2D4F' : '#e5e7eb', 'Death'], ['ci', '#C9A86C', 'Major CI'], ['eci', '#3B7EA8', 'Early CI'] ];
-  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;font-family:inherit">';
-  for (var i = 0; i <= 4; i++) { var v = nice * i / 4, yy = y(v); svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + grid + '"/><text x="' + (L - 6) + '" y="' + (yy + 3) + '" text-anchor="end" font-size="9" fill="' + txt + '">' + (v >= 1e6 ? (v / 1e6).toFixed(v % 1e6 ? 1 : 0) + 'm' : Math.round(v / 1000) + 'k') + '</text>'; }
-  for (var a = Math.ceil(a0 / 5) * 5; a <= a1; a += 5) svg += '<text x="' + x(a) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="9" fill="' + txt + '">' + a + '</text>';
-  if (retAge > a0 && retAge < a1) svg += '<line x1="' + x(retAge) + '" x2="' + x(retAge) + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + txt + '" stroke-dasharray="3 3"/><text x="' + (x(retAge) + 3) + '" y="' + (T + 8) + '" font-size="8.5" fill="' + txt + '">retire ' + retAge + '</text>';
-  series.forEach(function(sr) {
-    if (!cba.some(function(r){ return r[sr[0]] > 0; })) return;
-    var d = 'M' + x(cba[0].age) + ' ' + y(cba[0][sr[0]]);
-    for (var k = 1; k < cba.length; k++) d += ' H' + x(cba[k].age) + ' V' + y(cba[k][sr[0]]);
-    svg += '<path d="' + d + '" fill="none" stroke="' + sr[1] + '" stroke-width="2"/>';
+  var tk = vizTicks(max, 4), X = function (a) { return L + (a - a0) / (a1 - a0) * cw; }, Y = function (v) { return Tp + ch - v / tk.top * ch; };
+  var series = [['death', T.s1, 'Death'], ['ci', T.s2, 'Major critical illness'], ['eci', T.s3, 'Early critical illness']].filter(function (sr) { return cba.some(function (r) { return r[sr[0]] > 0; }); });
+  var s = vizSvgOpen(W, H, 'Cover by age') + '<text x="' + L + '" y="12" font-size="12" font-weight="700" fill="' + T.ink + '">Cover in place, by age</text>';
+  s += vizFrame(T, W, H, L, R, Tp, B, tk.ticks, Y, vizK);
+  for (var a = Math.ceil(a0 / 5) * 5; a <= a1; a += 5) s += '<text x="' + X(a) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="' + T.ink2 + '">' + a + '</text>';
+  if (retAge > a0 && retAge < a1) s += '<line x1="' + X(retAge) + '" x2="' + X(retAge) + '" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.base + '"/><text x="' + (X(retAge) + 5) + '" y="' + (Tp + 12) + '" font-size="10.5" fill="' + T.ink2 + '">Retire ' + retAge + '</text>';
+  series.forEach(function (sr) {
+    var d = 'M' + X(cba[0].age) + ' ' + Y(cba[0][sr[0]]);
+    for (var k = 1; k < cba.length; k++) d += ' H' + X(cba[k].age) + ' V' + Y(cba[k][sr[0]]);
+    s += '<path d="' + d + '" fill="none" stroke="' + sr[1] + '" stroke-width="2"/>';
   });
-  var lx = L;
-  series.forEach(function(sr){ if (!cba.some(function(r){ return r[sr[0]] > 0; })) return; svg += '<rect x="' + lx + '" y="' + (H - 7) + '" width="10" height="3" fill="' + sr[1] + '"/><text x="' + (lx + 14) + '" y="' + (H - 3) + '" font-size="9" fill="' + txt + '">' + sr[2] + '</text>'; lx += 74; });
-  svg += '<text x="' + (W - R) + '" y="' + (H - 3) + '" text-anchor="end" font-size="9" fill="' + txt + '">Age</text>';
-  return svg + '</svg>';
+  s += '</svg>';
+  return s + vizLegend(T, series.map(function (sr) { return [sr[1], sr[2]]; }));
 }
 
 function naCalc() {
@@ -8721,7 +8838,7 @@ function naCalc() {
     naRangesHtml +
     `<div class="na-summary"><div class="na-summary-title">Advisor Notes</div><div class="na-recs">${recs.map(r=>`<div class="na-rec">• ${r}</div>`).join('')}</div></div>`;
   window.reportData = window.reportData || {};
-  window.reportData.na = { lifeCov:lifeCov, ciCov:ciCov, disCov:disCov, lifeNeeded:lifeNeeded, lifeGap:lifeGap, exLife:exLife, ciNeeded:ciNeeded, ciGap:ciGap, exCI:exCI, disBenefit:disBenefit, disGap:disGap, exDis:exDis, recs:recs.slice(0,3), radarSvg:drawNaRadar(lifeCov,ciCov,disCov),
+  window.reportData.na = { lifeCov:lifeCov, ciCov:ciCov, disCov:disCov, lifeNeeded:lifeNeeded, lifeGap:lifeGap, exLife:exLife, ciNeeded:ciNeeded, ciGap:ciGap, exCI:exCI, disBenefit:disBenefit, disGap:disGap, exDis:exDis, recs:recs.slice(0,3), radarSvg:drawNaRadar(lifeCov,ciCov,disCov,true),
     ranges: ranges, policies: _pols, coverByAge: cba, age: age, retAge: retAge, coverEndNote: coverEndNote, offsets: { assets: naAssets, cpf: naCpf, mrta: mrta, bonusMo: bonusMo } };
   var _naBtn = document.createElement('div'); _naBtn.style.cssText='text-align:right;margin-top:1rem'; _naBtn.innerHTML='<button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button>'; el.appendChild(_naBtn);
 }
@@ -9044,90 +9161,19 @@ function cpfLifeCalc() {
   res.innerHTML = kpi + beNote + chart1 + chart2 + table + disc;
 }
 
-function drawCpfLifeChart(ages, s0, s1, s2, title, isCumul) {
+function drawCpfLifeChart(ages, s0, s1, s2, title, isCumul, light) {
   if (!ages || ages.length < 2) return '';
-  var W=540, H=210, PL=72, PR=20, PT=26, PB=32;
-  var cW = W-PL-PR, cH = H-PT-PB;
-
-  var maxV = Math.max.apply(null, s0.concat(s1, s2)) * 1.08;
-  if (maxV <= 0) maxV = 1;
-
-  var rawStep = maxV / 5;
-  var mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
-  var step = Math.ceil(rawStep / mag) * mag;
-  if (step <= 0) step = 1;
-  var topTick = Math.ceil(maxV / step) * step;
-  var yTicks = [];
-  for (var v = 0; v <= topTick + 0.001; v += step) yTicks.push(v);
-
-  var xS = function(i) { return PL + i * cW / Math.max(ages.length - 1, 1); };
-  var yS = function(val) { return PT + cH - (val / topTick) * cH; };
-
-  var fmtY = function(val) {
-    if (isCumul) return val >= 1e6 ? '$' + (val/1e6).toFixed(1) + 'M' : '$' + Math.round(val/1000) + 'k';
-    return '$' + (val >= 1000 ? Math.round(val/100)/10 + 'k' : Math.round(val));
-  };
-
-  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin-bottom:1.4rem;border-radius:8px">';
-  svg += '<rect width="' + W + '" height="' + H + '" rx="8" fill="rgba(0,0,0,0.22)"/>';
-  svg += '<text x="' + (W/2) + '" y="' + (PT-9) + '" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.45)" font-family="system-ui,sans-serif">' + title + '</text>';
-
-  yTicks.forEach(function(tv) {
-    var ty = yS(tv);
-    if (ty < PT - 4 || ty > PT + cH + 4) return;
-    svg += '<line x1="' + PL + '" x2="' + (PL+cW) + '" y1="' + ty + '" y2="' + ty + '" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>';
-    svg += '<text x="' + (PL-6) + '" y="' + (ty+3.5) + '" text-anchor="end" font-size="8.5" fill="rgba(255,255,255,0.3)" font-family="system-ui,sans-serif">' + fmtY(tv) + '</text>';
-  });
-
-  svg += '<line x1="' + PL + '" x2="' + (PL+cW) + '" y1="' + (PT+cH) + '" y2="' + (PT+cH) + '" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>';
-  ages.forEach(function(a, i) {
-    if (a % 5 === 0) {
-      svg += '<text x="' + xS(i) + '" y="' + (PT+cH+14) + '" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,0.3)" font-family="system-ui,sans-serif">' + a + '</text>';
-    }
-  });
-
-  // Escalating vs Standard crossover marker
-  for (var ci = 1; ci < s2.length; ci++) {
-    if (s2[ci] >= s1[ci]) {
-      var cx = xS(ci);
-      svg += '<line x1="' + cx + '" x2="' + cx + '" y1="' + PT + '" y2="' + (PT+cH) + '" stroke="rgba(255,255,255,0.14)" stroke-width="1" stroke-dasharray="3,3"/>';
-      svg += '<text x="' + (cx+3) + '" y="' + (PT+11) + '" font-size="8" fill="rgba(255,255,255,0.38)" font-family="system-ui,sans-serif">age ' + ages[ci] + '</text>';
-      break;
-    }
-  }
-
-  // Area fills (subtle)
-  var a0pts = s0.map(function(v,i){ return xS(i)+','+yS(v); });
-  svg += '<polygon points="' + xS(0)+','+(PT+cH)+' '+a0pts.join(' ')+' '+xS(s0.length-1)+','+(PT+cH) + '" fill="rgba(167,139,250,0.06)"/>';
-  var a1pts = s1.map(function(v,i){ return xS(i)+','+yS(v); });
-  svg += '<polygon points="' + xS(0)+','+(PT+cH)+' '+a1pts.join(' ')+' '+xS(s1.length-1)+','+(PT+cH) + '" fill="rgba(127,196,232,0.06)"/>';
-  var a2pts = s2.map(function(v,i){ return xS(i)+','+yS(v); });
-  svg += '<polygon points="' + xS(0)+','+(PT+cH)+' '+a2pts.join(' ')+' '+xS(s2.length-1)+','+(PT+cH) + '" fill="rgba(184,151,90,0.06)"/>';
-
-  // Lines — Basic dotted, Standard solid, Escalating dashed (monthly) or solid (cumul)
-  svg += '<polyline points="' + a0pts.join(' ') + '" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2,3"/>';
-  svg += '<polyline points="' + a1pts.join(' ') + '" fill="none" stroke="#7fc4e8" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
-  svg += '<polyline points="' + a2pts.join(' ') + '" fill="none" stroke="#b89760" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"' + (isCumul?'':' stroke-dasharray="6,3"') + '/>';
-
-  // End dots
-  var li = ages.length - 1;
-  svg += '<circle cx="' + xS(li) + '" cy="' + yS(s0[li]) + '" r="3" fill="#a78bfa"/>';
-  svg += '<circle cx="' + xS(li) + '" cy="' + yS(s1[li]) + '" r="3.5" fill="#7fc4e8"/>';
-  svg += '<circle cx="' + xS(li) + '" cy="' + yS(s2[li]) + '" r="3" fill="#b89760"/>';
-
-  // Legend (3 items)
-  var lx = PL + 4;
-  svg += '<line x1="'+lx+'" x2="'+(lx+14)+'" y1="'+(PT-2)+'" y2="'+(PT-2)+'" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="2,2"/>';
-  svg += '<text x="'+(lx+18)+'" y="'+PT+'" font-size="8.5" fill="#a78bfa" font-family="system-ui,sans-serif">Basic</text>';
-  var lx2 = lx + 68;
-  svg += '<line x1="'+lx2+'" x2="'+(lx2+14)+'" y1="'+(PT-2)+'" y2="'+(PT-2)+'" stroke="#7fc4e8" stroke-width="2.2"/>';
-  svg += '<text x="'+(lx2+18)+'" y="'+PT+'" font-size="8.5" fill="#7fc4e8" font-family="system-ui,sans-serif">Standard</text>';
-  var lx3 = lx2 + 82;
-  svg += '<line x1="'+lx3+'" x2="'+(lx3+14)+'" y1="'+(PT-2)+'" y2="'+(PT-2)+'" stroke="#b89760" stroke-width="2"'+(isCumul?'':' stroke-dasharray="5,2"')+'/>';
-  svg += '<text x="'+(lx3+18)+'" y="'+PT+'" font-size="8.5" fill="#b89760" font-family="system-ui,sans-serif">Escalating (+2%/yr)</text>';
-
-  svg += '</svg>';
-  return svg;
+  var T = vizTheme(light), W = 600, H = 230, L = 62, R = 16, Tp = 22, B = 28, cw = W - L - R, ch = H - Tp - B;
+  var tk = vizTicks(Math.max.apply(null, s0.concat(s1, s2)), 4);
+  var X = function (i) { return L + i * cw / Math.max(ages.length - 1, 1); }, Y = function (v) { return Tp + ch - v / tk.top * ch; };
+  var fmt = isCumul ? vizK : function (v) { return 'S$' + (v >= 1000 ? Math.round(v / 100) / 10 + 'k' : Math.round(v)); };
+  var s = vizSvgOpen(W, H, title) + '<text x="' + L + '" y="12" font-size="12" font-weight="700" fill="' + T.ink + '">' + title + '</text>';
+  s += vizFrame(T, W, H, L, R, Tp, B, tk.ticks, Y, fmt);
+  ages.forEach(function (a, i) { if (a % 5 === 0) s += '<text x="' + X(i) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="' + T.ink2 + '">' + a + '</text>'; });
+  for (var ci = 1; ci < s2.length; ci++) if (s2[ci] >= s1[ci]) { s += '<line x1="' + X(ci) + '" x2="' + X(ci) + '" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.base + '"/><text x="' + (X(ci) + 5) + '" y="' + (Tp + ch - 6) + '" font-size="10.5" fill="' + T.ink2 + '">Escalating overtakes at ' + ages[ci] + '</text>'; break; }
+  var line = function (vals, col) { var li = vals.length - 1; return '<polyline points="' + vals.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/><circle cx="' + X(li) + '" cy="' + Y(vals[li]) + '" r="4" fill="' + col + '" stroke="' + T.surface + '" stroke-width="2"/>'; };
+  s += line(s0, T.s4) + line(s1, T.s1) + line(s2, T.s2) + '</svg>';
+  return s + vizLegend(T, [[T.s4, 'Basic'], [T.s1, 'Standard'], [T.s2, 'Escalating (+2% a year)']]);
 }
 
 function simulateCorpus(start, adjMonthly, cpfPayout, invRate, retAge, lifeExp, infRate) {
@@ -9141,67 +9187,25 @@ function simulateCorpus(start, adjMonthly, cpfPayout, invRate, retAge, lifeExp, 
   return series;
 }
 
-function drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, lifeExp, gap, infRate) {
+function drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, lifeExp, gap, infRate, light) {
   if (retAge >= lifeExp || (!nonCpfCorpus && !gap)) return '';
-  var ages=[]; for (var a=retAge;a<=lifeExp;a++) ages.push(a);
+  var T = vizTheme(light), ages = []; for (var a = retAge; a <= lifeExp; a++) ages.push(a);
   var curr = simulateCorpus(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, lifeExp, infRate);
-  var funded = gap>0 ? simulateCorpus(nonCpfCorpus+gap, adjMonthly, cpfPayout, invRate, retAge, lifeExp, infRate) : null;
-  var runsOut=null;
-  curr.forEach(function(v,i){ if(v===0&&runsOut===null&&i>0) runsOut=ages[i]; });
-  var W=540,H=190,PL=72,PR=20,PT=28,PB=30,cW=W-PL-PR,cH=H-PT-PB;
-  var allVals=curr.concat(funded||[]);
-  var maxV=Math.max.apply(null,allVals)*1.1; if(maxV<=0) maxV=1;
-  var rawStep=maxV/5, mag=Math.pow(10,Math.floor(Math.log10(rawStep)));
-  var step=Math.ceil(rawStep/mag)*mag; if(step<=0)step=1;
-  var topTick=Math.ceil(maxV/step)*step;
-  var yTicks=[]; for(var v=0;v<=topTick+0.001;v+=step) yTicks.push(v);
-  var xS=function(i){ return PL+i*cW/Math.max(ages.length-1,1); };
-  var yS=function(val){ return PT+cH-(val/topTick)*cH; };
-  var fmtK=function(n){ return n>=1e6?'$'+(n/1e6).toFixed(1)+'M':'$'+Math.round(n/1000)+'k'; };
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin-bottom:1.4rem;border-radius:8px">';
-  svg+='<rect width="'+W+'" height="'+H+'" rx="8" fill="rgba(0,0,0,0.22)"/>';
-  svg+='<text x="'+(W/2)+'" y="'+(PT-10)+'" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.4)" font-family="system-ui,sans-serif">Non-CPF Corpus Over Time</text>';
-  if(runsOut!==null) {
-    var ri=ages.indexOf(runsOut);
-    if(ri>=0) {
-      var rx0=xS(ri);
-      svg+='<rect x="'+rx0.toFixed(1)+'" y="'+PT+'" width="'+(PL+cW-rx0).toFixed(1)+'" height="'+cH+'" fill="rgba(252,165,165,0.07)"/>';
-      svg+='<line x1="'+rx0.toFixed(1)+'" x2="'+rx0.toFixed(1)+'" y1="'+PT+'" y2="'+(PT+cH)+'" stroke="rgba(252,165,165,0.3)" stroke-width="1" stroke-dasharray="3,3"/>';
-      svg+='<text x="'+(rx0+3).toFixed(1)+'" y="'+(PT+12)+'" font-size="8.5" fill="rgba(252,165,165,0.7)" font-family="system-ui,sans-serif">age '+runsOut+'</text>';
-    }
-  }
-  yTicks.forEach(function(tv) {
-    var ty=yS(tv); if(ty<PT-4||ty>PT+cH+4) return;
-    svg+='<line x1="'+PL+'" x2="'+(PL+cW)+'" y1="'+ty.toFixed(1)+'" y2="'+ty.toFixed(1)+'" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>';
-    svg+='<text x="'+(PL-6)+'" y="'+(ty+3.5).toFixed(1)+'" text-anchor="end" font-size="8.5" fill="rgba(255,255,255,0.3)" font-family="system-ui,sans-serif">'+fmtK(tv)+'</text>';
-  });
-  svg+='<line x1="'+PL+'" x2="'+(PL+cW)+'" y1="'+(PT+cH)+'" y2="'+(PT+cH)+'" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>';
-  ages.forEach(function(age,i){ if(age%5===0) svg+='<text x="'+xS(i).toFixed(1)+'" y="'+(PT+cH+13)+'" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,0.3)" font-family="system-ui,sans-serif">'+age+'</text>'; });
-  if(retAge<65 && lifeExp>65) {
-    var i65=ages.indexOf(65);
-    if(i65>=0) {
-      var x65=xS(i65);
-      svg+='<line x1="'+x65.toFixed(1)+'" x2="'+x65.toFixed(1)+'" y1="'+PT+'" y2="'+(PT+cH)+'" stroke="rgba(127,196,232,0.25)" stroke-width="1" stroke-dasharray="4,3"/>';
-      svg+='<text x="'+(x65+3).toFixed(1)+'" y="'+(PT+10)+'" font-size="8" fill="rgba(127,196,232,0.5)" font-family="system-ui,sans-serif">CPF LIFE</text>';
-    }
-  }
-  var cPts=curr.map(function(v,i){ return xS(i).toFixed(1)+','+yS(v).toFixed(1); });
-  svg+='<polygon points="'+xS(0).toFixed(1)+','+(PT+cH)+' '+cPts.join(' ')+' '+xS(curr.length-1).toFixed(1)+','+(PT+cH)+'" fill="rgba(252,165,165,0.08)"/>';
-  svg+='<polyline points="'+cPts.join(' ')+'" fill="none" stroke="#fca5a5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
-  if(funded) {
-    var fPts=funded.map(function(v,i){ return xS(i).toFixed(1)+','+yS(v).toFixed(1); });
-    svg+='<polyline points="'+fPts.join(' ')+'" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6,3"/>';
-  }
-  var lx=PL+4;
-  svg+='<line x1="'+lx+'" x2="'+(lx+14)+'" y1="'+(PT-2)+'" y2="'+(PT-2)+'" stroke="#fca5a5" stroke-width="2"/>';
-  svg+='<text x="'+(lx+18)+'" y="'+PT+'" font-size="8.5" fill="#fca5a5" font-family="system-ui,sans-serif">Current trajectory</text>';
-  if(funded) {
-    var lx2=lx+130;
-    svg+='<line x1="'+lx2+'" x2="'+(lx2+14)+'" y1="'+(PT-2)+'" y2="'+(PT-2)+'" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="5,2"/>';
-    svg+='<text x="'+(lx2+18)+'" y="'+PT+'" font-size="8.5" fill="#6ee7b7" font-family="system-ui,sans-serif">With recommended savings</text>';
-  }
-  svg+='</svg>';
-  return svg;
+  var funded = gap > 0 ? simulateCorpus(nonCpfCorpus + gap, adjMonthly, cpfPayout, invRate, retAge, lifeExp, infRate) : null;
+  var runsOut = null; curr.forEach(function (v, i) { if (v === 0 && runsOut === null && i > 0) runsOut = ages[i]; });
+  var W = 600, H = 230, L = 62, R = 16, Tp = 22, B = 28, cw = W - L - R, ch = H - Tp - B;
+  var tk = vizTicks(Math.max.apply(null, curr.concat(funded || [])), 4);
+  var X = function (i) { return L + i * cw / Math.max(ages.length - 1, 1); }, Y = function (v) { return Tp + ch - v / tk.top * ch; };
+  var s = vizSvgOpen(W, H, 'Savings after retirement by age');
+  s += '<text x="' + L + '" y="12" font-size="12" font-weight="700" fill="' + T.ink + '">Savings after retirement, by age</text>';
+  if (runsOut !== null) { var rx = X(ages.indexOf(runsOut)); s += '<rect x="' + rx.toFixed(1) + '" y="' + Tp + '" width="' + (L + cw - rx).toFixed(1) + '" height="' + ch + '" fill="' + VIZ.badTint + '" fill-opacity="' + (T === VIZ.dark ? 0.1 : 0.22) + '"/><text x="' + (rx + 5).toFixed(1) + '" y="' + (Tp + 13) + '" font-size="10.5" font-weight="700" fill="' + VIZ.bad + '">✕ Runs out at ' + (runsOut - 1) + '</text>'; }
+  s += vizFrame(T, W, H, L, R, Tp, B, tk.ticks, Y, vizK);
+  ages.forEach(function (ag, i) { if (ag % 5 === 0) s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="' + T.ink2 + '">' + ag + '</text>'; });
+  if (retAge < 65 && lifeExp > 65) { var x65 = X(ages.indexOf(65)); s += '<line x1="' + x65 + '" x2="' + x65 + '" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.base + '"/><text x="' + (x65 + 5) + '" y="' + (Tp + ch - 6) + '" font-size="10.5" fill="' + T.ink2 + '">CPF LIFE starts</text>'; }
+  var line = function (vals, col) { return '<polyline points="' + vals.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'; };
+  s += line(curr, T.s2); if (funded) s += line(funded, T.s1);
+  s += '</svg>';
+  return s + vizLegend(T, [[T.s2, 'Current savings'], funded ? [T.s1, 'With the recommended savings'] : null].filter(Boolean));
 }
 
 // CPF retirement sums for the year a member turns 55. 2026 cohort (cpf.gov.sg):
@@ -9523,7 +9527,7 @@ function retCalc() {
     + drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayoutMonthly, invRate, retAge, lifeExp, gap, infRate)
     + '<div class="sp-note" style="margin-top:0.75rem">Life expectancy set to client input (default 90). CPF LIFE Standard Plan estimated from projected RA at 55 against the retirement sums for the year the client turns 55 (2026 figures from cpf.gov.sg, grown 3.5%/yr). Payout is a flat amount from 65; spending rises with inflation throughout retirement. Corpus needed is the present value of each month’s shortfall at the scenario’s return. Cash earns 2%, other assets 3%, investment bucket earns selected strategy rate. For illustrative purposes only — not financial advice.</div>';
   window.reportData = window.reportData || {};
-  window.reportData.ret = { yrs:yrs, adjMonthly:adjMonthly, corpusNeeded:corpusNeeded, nonCpfCorpus:nonCpfCorpus, gap:gap, covered:covered, cpfPayoutMonthly:cpfPayoutMonthly, cpfPayoutToday:cpfPayoutToday, cpfTier:cpfTier, pmtLo:pmtRates[0].pmt, pmtMid:pmtRates[1].pmt, pmtHi:pmtRates[2].pmt, rateLo:0.04, rateMid:0.06, rateHi:0.09, stratRate:invRate, pmtStrat:stratPmt, retAge:retAge, lifeExp:lifeExp, chartSvg:drawCorpusChart(nonCpfCorpus,adjMonthly,cpfPayoutMonthly,invRate,retAge,lifeExp,gap,infRate) };
+  window.reportData.ret = { yrs:yrs, adjMonthly:adjMonthly, corpusNeeded:corpusNeeded, nonCpfCorpus:nonCpfCorpus, gap:gap, covered:covered, cpfPayoutMonthly:cpfPayoutMonthly, cpfPayoutToday:cpfPayoutToday, cpfTier:cpfTier, pmtLo:pmtRates[0].pmt, pmtMid:pmtRates[1].pmt, pmtHi:pmtRates[2].pmt, rateLo:0.04, rateMid:0.06, rateHi:0.09, stratRate:invRate, pmtStrat:stratPmt, retAge:retAge, lifeExp:lifeExp, age:age, cash:cash, investments:investments, otherAssets:otherAssets, cashRate:cashRate, otherRate:otherRate, infRate:infRate, expenses:expenses, chartSvg:drawCorpusChart(nonCpfCorpus,adjMonthly,cpfPayoutMonthly,invRate,retAge,lifeExp,gap,infRate,true) };
   var _retBtn = document.createElement('div'); _retBtn.style.cssText='text-align:right;margin-top:1rem'; _retBtn.innerHTML='<button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button>'; el.appendChild(_retBtn);
 }
 
@@ -10791,7 +10795,7 @@ function buildPrintReport() {
     html += '<div class="rpt-section-title">Protection Need Analysis</div>';
     html += '<div class="rpt-section-sub">Life, Critical Illness &amp; Disability coverage overview · ' + dateStr + '</div>';
     html += '<div class="rpt-divider"></div>';
-    if (na.radarSvg) html += '<div class="rpt-chart-wrap"><div class="rpt-chart-lbl">Coverage Radar</div>' + na.radarSvg + '</div>';
+    if (na.radarSvg) html += '<div class="rpt-chart-wrap"><div class="rpt-chart-lbl">Cover in place</div>' + na.radarSvg + '</div>';
     html += '<div class="rpt-kpi-row">';
     html += '<div class="rpt-kpi"><div class="rpt-kpi-lbl">Life Cover Needed</div><div class="rpt-kpi-val">' + fmt(na.lifeNeeded) + '</div></div>';
     html += '<div class="rpt-kpi"><div class="rpt-kpi-lbl">CI Cover Needed</div><div class="rpt-kpi-val">' + fmt(na.ciNeeded) + '</div></div>';
