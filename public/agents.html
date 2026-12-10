@@ -1067,7 +1067,7 @@ body.light-mode .el-subtab.active { color: #2563eb; border-bottom-color: #2563eb
 .ret-bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
 .ret-bar-fill { height: 100%; border-radius: 4px; }
 .ret-bar-val  { font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.7); min-width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
-.ret-monthly-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.6rem; }
+.ret-monthly-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 0.6rem; }
 @media(max-width:600px){ .ret-monthly-grid { grid-template-columns: 1fr; } }
 .ret-monthly-card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem; text-align: center; }
 .ret-monthly-card.mid { border-color: rgba(184,151,90,0.35); background: rgba(184,151,90,0.06); }
@@ -2741,7 +2741,7 @@ body.csb-session-on .csb-hide-field { display: none !important; }
       <div class="sp-grid">
         <div class="sp-form">
           <div class="sp-form-title">📋 Tax Optimisation</div>
-          <div class="sp-form-sub">Singapore YA 2026. Compute your personal income tax, identify applicable reliefs, and model SRS / CPF top-up strategies to legally reduce your tax bill.</div>
+          <div class="sp-form-sub"><span id="tax-ya-sub">Singapore YA 2027 (income earned in 2026)</span>. Compute your personal income tax, identify applicable reliefs, and model SRS / CPF top-up strategies to legally reduce your tax bill.</div>
 
           <div id="tax-deadline-banner"></div>
           <div class="csb-session-badge" id="tax-session-badge"></div>
@@ -2753,6 +2753,12 @@ body.csb-session-on .csb-hide-field { display: none !important; }
               <select class="al-input" id="tax-nationality" onchange="taxCalc()">
                 <option value="SC_PR">Singapore Citizen / PR</option>
                 <option value="Foreigner">Foreigner (EP / SP)</option>
+              </select>
+            </div>
+            <div class="al-field"><label class="al-label">Tax Year <span class="tip-icon" data-tip="YA 2027 taxes income earned in 2026 (CPF salary ceiling $8,000/mo). YA 2026 taxes 2025 income (ceiling $7,400/mo, 60% rebate capped at $200).">ⓘ</span></label>
+              <select class="al-input" id="tax-ya" onchange="taxCalc()">
+                <option value="2027" selected>YA 2027</option>
+                <option value="2026">YA 2026</option>
               </select>
             </div>
           </div>
@@ -2822,7 +2828,16 @@ body.csb-session-on .csb-hide-field { display: none !important; }
               <input class="al-input" type="number" id="tax-child-3" placeholder="age" min="0" max="30" style="width:56px" oninput="taxCalc()">
               <input class="al-input" type="number" id="tax-child-4" placeholder="age" min="0" max="30" style="width:56px" oninput="taxCalc()">
             </div>
-            <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin:0">Under 16: always eligible · 16–25: eligible if full-time student &amp; income &lt; $4,000</div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;margin-top:0.2rem">
+              <label style="display:flex;gap:0.3rem;align-items:center;font-size:0.72rem;color:rgba(255,255,255,0.6)"><input type="checkbox" id="tax-qcr-study" onchange="taxCalc()"> Children 16+ are full-time students</label>
+              <span style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-left:0.6rem">Claimed by:</span>
+              <select class="al-input" id="tax-qcr-share" onchange="taxCalc()" style="width:150px">
+                <option value="1">This client (100%)</option>
+                <option value="0.5">Split 50 / 50</option>
+                <option value="0">Spouse claims</option>
+              </select>
+            </div>
+            <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin:0">Under 16: eligible · 16 and over: only if in full-time study · child's annual income must not exceed $8,000 · parents may split the $4,000 between them</div>
             <div id="tax-qcr-status" style="font-size:0.72rem;color:rgba(184,151,90,0.8);margin:0"></div>
           </div>
           <div class="tax-relief-row" id="tax-wmcr-row" style="display:none">
@@ -2831,10 +2846,12 @@ body.csb-session-on .csb-hide-field { display: none !important; }
           </div>
           <div class="tax-relief-row">
             <input type="checkbox" id="tax-nsman" onchange="taxCalc()">
-            <label for="tax-nsman">NSman Relief (Self) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">$3,000 (key appointment) / $1,500</span></label>
-            <select class="al-input" id="tax-nsman-type" onchange="taxCalc()" style="width:120px">
-              <option value="1500">$1,500</option>
-              <option value="3000">$3,000 (key)</option>
+            <label for="tax-nsman">NSman Relief (Self) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">$1,500 / $3,000 · key appointment $3,500 / $5,000</span></label>
+            <select class="al-input" id="tax-nsman-type" onchange="taxCalc()" style="width:210px">
+              <option value="1500">$1,500 · no NS activity last year</option>
+              <option value="3000">$3,000 · did NS activity last year</option>
+              <option value="3500">$3,500 · key appt, no activity</option>
+              <option value="5000">$5,000 · key appt, did activity</option>
             </select>
           </div>
           <div class="tax-relief-row">
@@ -2871,19 +2888,9 @@ body.csb-session-on .csb-hide-field { display: none !important; }
             <input class="al-input" type="number" id="tax-nsman-fam" placeholder="0" min="0" max="2" style="width:60px" oninput="taxCalc()">
             <span style="font-size:0.72rem;color:rgba(255,255,255,0.38)">claimants</span>
           </div>
-          <div class="tax-relief-row" id="tax-fdwl-row" style="display:none">
-            <label>FDWL Relief <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">$1,440 per FDW (working mother)</span></label>
-            <input class="al-input" type="number" id="tax-fdwl" placeholder="0" min="0" max="4" style="width:60px" oninput="taxCalc()">
-            <span style="font-size:0.72rem;color:rgba(255,255,255,0.38)">FDWs</span>
-          </div>
           <div class="tax-relief-row" id="tax-gpcr-row" style="display:none">
             <input type="checkbox" id="tax-r-gpcr" onchange="taxCalc()">
             <label for="tax-r-gpcr">Grandparent Caregiver Relief <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">$3,000 (grandparent cares for child &lt;12)</span></label>
-          </div>
-          <div class="tax-relief-row">
-            <input type="checkbox" id="tax-r-course" onchange="taxCalc()">
-            <label for="tax-r-course">Course Fees Relief <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">max $5,500 (approved courses &amp; qualifications)</span></label>
-            <input class="al-input" type="number" id="tax-course" placeholder="0" min="0" max="5500" oninput="document.getElementById('tax-r-course').checked=true;taxCalc()">
           </div>
           <div class="tax-relief-row">
             <input type="checkbox" id="tax-r-donation" onchange="taxCalc()">
@@ -2908,7 +2915,7 @@ body.csb-session-on .csb-hide-field { display: none !important; }
         </div>
 
         <div class="sp-results">
-          <div id="tax-results"><div class="sp-empty">Enter income details to compute Singapore YA 2026 tax and identify optimisation opportunities.</div></div>
+          <div id="tax-results"><div class="sp-empty">Enter income details to compute Singapore income tax and identify optimisation opportunities.</div></div>
         </div>
       </div>
     </div>
@@ -5977,9 +5984,9 @@ function openMasterAdvisoryReport() {
       +'<div style="background:#fff;border:1px solid #e5e7eb;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:2px">% Funded</div><div style="font-size:14pt;font-weight:900;color:'+rc+'">'+Math.round(ret.covered*100)+'%</div></div>'
       +'</div>'
       +(ret.gap>0?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:7px">'
-        +'<div style="background:#fef3c7;border:1px solid #fde68a;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#92400e;margin-bottom:2px">Conservative</div><div style="font-size:11pt;font-weight:900;color:#92400e">'+fmtmo(ret.pmtLo)+'</div></div>'
-        +'<div style="background:#fef9c3;border:2px solid #C9A86C;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#78350f;margin-bottom:2px">Moderate ★</div><div style="font-size:11pt;font-weight:900;color:#1B2D4F">'+fmtmo(ret.pmtMid)+'</div></div>'
-        +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px">Aggressive</div><div style="font-size:11pt;font-weight:900;color:#15803d">'+fmtmo(ret.pmtHi)+'</div></div>'
+        +'<div style="background:#fef3c7;border:1px solid #fde68a;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#92400e;margin-bottom:2px">Conservative · 4%</div><div style="font-size:11pt;font-weight:900;color:#92400e">'+fmtmo(ret.pmtLo)+'</div></div>'
+        +'<div style="background:#fef9c3;border:2px solid #C9A86C;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#78350f;margin-bottom:2px">Balanced · 6% ★</div><div style="font-size:11pt;font-weight:900;color:#1B2D4F">'+fmtmo(ret.pmtMid)+'</div></div>'
+        +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px">Optimistic · 9%</div><div style="font-size:11pt;font-weight:900;color:#15803d">'+fmtmo(ret.pmtHi)+'</div></div>'
         +'</div>':'')
       +(ret.cpfPayoutMonthly>0?'<div style="font-size:7.5pt;color:#374151;padding:4px 6px;background:#fff;border-radius:4px;border:1px solid #e5e7eb">CPF LIFE estimated payout: <strong>'+fmtmo(ret.cpfPayoutMonthly)+'</strong> from age 65 &nbsp;\xB7&nbsp; Retire at '+ret.retAge+', life expectancy '+ret.lifeExp+'</div>':'')
       +'</div>';
@@ -6017,7 +6024,7 @@ function openMasterAdvisoryReport() {
     if (na.ciGap>0)   actions.push({p:'high',t:'Protection: Increase Critical Illness cover by '+fmt(na.ciGap)+'.'});
     if (na.disGap>0)  actions.push({p:'high',t:'Protection: Set up Disability Income at '+fmtmo(na.disBenefit)+' — currently underprotected.'});
   }
-  if (ret&&ret.gap>0) actions.push({p:'med',t:'Retirement: Invest '+fmtmo(ret.pmtMid)+'/mo (moderate rate) to close the retirement gap by age '+ret.retAge+'.'});
+  if (ret&&ret.gap>0) actions.push({p:'med',t:'Retirement: Invest '+fmtmo(ret.pmtMid)+'/mo (assuming 6% p.a.) to close the retirement gap by age '+ret.retAge+'.'});
   if (edu&&edu.totalInv>0) actions.push({p:'low',t:'Education: Start '+fmtmo(edu.totalInv)+'/mo investment @5% p.a. for '+edu.children.length+' child'+(edu.children.length>1?'ren':'')+' education fund.'});
 
   var hi=actions.filter(function(a){return a.p==='high';}), me=actions.filter(function(a){return a.p==='med';}), lo=actions.filter(function(a){return a.p==='low';});
@@ -7043,6 +7050,10 @@ function eduMakeChildHTML(labelNum) {
     + '<div class="al-field" style="flex:2"><label class="al-label">University Destination</label>'
     + '<select class="al-input edu-dest" onchange="eduOnDestChange(this)">' + EDU_OPTIONS_HTML + '</select>'
     + '</div></div>'
+    + '<div class="al-field-row" style="margin-top:0.55rem;margin-bottom:0">'
+    + '<div class="al-field"><label class="al-label">Existing Funds Set Aside (SGD) <span class="tip-icon" data-tip="A policy maturity or savings earmarked for this child, e.g. an endowment maturing before university. It is grown at 5% p.a. from the payout date to university and taken off the cost.">ⓘ</span></label><input class="al-input edu-earmark" type="number" min="0" placeholder="e.g. 20000" oninput="eduCalc()"></div>'
+    + '<div class="al-field"><label class="al-label">Available In (years)</label><input class="al-input edu-earmark-yrs" type="number" min="0" step="0.5" placeholder="0 = today" oninput="eduCalc()"></div>'
+    + '</div>'
     + '<div class="edu-sg-opts" style="display:none;margin-top:0.65rem">'
     +   '<label style="display:flex;align-items:center;gap:0.5rem;font-size:0.76rem;color:rgba(255,255,255,0.78);cursor:pointer">'
     +     '<input type="checkbox" class="edu-sg-citizen" style="accent-color:var(--accent);width:15px;height:15px" onchange="eduOnSgChange(this)">'
@@ -7195,9 +7206,16 @@ function eduCalc() {
     var baseCost = isSgLocal ? 90000 : d.cost;
     var yrs = Math.max(uniAge - (isNaN(age) ? 0 : age), 0.5);
     var projCost = baseCost * Math.pow(1 + d.inf, yrs);
-    var moCash = projCost / (yrs * 12);
-    var moInv = eduPMT(projCost, 0.05, Math.round(yrs * 12));
-    children.push({name:name, dest:dest, yrs:yrs, degYrs:d.years, baseCost:baseCost, inf:d.inf, projCost:projCost, moCash:moCash, moInv:moInv, isSgLocal:isSgLocal});
+    // Earmarked funds (e.g. a policy maturity): grow at 5% from payout to university, then offset the cost
+    var earEl = block.querySelector('.edu-earmark'), earYrsEl = block.querySelector('.edu-earmark-yrs');
+    var earmark = Math.max(parseFloat(earEl ? earEl.value : '') || 0, 0);
+    var earYrs = Math.min(Math.max(parseFloat(earYrsEl ? earYrsEl.value : '') || 0, 0), yrs);
+    var earmarkFV = earmark * Math.pow(1.05, yrs - earYrs);
+    var netCost = Math.max(projCost - earmarkFV, 0);
+    var moCash = netCost / (yrs * 12);
+    var moInv = eduPMT(netCost, 0.05, Math.round(yrs * 12));
+    var moInvGross = eduPMT(projCost, 0.05, Math.round(yrs * 12));
+    children.push({name:name, dest:dest, yrs:yrs, degYrs:d.years, baseCost:baseCost, inf:d.inf, projCost:projCost, earmark:earmark, earmarkYrs:earYrs, earmarkFV:earmarkFV, netCost:netCost, moCash:moCash, moInv:moInv, moInvGross:moInvGross, isSgLocal:isSgLocal});
   });
   var res = document.getElementById('edu-results');
   if (!res) return;
@@ -7220,6 +7238,9 @@ function eduCalc() {
   children.forEach(function(c) {
     var destLabel = c.dest + (c.isSgLocal ? ' <span style="font-size:0.65rem;color:#4caf50;font-weight:600">(SC/PR)</span>' : '');
     tbl += '<tr><td>' + c.name + '</td><td>' + destLabel + '</td><td>' + c.yrs.toFixed(1) + '</td><td>' + fmt(c.baseCost) + '</td><td>' + fmt(c.projCost) + '</td><td>' + fmt(c.moCash) + '/mo</td><td style="color:var(--accent)">' + fmt(c.moInv) + '/mo</td></tr>';
+    if (c.earmark > 0) {
+      tbl += '<tr><td colspan="7" style="font-size:0.7rem;color:rgba(255,255,255,0.55);padding-top:0">↳ Less existing funds ' + fmt(c.earmark) + (c.earmarkYrs > 0 ? ' available in ' + c.earmarkYrs + ' yrs' : ' today') + ', worth ' + fmt(c.earmarkFV) + ' at university (5% p.a.). Monthly @5% falls from ' + fmt(c.moInvGross) + ' to ' + fmt(c.moInv) + '.</td></tr>';
+    }
   });
   if (children.length > 1) {
     tbl += '<tr style="font-weight:600;border-top:1px solid rgba(184,151,90,0.25)"><td colspan="4">Total</td><td>' + fmt(totalProj) + '</td><td>' + fmt(totalCash) + '/mo</td><td style="color:var(--accent)">' + fmt(totalInv) + '/mo</td></tr>';
@@ -7272,8 +7293,6 @@ function taxGenderChange() {
   var wmcrRow = document.getElementById('tax-wmcr-row');
   if (wmcrRow) wmcrRow.style.display = g === 'female' ? '' : 'none';
   if (g === 'male') { var w = document.getElementById('tax-r-wmcr'); if (w) w.checked = false; }
-  var fdwlRow = document.getElementById('tax-fdwl-row');
-  if (fdwlRow) fdwlRow.style.display = g === 'female' ? '' : 'none';
   var gpcrRow = document.getElementById('tax-gpcr-row');
   if (gpcrRow) gpcrRow.style.display = g === 'female' ? '' : 'none';
   if (g === 'male') { var gr = document.getElementById('tax-r-gpcr'); if (gr) gr.checked = false; }
@@ -7373,6 +7392,22 @@ function drawSrsProjection(srsAnnual, marginalRate, currentAge) {
   return html;
 }
 
+// Tax-year settings. YA = year of assessment; income is earned in the year before.
+// CPF Ordinary Wage ceiling: $7,400/mo (2025) → $8,000/mo (from 1 Jan 2026).
+function getTaxYearInfo() {
+  var el = document.getElementById('tax-ya');
+  var ya = el ? parseInt(el.value, 10) : 2027;
+  if (ya === 2026) return { ya: 2026, incomeYear: 2025, owCeil: 7400, rebatePct: 0.60, rebateCap: 200 };
+  return { ya: 2027, incomeYear: 2026, owCeil: 8000, rebatePct: 0, rebateCap: 0 };
+}
+
+// Employee CPF contribution rate (wages above $750/mo) by age and calendar year
+function cpfEmployeeRate(age, year) {
+  if (age <= 55) return 0.20;
+  if (year >= 2026) return age <= 60 ? 0.18 : (age <= 65 ? 0.125 : (age <= 70 ? 0.075 : 0.05));
+  return age <= 60 ? 0.17 : (age <= 65 ? 0.115 : (age <= 70 ? 0.075 : 0.05));
+}
+
 function calcSgTax(income) {
   if (income <= 0) return 0;
   var bands = [
@@ -7415,6 +7450,9 @@ function taxCalc() {
   var totalIncome = annIncome + bonus + other;
   var fmt = function(n) { return '$' + Math.round(n).toLocaleString(); };
   var pct = function(n) { return n.toFixed(1) + '%'; };
+  var taxYearInfo = getTaxYearInfo();
+  var yaSub = document.getElementById('tax-ya-sub');
+  if (yaSub) yaSub.textContent = 'Singapore YA ' + taxYearInfo.ya + ' (income earned in ' + taxYearInfo.incomeYear + ')';
 
   // CPF / MediSave relief — different for SEP vs employee/director
   var cpfRelief = 0;
@@ -7423,10 +7461,11 @@ function taxCalc() {
     var msRate = ageV < 35 ? 0.08 : (ageV < 45 ? 0.085 : (ageV < 50 ? 0.09 : (ageV < 55 ? 0.095 : (ageV < 60 ? 0.085 : (ageV < 65 ? 0.08 : (ageV < 70 ? 0.065 : 0.05))))));
     cpfRelief = Math.min(annIncome * msRate, 5500); // MACC ~$5,500 — verify at cpf.gov.sg annually
   } else {
-    // Employee / Director (salaried): standard CPF OW contribution
-    var empRate = ageV < 55 ? 0.20 : (ageV < 60 ? 0.16 : (ageV < 65 ? 0.105 : (ageV < 70 ? 0.075 : 0.05)));
-    var owAnn = 7400 * 12;
-    var cpfEmpContrib = Math.min(annIncome, owAnn) * empRate;
+    // Employee / Director (salaried): employee CPF on Ordinary Wages (salary) + Additional Wages (bonus)
+    var empRate = cpfEmployeeRate(ageV, taxYearInfo.incomeYear);
+    var owSubject = Math.min(annIncome, taxYearInfo.owCeil * 12);
+    var awSubject = Math.min(bonus, Math.max(102000 - owSubject, 0)); // AW ceiling = $102k − OW subject to CPF
+    var cpfEmpContrib = (owSubject + awSubject) * empRate;
     cpfRelief = Math.min(cpfEmpContrib, 37740);
   }
 
@@ -7468,9 +7507,13 @@ function taxCalc() {
     var el = document.getElementById(id); var v = el ? parseFloat(el.value) : NaN;
     return isNaN(v) ? null : {age: v, idx: i+1};
   }).filter(function(c){ return c !== null; });
-  var eligibleChildren = childAges.filter(function(c){ return c.age < 26; });
+  var qcrStudy = document.getElementById('tax-qcr-study') && document.getElementById('tax-qcr-study').checked;
+  var eligibleChildren = childAges.filter(function(c){ return c.age < 16 || qcrStudy; });
   var qcrCount = eligibleChildren.length;
-  var qcr = qcrCount * 4000;
+  var qcrShareEl = document.getElementById('tax-qcr-share');
+  var qcrShare = qcrShareEl ? parseFloat(qcrShareEl.value) : 1;
+  if (isNaN(qcrShare)) qcrShare = 1;
+  var qcr = qcrCount * 4000 * qcrShare;
   var qcrStatus = document.getElementById('tax-qcr-status');
   if (qcrStatus) {
     if (childAges.length === 0) { qcrStatus.textContent = ''; }
@@ -7500,23 +7543,29 @@ function taxCalc() {
   var parentsNotStay = Math.min(parseInt(document.getElementById('tax-parents-not-staying').value) || 0, 2);
   var hcapParentStay = Math.min(parseInt(document.getElementById('tax-hcap-parent-stay').value) || 0, 2);
   var hcapParentAway = Math.min(parseInt(document.getElementById('tax-hcap-parent-away').value) || 0, 2);
+  // Max 2 parents in total; handicapped categories replace the normal amount, so count them first
+  var _parSlots = 2;
+  hcapParentStay = Math.min(hcapParentStay, _parSlots); _parSlots -= hcapParentStay;
+  hcapParentAway = Math.min(hcapParentAway, _parSlots); _parSlots -= hcapParentAway;
+  parentsStaying = Math.min(parentsStaying, _parSlots); _parSlots -= parentsStaying;
+  parentsNotStay = Math.min(parentsNotStay, _parSlots);
   var parentRel = parentsStaying * 9000 + parentsNotStay * 5500 + hcapParentStay * 14000 + hcapParentAway * 10000;
 
   var hcapSibling = Math.min(parseInt(document.getElementById('tax-hcap-sibling').value) || 0, 4) * 5500;
   var nsmanFam = Math.min(parseInt(document.getElementById('tax-nsman-fam').value) || 0, 2) * 750;
-  var fdwlAmt = (gender === 'female') ? Math.min(parseInt(document.getElementById('tax-fdwl').value) || 0, 4) * 1440 : 0;
   var gpcrAmt = (gender === 'female' && document.getElementById('tax-r-gpcr') && document.getElementById('tax-r-gpcr').checked) ? 3000 : 0;
-  var courseFeeRaw = parseFloat(document.getElementById('tax-course').value) || 0;
-  var courseFee = document.getElementById('tax-r-course') && document.getElementById('tax-r-course').checked ? Math.min(courseFeeRaw, 5500) : 0;
 
   // Donations: 250% deduction on assessable income, NOT subject to $80k relief cap
   var donationRaw = parseFloat(document.getElementById('tax-donation').value) || 0;
   var donationDeduct = document.getElementById('tax-r-donation') && document.getElementById('tax-r-donation').checked ? Math.min(donationRaw * 2.5, assessable) : 0;
   var assessablePostDonation = Math.max(assessable - donationDeduct, 0);
 
-  var totalClaimable = srs + cpfTopSelf + cpfTopFam + lifeIns + spouseRel + qcr + wmcr + nsmanAmt + parentRel + hcapSibling + nsmanFam + fdwlAmt + gpcrAmt + courseFee;
+  // "Before" = reliefs the client already qualifies for; "After" adds the optimisation levers (SRS, CPF top-ups, donations)
+  var existingReliefs = lifeIns + spouseRel + qcr + wmcr + nsmanAmt + parentRel + hcapSibling + nsmanFam + gpcrAmt;
+  var optimisationReliefs = srs + cpfTopSelf + cpfTopFam;
+  var totalClaimable = existingReliefs + optimisationReliefs;
   var totalReliefsOpt = Math.min(eir + totalClaimable, 80000);
-  var totalReliefsBefore = eir;
+  var totalReliefsBefore = Math.min(eir + existingReliefs, 80000);
 
   var chargeableBefore = Math.max(assessable - totalReliefsBefore, 0);
   var chargeableAfter  = Math.max(assessablePostDonation - totalReliefsOpt, 0);
@@ -7524,9 +7573,9 @@ function taxCalc() {
   var taxBefore = calcSgTax(chargeableBefore);
   var taxAfter  = calcSgTax(chargeableAfter);
 
-  // PIT Rebate YA2026: 60% capped at $200
-  var rebBefore = Math.min(taxBefore * 0.60, 200);
-  var rebAfter  = Math.min(taxAfter  * 0.60, 200);
+  // Personal income tax rebate for the selected YA (YA2026: 60% capped at $200; none announced for YA2027)
+  var rebBefore = Math.min(taxBefore * taxYearInfo.rebatePct, taxYearInfo.rebateCap);
+  var rebAfter  = Math.min(taxAfter  * taxYearInfo.rebatePct, taxYearInfo.rebateCap);
   var netBefore = Math.max(taxBefore - rebBefore, 0);
   var netAfterPrePTR = Math.max(taxAfter - rebAfter, 0);
 
@@ -7550,7 +7599,7 @@ function taxCalc() {
   var res = document.getElementById('tax-results');
   if (!res) return;
   if (totalIncome <= 0) {
-    res.innerHTML = '<div class="sp-empty">Enter income details to compute YA 2026 tax.</div>';
+    res.innerHTML = '<div class="sp-empty">Enter income details to compute YA ' + taxYearInfo.ya + ' tax.</div>';
     return;
   }
 
@@ -7571,10 +7620,10 @@ function taxCalc() {
     + '<tr><td>Less: ' + (empType === 'sep' ? 'MediSave Relief (auto)' : 'CPF Relief (auto)') + '</td><td>(' + fmt(cpfRelief) + ')</td><td>(' + fmt(cpfRelief) + ')</td></tr>'
     + '<tr><td>Assessable Income</td><td>' + fmt(assessable) + '</td><td>' + fmt(assessable) + '</td></tr>'
     + donationRow
-    + '<tr><td>Less: Personal Reliefs</td><td>(' + fmt(totalReliefsBefore) + ')</td><td>(' + fmt(totalReliefsOpt) + ')</td></tr>'
+    + '<tr><td>Less: Personal Reliefs <span style="font-size:0.66rem;opacity:0.55">(Before = reliefs already claimable · After = + SRS / CPF top-ups)</span></td><td>(' + fmt(totalReliefsBefore) + ')</td><td>(' + fmt(totalReliefsOpt) + ')</td></tr>'
     + '<tr><td>Chargeable Income</td><td>' + fmt(chargeableBefore) + '</td><td>' + fmt(chargeableAfter) + '</td></tr>'
     + '<tr><td>Gross Tax</td><td>' + fmt(taxBefore) + '</td><td>' + fmt(taxAfter) + '</td></tr>'
-    + '<tr><td>PIT Rebate (60%, max $200)</td><td>(' + fmt(rebBefore) + ')</td><td>(' + fmt(rebAfter) + ')</td></tr>'
+    + (taxYearInfo.rebateCap > 0 ? '<tr><td>PIT Rebate (' + Math.round(taxYearInfo.rebatePct*100) + '%, max ' + fmt(taxYearInfo.rebateCap) + ')</td><td>(' + fmt(rebBefore) + ')</td><td>(' + fmt(rebAfter) + ')</td></tr>' : '')
     + (ptrApplied > 0 ? '<tr><td>Parenthood Tax Rebate (PTR)</td><td>—</td><td>(' + fmt(ptrApplied) + ')</td></tr>' : '')
     + '<tr style="font-weight:600;color:var(--accent)"><td>Net Tax Payable</td><td>' + fmt(netBefore) + '</td><td>' + fmt(netAfter) + '</td></tr>'
     + (ptrCarryFwd > 0 ? '<tr><td style="font-size:0.7rem;color:rgba(255,255,255,0.4)">PTR carry-forward</td><td>—</td><td style="font-size:0.7rem;color:rgba(255,255,255,0.45)">' + fmt(ptrCarryFwd) + '</td></tr>' : '')
@@ -7626,10 +7675,6 @@ function taxCalc() {
     wmcrEst = Math.min(wmcrEst, earnedIncome2);
     if (wmcrEst > 0) wins.push('Claim WMCR (~' + fmt(wmcrEst) + ' relief) → save <b>' + fmt(wmcrEst * getMarginalRate(chargeableAfter)) + '/yr</b>');
   }
-  if ((!document.getElementById('tax-r-course') || !document.getElementById('tax-r-course').checked) || courseFeeRaw < 5500) {
-    var cGap = 5500 - (document.getElementById('tax-r-course') && document.getElementById('tax-r-course').checked ? Math.min(courseFeeRaw, 5500) : 0);
-    if (cGap > 0) wins.push('Course Fees Relief available (up to <b>' + fmt(cGap) + '</b> more) → save <b>' + fmt(cGap * margR) + '/yr</b>');
-  }
   if (!document.getElementById('tax-r-donation') || !document.getElementById('tax-r-donation').checked) {
     wins.push('Donations to approved IPCs: every <b>$1,000</b> donated saves <b>' + fmt(2500 * margR) + '</b> in tax (250% deduction, outside $80k cap)');
   }
@@ -7668,25 +7713,15 @@ function taxCalc() {
       + 'This deduction sits outside the $80,000 personal relief cap — it stacks on top of all other reliefs. '
       + 'Eligible giving: Community Chest, mosques &amp; temples under MUIS/HEB IPC status, registered charities at <i>charity.gov.sg</i>.</div>';
   }
-  var courseFeeHtml = '';
-  if (courseFee > 0) {
-    var cSave = courseFee * getMarginalRate(chargeableAfter);
-    courseFeeHtml = '<div class="ret-section-hdr" style="margin-top:1rem">Course Fees Relief</div>'
-      + '<div class="al-hint">Claiming <b>' + fmt(courseFee) + '</b> of the $5,500 cap → saves <b>' + fmt(cSave) + '/yr</b>. '
-      + 'Covers approved courses at institutions, professional qualifications (CFA, CFP, etc.), and SkillsFuture-eligible programmes.</div>';
-    if (courseFee < 5500) {
-      courseFeeHtml += '<div class="al-hint" style="color:rgba(184,151,90,0.85)">Remaining cap: <b>' + fmt(5500 - courseFee) + '</b> — additional qualifying course spend saves a further <b>' + fmt((5500 - courseFee) * getMarginalRate(chargeableAfter)) + '</b>.</div>';
-    }
-  }
   var srsProjectionHtml = drawSrsProjection(srs > 0 ? srs : (document.getElementById('tax-r-srs') && document.getElementById('tax-r-srs').checked ? Math.min(srsRaw, srsMax) : 0), getMarginalRate(chargeableAfter), ageV);
   var ptrHtml = '';
   if (ptrApplied > 0 || ptrCarryFwd > 0) {
     ptrHtml = '<div class="ret-section-hdr" style="margin-top:1rem">Parenthood Tax Rebate</div>'
       + '<div class="al-hint">PTR applied this YA: <b>' + fmt(ptrApplied) + '</b>.'
-      + (ptrCarryFwd > 0 ? ' Unused PTR <b>' + fmt(ptrCarryFwd) + '</b> carries forward to YA2027 — or transfer to spouse.' : ' Fully utilised this YA.')
+      + (ptrCarryFwd > 0 ? ' Unused PTR <b>' + fmt(ptrCarryFwd) + '</b> carries forward to YA' + (taxYearInfo.ya + 1) + ' — or transfer to spouse.' : ' Fully utilised this YA.')
       + ' PTR is a one-off rebate ($5k 1st child · $10k 2nd · $20k 3rd+) that offsets actual tax payable with no income cap.</div>';
   }
-  res.innerHTML = kpi + capWarning + comp + margNote + ptrHtml + srsHtml + srsProjectionHtml + cpfTopHtml + courseFeeHtml + donationHtml + wmcrHtml + winsHtml + dirHtml + sepHtml;
+  res.innerHTML = kpi + capWarning + comp + margNote + ptrHtml + srsHtml + srsProjectionHtml + cpfTopHtml + donationHtml + wmcrHtml + winsHtml + dirHtml + sepHtml;
 }
 
 // NEED ANALYSIS CALCULATOR
@@ -7846,8 +7881,11 @@ function getCpfRates(age) {
   return         { oaPct: 0.01,  saPct: 0.01,  maPct: 0.105 };
 }
 
+// CPF Ordinary Wage ceiling from 1 Jan 2026 (was $7,400 in 2025)
+var CPF_OW_CEIL = 8000;
+
 function getCpfAlloc(age, grossIncome) {
-  var OW_CEIL = 7400;
+  var OW_CEIL = CPF_OW_CEIL;
   var wage = Math.min(grossIncome, OW_CEIL);
   var r = getCpfRates(age);
   return {
@@ -8385,7 +8423,7 @@ function retCalc() {
     if (incomeForSim > 0 && yrsTo55 > 0) {
       // Year-by-year simulation: salary grows at incRate, CPF rates shift at bracket boundaries
       oaAt55 = cpfOA; saAt55 = cpfSA;
-      var OW_CEIL = 7400;
+      var OW_CEIL = CPF_OW_CEIL;
       var monthsTo55 = Math.round(yrsTo55 * 12);
       for (var m = 0; m < monthsTo55; m++) {
         var yr = m / 12;
@@ -8435,7 +8473,7 @@ function retCalc() {
       for (var _m = 0; _m < _mTo55; _m++) {
         var _yr = _m / 12;
         var _r = getCpfRates(age + _yr);
-        var _sal = Math.min(incomeForSim * Math.pow(1 + incRate, _yr), 7400);
+        var _sal = Math.min(incomeForSim * Math.pow(1 + incRate, _yr), CPF_OW_CEIL);
         _oaFull = _oaFull * (1 + cpfOARate / 12) + _sal * _r.oaPct;
         _saFull = _saFull * (1 + cpfSARate / 12) + _sal * _r.saPct;
       }
@@ -8465,15 +8503,14 @@ function retCalc() {
   // ── Corpus Needed (two-phase if retiring before 65) ────────────────────────
   // Phase A (ret → 65): full monthly need, no CPF LIFE
   // Phase B (65 → 85): monthly need minus CPF payout
-  var realRate = Math.max(invRate - infRate, 0.001);
-  var rMo = realRate / 12;
-  var corpusNeeded;
-
-  if (retAge >= 65) {
-    var postNeed = Math.max(adjMonthly - cpfPayoutMonthly, 0);
-    var nPost = retYrs * 12;
-    corpusNeeded = postNeed * (1 - Math.pow(1 + rMo, -nPost)) / rMo;
-  } else {
+  // Target pot at retirement for a given return; each scenario uses its own rate in retirement too,
+  // so a high assumed return can't quietly shrink the target.
+  function corpusAt(rate) {
+    var rMo = Math.max(rate - infRate, 0.001) / 12;
+    if (retAge >= 65) {
+      var postNeed = Math.max(adjMonthly - cpfPayoutMonthly, 0);
+      return postNeed * (1 - Math.pow(1 + rMo, -(retYrs * 12))) / rMo;
+    }
     var preYrs  = Math.max(65 - retAge, 0);
     var postYrs = Math.max(lifeExp - 65, 0);  // lifeExp from input
     var pvPre   = adjMonthly * (1 - Math.pow(1 + rMo, -(preYrs*12))) / rMo;
@@ -8481,8 +8518,9 @@ function retCalc() {
     var pvPost  = postNeed2 > 0
       ? (postNeed2 * (1 - Math.pow(1 + rMo, -(postYrs*12))) / rMo) * Math.pow(1 + rMo, -(preYrs*12))
       : 0;
-    corpusNeeded = pvPre + pvPost;
+    return pvPre + pvPost;
   }
+  var corpusNeeded = corpusAt(invRate);
 
   var gap     = Math.max(corpusNeeded - nonCpfCorpus, 0);
   var covered = corpusNeeded > 0 ? Math.min(nonCpfCorpus / corpusNeeded, 1) : 1;
@@ -8493,12 +8531,17 @@ function retCalc() {
     if (r < 0.0001) return fv / n;
     return fv * r / (Math.pow(1 + r, n) - 1);
   }
-  var _rateList = [0.04, invRate, 0.09].filter(function(v, i, a) { return a.indexOf(v) === i; });
-  var pmtRates = _rateList.map(function(rate) {
+  // Fixed planning tiers so "Conservative / Balanced / Optimistic" always mean the same rates,
+  // whatever strategy is selected. The selected strategy rate is shown as well if it differs.
+  var _pmtAt = function(rate) {
     var futNonCpf = fvLumpSum(cash, cashRate, yrs) + fvLumpSum(investments, rate, yrs) + fvLumpSum(otherAssets, otherRate, yrs);
-    var futGap = Math.max(corpusNeeded - futNonCpf, 0);
-    return { rate: rate, pmt: monthlyPMT(rate/12, yrs*12, futGap) };
-  });
+    var futGap = Math.max(corpusAt(rate) - futNonCpf, 0);
+    return monthlyPMT(rate/12, yrs*12, futGap);
+  };
+  var RET_TIERS = [ {rate:0.04, label:'Conservative'}, {rate:0.06, label:'Balanced'}, {rate:0.09, label:'Optimistic'} ];
+  var pmtRates = RET_TIERS.map(function(t) { return { rate: t.rate, label: t.label, pmt: _pmtAt(t.rate) }; });
+  var stratPmt = _pmtAt(invRate);
+  var stratInTiers = RET_TIERS.some(function(t){ return Math.abs(t.rate - invRate) < 1e-9; });
 
   // ── Render ──────────────────────────────────────────────────────────────────
   var retFmt = function(n) { return 'S$' + Math.round(Math.abs(n)).toLocaleString(); };
@@ -8564,9 +8607,11 @@ function retCalc() {
     ? '<div class="ret-bar-row"><div class="ret-bar-lbl">Funding gap</div><div class="ret-bar-track"><div class="ret-bar-fill" style="width:' + Math.min(gap/barMax*100,100).toFixed(1) + '%;background:#fca5a5"></div></div><div class="ret-bar-val" style="color:#fca5a5">' + retFmt(gap) + '</div></div>'
     : '';
 
-  var monthlyCards = pmtRates.map(function(s, i) {
-    var mid = i === 1 ? ' mid' : '';
-    return '<div class="ret-monthly-card' + mid + '"><div class="ret-mc-rate' + mid + '">' + (s.rate*100).toFixed(0) + '% p.a. return</div><div class="ret-mc-val' + mid + '">' + retFmt(s.pmt) + '/mo</div><div class="ret-mc-sub">extra savings needed</div></div>';
+  var _cards = pmtRates.slice();
+  if (!stratInTiers) _cards.push({ rate: invRate, label: 'Your strategy', pmt: stratPmt });
+  var monthlyCards = _cards.map(function(s) {
+    var mid = Math.abs(s.rate - invRate) < 1e-9 ? ' mid' : '';
+    return '<div class="ret-monthly-card' + mid + '"><div class="ret-mc-rate' + mid + '">' + s.label + ' · ' + (s.rate*100).toFixed(s.rate*100 % 1 ? 1 : 0) + '% p.a.</div><div class="ret-mc-val' + mid + '">' + retFmt(s.pmt) + '/mo</div><div class="ret-mc-sub">extra savings needed</div></div>';
   }).join('');
 
   var _cpfNote = '';
@@ -8598,7 +8643,7 @@ function retCalc() {
     + drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayoutMonthly, invRate, retAge, lifeExp, gap)
     + '<div class="sp-note" style="margin-top:0.75rem">Life expectancy set to client input (default 90). CPF LIFE Standard Plan estimated from RA balance at 65 (2026 BRS/FRS/ERS benchmarks). Two-phase drawdown model applied when retirement age is before 65. Corpus PV discounted at real return (investment rate minus inflation). Cash earns 2%, other assets 3%, investment bucket earns selected strategy rate. For illustrative purposes only — not financial advice.</div>';
   window.reportData = window.reportData || {};
-  window.reportData.ret = { yrs:yrs, adjMonthly:adjMonthly, corpusNeeded:corpusNeeded, nonCpfCorpus:nonCpfCorpus, gap:gap, covered:covered, cpfPayoutMonthly:cpfPayoutMonthly, cpfTier:cpfTier, pmtLo:pmtRates[0].pmt, pmtMid:pmtRates[1].pmt, pmtHi:pmtRates[pmtRates.length-1].pmt, retAge:retAge, lifeExp:lifeExp, chartSvg:drawCorpusChart(nonCpfCorpus,adjMonthly,cpfPayoutMonthly,invRate,retAge,lifeExp,gap) };
+  window.reportData.ret = { yrs:yrs, adjMonthly:adjMonthly, corpusNeeded:corpusNeeded, nonCpfCorpus:nonCpfCorpus, gap:gap, covered:covered, cpfPayoutMonthly:cpfPayoutMonthly, cpfTier:cpfTier, pmtLo:pmtRates[0].pmt, pmtMid:pmtRates[1].pmt, pmtHi:pmtRates[2].pmt, rateLo:0.04, rateMid:0.06, rateHi:0.09, stratRate:invRate, pmtStrat:stratPmt, retAge:retAge, lifeExp:lifeExp, chartSvg:drawCorpusChart(nonCpfCorpus,adjMonthly,cpfPayoutMonthly,invRate,retAge,lifeExp,gap) };
   var _retBtn = document.createElement('div'); _retBtn.style.cssText='text-align:right;margin-top:1rem'; _retBtn.innerHTML='<button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button>'; el.appendChild(_retBtn);
 }
 
@@ -9913,7 +9958,7 @@ function buildPrintReport() {
       html += '<div class="rpt-rec-hdr">Monthly Savings to Close the Gap</div>';
       html += '<div class="rpt-kpi-row">';
       html += '<div class="rpt-kpi"><div class="rpt-kpi-lbl">Conservative (4% p.a.)</div><div class="rpt-kpi-val rpt-amber">' + fmt(ret.pmtLo) + '/mo</div></div>';
-      html += '<div class="rpt-kpi"><div class="rpt-kpi-lbl">Strategy Rate</div><div class="rpt-kpi-val">' + fmt(ret.pmtMid) + '/mo</div></div>';
+      html += '<div class="rpt-kpi"><div class="rpt-kpi-lbl">Balanced (6% p.a.)</div><div class="rpt-kpi-val">' + fmt(ret.pmtMid) + '/mo</div></div>';
       html += '<div class="rpt-kpi"><div class="rpt-kpi-lbl">Optimistic (9% p.a.)</div><div class="rpt-kpi-val rpt-green">' + fmt(ret.pmtHi) + '/mo</div></div>';
       html += '</div>';
     }
