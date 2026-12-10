@@ -2964,23 +2964,16 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
           </div>
           <div class="tax-relief-row" style="flex-direction:column;align-items:flex-start;gap:0.3rem">
             <label>Qualifying Child Relief (QCR) <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">$4,000 per eligible child</span></label>
-            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center">
-              <span style="font-size:0.72rem;color:rgba(255,255,255,0.5)">Child ages:</span>
-              <input class="al-input" type="number" id="tax-child-1" placeholder="age" min="0" max="30" style="width:56px" oninput="taxCalc()">
-              <input class="al-input" type="number" id="tax-child-2" placeholder="age" min="0" max="30" style="width:56px" oninput="taxCalc()">
-              <input class="al-input" type="number" id="tax-child-3" placeholder="age" min="0" max="30" style="width:56px" oninput="taxCalc()">
-              <input class="al-input" type="number" id="tax-child-4" placeholder="age" min="0" max="30" style="width:56px" oninput="taxCalc()">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:0.6rem;width:100%">
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 1</span><input class="al-input" type="number" id="tax-child-1" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-1-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 1 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 2</span><input class="al-input" type="number" id="tax-child-2" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-2-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 2 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 3</span><input class="al-input" type="number" id="tax-child-3" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-3-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 3 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
+              <div style="display:flex;flex-direction:column;gap:0.25rem;min-width:0"><span style="font-size:0.68rem;color:rgba(255,255,255,0.5)">Child 4</span><input class="al-input" type="number" id="tax-child-4" placeholder="age" min="0" max="30" style="width:100%" oninput="taxCalc()"><select class="al-input tax-child-share" id="tax-child-4-share" onchange="taxCalc()" style="width:100%" aria-label="Who claims child 4 relief"><option value="1">Client 100%</option><option value="0.5">Split 50 / 50</option><option value="0">Spouse claims</option></select></div>
             </div>
             <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;margin-top:0.2rem">
               <label style="display:flex;gap:0.3rem;align-items:center;font-size:0.72rem;color:rgba(255,255,255,0.6)"><input type="checkbox" id="tax-qcr-study" onchange="taxCalc()"> Children 16+ are full-time students</label>
-              <span style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-left:0.6rem">Claimed by:</span>
-              <select class="al-input" id="tax-qcr-share" onchange="taxCalc()" style="width:150px">
-                <option value="1">This client (100%)</option>
-                <option value="0.5">Split 50 / 50</option>
-                <option value="0">Spouse claims</option>
-              </select>
             </div>
-            <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin:0">Under 16: eligible · 16 and over: only if in full-time study · child's annual income must not exceed $8,000 · parents may split the $4,000 between them</div>
+            <div style="font-size:0.68rem;color:rgba(255,255,255,0.3);margin:0">Under 16: eligible · 16 and over: only if in full-time study · child's annual income must not exceed $8,000 · parents may split each child's $4,000 between them, child by child</div>
             <div id="tax-qcr-status" style="font-size:0.72rem;color:rgba(184,151,90,0.8);margin:0"></div>
           </div>
           <div class="tax-relief-row" id="tax-wmcr-row" style="display:none">
@@ -6686,7 +6679,7 @@ function openMasterAdvisoryReport() {
       +'</div>'
       +(tax.wins&&tax.wins.length?'<div style="margin-top:7px;padding:6px 8px;background:#fff;border-radius:4px;border:1px solid #e5e7eb"><div style="font-size:6.5pt;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px">Ways to reduce tax further</div>'
         + tax.wins.map(function(w){ return '<div style="font-size:7.5pt;color:#374151;padding:2px 0;border-bottom:1px solid #f3f4f6">• '+w+'</div>'; }).join('')+'</div>':'')
-      +(tax.qcrCount>0&&tax.qcrShare<1?'<div style="font-size:7pt;color:#6b7280;margin-top:5px">Child relief is '+(tax.qcrShare===0?'claimed by your spouse':'split with your spouse')+'. Compare who should claim it: the parent with the higher tax rate saves more.</div>':''));
+      +(tax.qcrCount>0&&tax.qcrShare<1?'<div style="font-size:7pt;color:#6b7280;margin-top:5px">Child relief is '+(tax.qcrShare===0?'claimed by your spouse':'partly claimed by your spouse')+'. Compare who should claim it: the parent with the higher tax rate saves more.</div>':''));
   }
 
   // Investment review section
@@ -8211,21 +8204,22 @@ function taxCalc() {
   // QCR — age-based eligibility
   var childAges = ['tax-child-1','tax-child-2','tax-child-3','tax-child-4'].map(function(id,i) {
     var el = document.getElementById(id); var v = el ? parseFloat(el.value) : NaN;
-    return isNaN(v) ? null : {age: v, idx: i+1};
+    var sh = document.getElementById(id + '-share'); var share = sh ? parseFloat(sh.value) : 1;
+    return isNaN(v) ? null : {age: v, idx: i+1, share: isNaN(share) ? 1 : share};
   }).filter(function(c){ return c !== null; });
   var qcrStudy = document.getElementById('tax-qcr-study') && document.getElementById('tax-qcr-study').checked;
   var eligibleChildren = childAges.filter(function(c){ return c.age < 16 || qcrStudy; });
   var qcrCount = eligibleChildren.length;
-  var qcrShareEl = document.getElementById('tax-qcr-share');
-  var qcrShare = qcrShareEl ? parseFloat(qcrShareEl.value) : 1;
-  if (isNaN(qcrShare)) qcrShare = 1;
-  var qcr = qcrCount * 4000 * qcrShare;
+  // Each child's $4,000 can be claimed in full, split 50/50 with the spouse, or left to the spouse
+  var qcr = eligibleChildren.reduce(function(t, c){ return t + 4000 * c.share; }, 0);
+  var qcrShare = qcrCount ? qcr / (qcrCount * 4000) : 1; // overall share this client claims
   var qcrStatus = document.getElementById('tax-qcr-status');
   if (qcrStatus) {
     if (childAges.length === 0) { qcrStatus.textContent = ''; }
     else {
       qcrStatus.innerHTML = childAges.map(function(c) {
-        if (c.age < 16)  return 'Child ' + c.idx + ' (age ' + c.age + '): eligible ✓';
+        var claim = c.share === 1 ? '' : (c.share === 0 ? ', spouse claims' : ', $' + (4000 * c.share).toLocaleString() + ' claimed');
+        if (c.age < 16)  return 'Child ' + c.idx + ' (age ' + c.age + '): eligible ✓' + claim;
         if (c.age <= 25) return 'Child ' + c.idx + ' (age ' + c.age + '): eligible if full-time student ⚠';
         return 'Child ' + c.idx + ' (age ' + c.age + '): not eligible ✗';
       }).join(' &nbsp;·&nbsp; ');
@@ -8440,7 +8434,7 @@ function taxCalc() {
     chargeableBefore: chargeableBefore, chargeableAfter: chargeableAfter, grossBefore: taxBefore, grossAfter: taxAfter,
     rebBefore: rebBefore, rebAfter: rebAfter, ptrApplied: ptrApplied, netBefore: netBefore, netAfter: netAfter, savings: savings,
     margBefore: margBefore, margAfter: margAfter,
-    reliefs: _rl([['Earned income relief', eir], ['Child relief (QCR)' + (qcrShare === 0.5 ? ', split with spouse' : ''), qcr], ['NSman relief', nsmanAmt], ['Spouse relief', spouseRel], ['Parent relief', parentRel], ['Life insurance relief', lifeIns], ["Working mother's child relief", wmcr], ['Handicapped sibling relief', hcapSibling], ['NSman wife / parent relief', nsmanFam], ['Grandparent caregiver relief', gpcrAmt]]),
+    reliefs: _rl([['Earned income relief', eir], ['Child relief (QCR)' + (qcrShare > 0 && qcrShare < 1 ? ', part claimed by spouse' : ''), qcr], ['NSman relief', nsmanAmt], ['Spouse relief', spouseRel], ['Parent relief', parentRel], ['Life insurance relief', lifeIns], ["Working mother's child relief", wmcr], ['Handicapped sibling relief', hcapSibling], ['NSman wife / parent relief', nsmanFam], ['Grandparent caregiver relief', gpcrAmt]]),
     levers: _rl([['SRS contribution', srs], ['CPF cash top-up (self)', cpfTopSelf], ['CPF cash top-up (family)', cpfTopFam], ['Extra donations to IPCs (250%)', donationExtra]]),
     wins: wins.slice(), qcrShare: qcrShare, qcrCount: qcrCount
   };
