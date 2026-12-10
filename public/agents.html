@@ -3048,6 +3048,17 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
             <input class="al-input" type="number" id="tax-donation-extra" placeholder="0" min="0" oninput="document.getElementById('tax-r-donation-extra').checked=true;taxCalc()">
           </div>
 
+          <div id="tax-co-panel" style="display:none">
+            <div class="ret-section-hdr" style="margin-top:1.2rem">Sole Proprietor vs Company</div>
+            <div style="margin-bottom:0.5rem;font-size:0.72rem;color:rgba(255,255,255,0.38)">Compares running this business as yourself with running it through a Pte Ltd that pays you a salary and keeps the rest.</div>
+            <div class="al-field-row">
+              <div class="al-field"><label class="al-label">Salary the company pays you <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">S$/yr</span></label><input class="al-input" type="number" id="tax-co-salary" placeholder="best salary" min="0" oninput="taxCalc()"><div class="al-hint">Blank = the salary with the lowest total tax</div></div>
+              <div class="al-field"><label class="al-label">Company running costs <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">S$/yr</span></label><input class="al-input" type="number" id="tax-co-costs" placeholder="3000" min="0" oninput="taxCalc()"><div class="al-hint">Secretary, accounts, filings</div></div>
+            </div>
+            <div class="tax-relief-row"><input type="checkbox" id="tax-co-new" checked onchange="taxCalc()"><label for="tax-co-new">New company <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">start-up exemption for its first 3 tax years; otherwise the partial exemption</span></label></div>
+            <div class="tax-relief-row"><input type="checkbox" id="tax-co-rebate" onchange="taxCalc()"><label for="tax-co-rebate">Include the YA 2026 company tax rebate <span style="color:rgba(255,255,255,0.38);font-size:0.68rem">50%, capped at S$40,000 · YA 2026 only</span></label></div>
+          </div>
+
           <div class="ret-section-hdr" style="margin-top:1.2rem">Tax Rebates</div>
           <div style="margin-bottom:0.5rem;font-size:0.72rem;color:rgba(255,255,255,0.38)">Rebates reduce actual tax payable dollar-for-dollar. Unused PTR carries forward indefinitely and can be shared with spouse.</div>
           <div class="tax-relief-row" style="flex-direction:column;align-items:flex-start;gap:0.3rem">
@@ -8006,6 +8017,71 @@ function taxWmcr(allChildren, eligible, earnedIncome, incomeYear) {
   return { total: Math.min(total, earnedIncome), lines: lines };
 }
 
+// Singapore company tax: 17% after the start-up exemption (75% of the first $100k, 50% of the next $100k,
+// first 3 YAs) or the partial exemption (75% of the first $10k, 50% of the next $190k); optional rebate
+function taxCompanyTax(chargeable, isNew, rebate) {
+  var t = Math.max(chargeable, 0);
+  var ex = isNew ? 0.75 * Math.min(t, 100000) + 0.5 * Math.min(Math.max(t - 100000, 0), 100000)
+                 : 0.75 * Math.min(t, 10000) + 0.5 * Math.min(Math.max(t - 10000, 0), 190000);
+  var tax = (t - ex) * 0.17;
+  return rebate ? tax - Math.min(tax * 0.5, 40000) : tax;
+}
+
+// Sole proprietor vs company for business profit P. o carries the client's reliefs and settings.
+// Company: pays salary S (employer + employee CPF on it), running costs, then 17% tax on the rest;
+// leftover profit can be paid out later as tax-free one-tier dividends.
+function taxStructures(P, o, salaryOverride) {
+  var personal = function (earned, cpf) {
+    if (earned <= 0) return 0;
+    cpf = Math.min(cpf, 37740);
+    var assess = Math.max(earned + o.other - cpf - o.donation, 0);
+    var rel = Math.min(Math.min(o.eirBase, earned) + o.reliefs, 80000);
+    var tax = calcSgTax(Math.max(assess - rel, 0));
+    return Math.max(tax - Math.min(tax * o.rebatePct, o.rebateCap), 0);
+  };
+  var ms = o.msFixed != null ? o.msFixed : Math.min(P, o.owCap) * o.msRate;
+  var sole = { tax: personal(P, ms), cpf: ms };
+  // Like-for-like: the sole proprietor tops up CPF voluntarily by the same extra amount the company's
+  // salary would put into CPF (relief room: lower of 37% of profit and $37,740, less MediSave)
+  var co = function (S) {
+    S = Math.max(Math.min(S, P - o.costs), 0);
+    var sub = Math.min(S, o.owCap), erCpf = sub * o.erRate, eeCpf = sub * o.eeRate;
+    var ct = taxCompanyTax(P - S - erCpf - o.costs, o.isNew, o.coRebate);
+    var pt = personal(S, eeCpf);
+    return { salary: S, coTax: ct, perTax: pt, costs: o.costs, total: ct + pt + o.costs, cpf: erCpf + eeCpf, kept: Math.max(P - S - erCpf - o.costs - ct, 0) };
+  };
+  var best;
+  if (salaryOverride != null) best = co(salaryOverride);
+  else for (var S = 0; S <= Math.min(Math.max(P - o.costs, 0), 300000); S += 1000) { var c = co(S); if (!best || c.total < best.total - 0.5) best = c; }
+  var extra = Math.max(best.cpf - ms, 0), room = Math.max(Math.min(P * 0.37, 37740) - ms, 0);
+  var soleCpf = { tax: personal(P, ms + Math.min(extra, room)), cpf: ms + extra, topup: extra };
+  return { sole: sole, soleCpf: soleCpf, company: best };
+}
+
+// Break-even chart: tax + running costs each way, across business profit
+function taxCoChart(o, P, salaryOverride) {
+  var T = vizTheme(), id = 'viz-co', W = 640, H = 240, L = 58, R = 16, Tp = 16, B = 30, cw = W - L - R, ch = H - Tp - B;
+  var hi = Math.max(400000, Math.ceil(P * 2 / 50000) * 50000), pts = [];
+  for (var x = 50000; x <= hi; x += 10000) { var r = taxStructures(x, o, salaryOverride); pts.push({ p: x, sole: r.soleCpf.tax, co: r.company.total }); }
+  var tk = vizTicks(Math.max.apply(null, pts.map(function (d) { return Math.max(d.sole, d.co); })), 4);
+  var step = cw / (pts.length - 1), X = function (i) { return L + i * step; }, Y = function (v) { return Tp + ch - v / tk.top * ch; };
+  var line = function (k, col) { return '<path d="' + pts.map(function (d, i) { return (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(d[k]).toFixed(1); }).join(' ') + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>'; };
+  var cross = null; pts.forEach(function (d, i) { if (cross === null && i > 0 && d.co < d.sole && pts[i - 1].co >= pts[i - 1].sole) cross = i; });
+  var s = '<div class="viz-wrap"><div class="viz-title" style="color:' + T.ink + '">Tax and running costs at different profit levels</div><svg id="' + id + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Total tax as sole proprietor and as a company across business profit">';
+  tk.ticks.forEach(function (t) { s += '<line x1="' + L + '" x2="' + (L + cw) + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + (t ? T.grid : T.base) + '"/><text x="' + (L - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end" font-size="11" fill="' + T.ink2 + '">' + vizK(t) + '</text>'; });
+  pts.forEach(function (d, i) { if (d.p % 100000 === 0) s += '<text x="' + X(i) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11" fill="' + T.ink2 + '">' + vizK(d.p) + '</text>'; });
+  var pi = Math.round((Math.min(Math.max(P, 50000), hi) - 50000) / 10000);
+  s += '<line x1="' + X(pi) + '" x2="' + X(pi) + '" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.base + '"/><text x="' + (X(pi) + 5) + '" y="' + (Tp + 12) + '" font-size="11" fill="' + T.ink2 + '">This client</text>';
+  if (cross !== null) s += '<circle cx="' + X(cross) + '" cy="' + Y(pts[cross].co) + '" r="4" fill="' + T.s2 + '" stroke="' + T.surface + '" stroke-width="2"/><text x="' + (X(cross) + 7) + '" y="' + (Y(pts[cross].co) + 16) + '" font-size="11.5" font-weight="700" fill="' + T.ink + '">Company cheaper from ~' + vizK(pts[cross].p) + '</text>';
+  s += line('sole', T.s1) + line('co', T.s2);
+  s += '<line class="viz-x" x1="0" x2="0" y1="' + Tp + '" y2="' + (Tp + ch) + '" stroke="' + T.ink2 + '" style="display:none"/>';
+  s += '<rect x="' + L + '" y="' + Tp + '" width="' + cw + '" height="' + ch + '" fill="transparent" onmousemove="vizHover(event,\'' + id + '\')" onmouseleave="vizLeave(\'' + id + '\')"/></svg>';
+  s += '<div class="viz-tip" id="' + id + '-tip" style="background:' + T.surface + ';color:' + T.ink + ';border-color:' + T.grid + '"></div>';
+  s += '<div style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:' + T.ink2 + ';margin-top:4px"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:' + T.s1 + '"></span>Sole proprietor with the same CPF top-up: income tax</span><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:' + T.s2 + '"></span>Company: company tax + your tax + running costs</span></div></div>';
+  window._viz[id] = { W: W, x0: L, step: step, n: pts.length, tip: function (i) { var d = pts[i]; return '<b>Profit ' + vizK(d.p) + '</b><br>Sole proprietor + CPF top-up: S$' + Math.round(d.sole).toLocaleString() + '<br>Company: S$' + Math.round(d.co).toLocaleString(); } };
+  return { html: s, crossAt: cross !== null ? pts[cross].p : null };
+}
+
 function taxGenderChange() {
   var g = document.getElementById('tax-gender') ? document.getElementById('tax-gender').value : 'male';
   var wmcrRow = document.getElementById('tax-wmcr-row');
@@ -8031,6 +8107,8 @@ function taxEmpTypeChange() {
   if (msRow) msRow.style.display = t === 'sep' ? '' : 'none';
   var volRow = document.getElementById('tax-vol-cpf-row');
   if (volRow) volRow.style.display = t === 'sep' ? '' : 'none';
+  var coPanel = document.getElementById('tax-co-panel');
+  if (coPanel) coPanel.style.display = t === 'sep' ? '' : 'none';
   taxCalc();
 }
 
@@ -8436,13 +8514,47 @@ function taxCalc() {
       + (divs > 0 ? ' Dividends entered: <b>' + fmt(divs) + '</b> — excluded from the tax calculation above.' : '')
       + ' Shifting income from director fees / salary to dividends reduces personal income tax. Optimal split depends on the corporate-to-personal tax differential at your income level. Consult a tax adviser on remuneration structuring.</div>';
   }
-  var sepHtml = '';
+  var sepHtml = '', coHtml = '', coResult = null;
   if (empType === 'sep') {
     sepHtml = '<div class="ret-section-hdr" style="margin-top:1rem">Self-Employed Notes</div>'
-      + '<div class="al-hint">MediSave ceiling is approximately <b>$5,500/yr</b> — confirm the current year\'s figure at cpf.gov.sg. '
-      + 'Since your compulsory CPF is MediSave-only, your CPF < $5,000 threshold is usually met — tick <b>Life Insurance Relief</b> above if you pay life premiums. '
-      + 'Voluntary CPF SA top-ups qualify for the CPF Cash Top-Up relief. '
-      + 'SRS is available to the self-employed and is the most powerful tax deferral tool for SEPs.</div>';
+      + '<div class="al-hint">Compulsory MediSave is fully relieved from YA 2026; enter the amount actually paid above. '
+      + 'Life Insurance Relief only applies if CPF/MediSave relief is under $5,000. '
+      + 'Voluntary CPF/MediSave and CPF Cash Top-Ups both earn relief, and SRS is open to the self-employed.</div>';
+    // Sole proprietor vs company
+    var coSalEl = document.getElementById('tax-co-salary'), coCostEl = document.getElementById('tax-co-costs');
+    var coSal = coSalEl && coSalEl.value.trim() !== '' ? Math.max(parseFloat(coSalEl.value) || 0, 0) : null;
+    var coOpts = {
+      other: other, donation: donationExisting, reliefs: existingReliefs, eirBase: eirDis ? (ageV < 55 ? 4000 : (ageV < 60 ? 10000 : 12000)) : (ageV < 55 ? 1000 : (ageV < 60 ? 6000 : 8000)),
+      rebatePct: taxYearInfo.rebatePct, rebateCap: taxYearInfo.rebateCap, owCap: taxYearInfo.owCeil * 12,
+      msFixed: msIsEstimate ? null : cpfRelief, msRate: ageV < 35 ? 0.08 : (ageV < 45 ? 0.09 : (ageV < 50 ? 0.10 : 0.105)),
+      erRate: cpfEmployerRate(ageV), eeRate: cpfEmployeeRate(ageV, taxYearInfo.incomeYear),
+      costs: coCostEl && coCostEl.value.trim() !== '' ? Math.max(parseFloat(coCostEl.value) || 0, 0) : 3000,
+      isNew: !!(document.getElementById('tax-co-new') || {}).checked,
+      coRebate: !!(document.getElementById('tax-co-rebate') || {}).checked && taxYearInfo.ya === 2026
+    };
+    coResult = taxStructures(annIncome, coOpts, coSal);
+    var sp0 = coResult.sole, sp = coResult.soleCpf, cp = coResult.company, diff = sp.tax - cp.total;
+    var chart = taxCoChart(coOpts, annIncome, coSal);
+    var verdict = diff > 0
+      ? '<span style="color:' + VIZ.good + ';font-weight:700">✓ A company would cost about ' + fmt(diff) + ' a year less</span>'
+      : '<span style="color:' + VIZ.warn + ';font-weight:700">! Staying a sole proprietor costs ' + fmt(-diff) + ' a year less</span>';
+    var r2 = function (a, b0, b, c, strong) { return '<tr' + (strong ? ' style="font-weight:600"' : '') + '><td>' + a + '</td><td>' + b0 + '</td><td>' + b + '</td><td>' + c + '</td></tr>'; };
+    coHtml = '<div class="ret-section-hdr" style="margin-top:1rem">Sole Proprietor vs Company</div>'
+      + '<div class="al-hint" style="margin-bottom:0.4rem">' + verdict + ' at this profit (' + fmt(annIncome) + '), with the same amount going into CPF either way' + (chart.crossAt ? '. A company starts to cost less from about <b>' + fmt(chart.crossAt) + '</b> of profit.' : '.') + '</div>'
+      + '<table class="edu-table"><thead><tr><th></th><th>Sole proprietor today</th><th>Sole proprietor + same CPF</th><th>Company</th></tr></thead><tbody>'
+      + r2('Business profit', fmt(annIncome), fmt(annIncome), fmt(annIncome))
+      + r2('Salary paid to you', '—', '—', fmt(cp.salary) + (coSal == null ? ' <span style="font-size:0.66rem;opacity:0.55">(lowest-tax salary)</span>' : ''))
+      + r2('Voluntary CPF top-up', '—', fmt(sp.topup), '—')
+      + r2('Company tax', '—', '—', fmt(cp.coTax))
+      + r2('Your income tax', fmt(sp0.tax), fmt(sp.tax), fmt(cp.perTax))
+      + r2('Running costs', '—', '—', fmt(cp.costs))
+      + r2('Total tax and costs', fmt(sp0.tax), fmt(sp.tax), fmt(cp.total), true)
+      + r2('Into your CPF', fmt(sp0.cpf), fmt(sp.cpf), fmt(cp.cpf))
+      + r2('Profit left in the company', '—', '—', fmt(cp.kept) + ' <span style="font-size:0.66rem;opacity:0.55">tax-free dividends later</span>')
+      + '</tbody></table>'
+      + chart.html
+      + '<div class="al-hint">Before recommending a company: insurers normally pay commission to the individual representative under their own contract, so it may not be possible to route it through a company; IRAS can also challenge personal-service income moved into a company. '
+      + 'Money left in the company belongs to the company until paid out. This compares tax only; confirm with a tax adviser.</div>';
   }
   var donationHtml = '';
   if (donationDeduct > 0) {
@@ -8474,7 +8586,7 @@ function taxCalc() {
     wins: wins.slice(), qcrShare: qcrShare, qcrCount: qcrCount
   };
   var _taxBtn = '<div style="text-align:right;margin-top:1rem"><button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button></div>';
-  res.innerHTML = kpi + capWarning + comp + margNote + ptrHtml + srsHtml + srsProjectionHtml + cpfTopHtml + donationHtml + wmcrHtml + winsHtml + dirHtml + sepHtml + _taxBtn;
+  res.innerHTML = kpi + capWarning + comp + margNote + ptrHtml + srsHtml + srsProjectionHtml + cpfTopHtml + donationHtml + wmcrHtml + winsHtml + dirHtml + sepHtml + coHtml + _taxBtn;
   if (document.getElementById('p-cashflow') && document.getElementById('p-cashflow').classList.contains('active')) cfCalc();
 }
 
