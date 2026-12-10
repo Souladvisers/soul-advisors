@@ -2505,7 +2505,11 @@ body.csb-session-on .csb-hide-field { display: none !important; }
           <div class="sp-form-sub">Calculate the client's protection gaps across Life, Critical Illness and Disability cover.</div>
           <div class="al-field"><label class="al-label">Monthly Income (SGD)</label><input class="al-input" type="number" id="na-income" placeholder="e.g. 5000"></div>
           <div class="al-field"><label class="al-label">Monthly Expenses &amp; Liabilities</label><input class="al-input" type="number" id="na-expenses" placeholder="e.g. 3000"></div>
+          <div class="al-field"><label class="al-label">Annual Bonus (months of salary)</label><input class="al-input" type="number" id="na-bonus" step="0.5" min="0" placeholder="e.g. 2"></div>
           <div class="al-field"><label class="al-label">Outstanding Loans (SGD)</label><input class="al-input" type="number" id="na-loans" placeholder="e.g. 200000"></div>
+          <div class="al-field"><label class="al-label">of which covered by HPS / MRTA (SGD)</label><input class="al-input" type="number" id="na-mrta" placeholder="e.g. 150000"><div class="al-hint">Mortgage insurance pays these loans on death or TPD, so they are not counted twice.</div></div>
+          <div class="al-field"><label class="al-label">Liquid Assets for the Family (SGD)</label><input class="al-input" type="number" id="na-assets" placeholder="e.g. 80000"><div class="al-hint">Cash and investments the family could use, excluding the emergency fund.</div></div>
+          <div class="al-field"><label class="al-label">CPF Balances (SGD)</label><input class="al-input" type="number" id="na-cpf" placeholder="e.g. 120000"><div class="al-hint">OA + SA/RA + MA, paid to nominees on death.</div></div>
           <div class="al-field"><label class="al-label">Number of Dependants</label><input class="al-input" type="number" id="na-deps" min="0" placeholder="e.g. 2"></div>
           <div class="csb-session-badge" id="na-session-badge"></div>
           <div class="al-field csb-hide-field"><label class="al-label">Current Age</label><input class="al-input" type="number" id="na-age" min="18" max="70" placeholder="e.g. 35"></div>
@@ -2683,13 +2687,13 @@ body.csb-session-on .csb-hide-field { display: none !important; }
             </div>
             <div class="al-field">
               <label class="al-label">Projected RA Balance at Age 55 (SGD)</label>
-              <input class="al-input" type="number" id="cl-ra55" placeholder="e.g. 205800" oninput="cpfLifeCalc()">
-              <div class="al-hint" id="cl-ra-hint">FRS 2026: $205,800 · BRS $102,900 · ERS $308,700</div>
+              <input class="al-input" type="number" id="cl-ra55" placeholder="e.g. 220400" oninput="cpfLifeCalc()">
+              <div class="al-hint" id="cl-ra-hint">FRS 2026: $220,400 · BRS $110,200 · ERS $440,800</div>
             </div>
             <div class="cpfl-preset-row">
-              <button class="cpfl-preset-btn" id="cl-preset-brs" onclick="cpflSetPreset('brs')">BRS — $102,900</button>
-              <button class="cpfl-preset-btn" id="cl-preset-frs" onclick="cpflSetPreset('frs')">FRS — $205,800</button>
-              <button class="cpfl-preset-btn" id="cl-preset-ers" onclick="cpflSetPreset('ers')">ERS — $308,700</button>
+              <button class="cpfl-preset-btn" id="cl-preset-brs" onclick="cpflSetPreset('brs')">BRS — $110,200</button>
+              <button class="cpfl-preset-btn" id="cl-preset-frs" onclick="cpflSetPreset('frs')">FRS — $220,400</button>
+              <button class="cpfl-preset-btn" id="cl-preset-ers" onclick="cpflSetPreset('ers')">ERS — $440,800</button>
             </div>
 
             <div class="ret-section-hdr">Payout Settings</div>
@@ -4156,30 +4160,40 @@ function healthCalc() {
   if (!income) { warn.classList.remove('hidden'); return; }
   warn.classList.add('hidden');
 
-  const savingsRate  = (income - expenses) / income;
+  const age   = parseFloat(document.getElementById('csb-age')?.value) || 0;
+  const isSep = window.clientIsSep || false;
+  // Savings rate on take-home pay: gross minus employee CPF (on salary up to the CPF ceiling) and estimated tax.
+  const eeRateFh  = isSep ? 0 : cpfEmployeeRate(age || 30, 2026);
+  const eeMoFh    = Math.min(income, CPF_OW_CEIL) * eeRateFh;
+  const eirFh     = !age || age < 55 ? 1000 : (age < 60 ? 6000 : 8000);
+  const taxMoFh   = calcSgTax(Math.max(income * 12 - Math.min(eeMoFh * 12, 37740) - eirFh, 0)) / 12;
+  const takeHome  = Math.max(income - eeMoFh - taxMoFh, 1);
+  const savingsRate  = (takeHome - expenses) / takeHome;
   const efMonths     = expenses > 0 ? cash / expenses : null;
   const dsr          = debt  > 0 ? debt    / income : null;
   const hti          = housing > 0 ? housing / income : null;
   const coverRatio   = cover > 0 ? cover / (income * 12 * 10) : null;
 
-  const age   = parseFloat(document.getElementById('csb-age')?.value) || 0;
-  const isSep = window.clientIsSep || false;
-  let cpfRatio = null;
+  // CPF: contributions are statutory, so measure how much of salary CPF covers.
+  // Salary above the Ordinary Wage ceiling earns no CPF and needs private retirement saving.
+  let cpfMo = null, cpfCoverage = null, uncovered = 0;
   if (!isSep && age > 0 && income > 0 && typeof getCpfAlloc === 'function') {
     const alloc = getCpfAlloc(age, income);
-    cpfRatio = ((alloc.oa||0) + (alloc.sa||0) + (alloc.ma||0)) / income;
+    cpfMo = (alloc.oa||0) + (alloc.sa||0) + (alloc.ma||0);
+    cpfCoverage = Math.min(income, CPF_OW_CEIL) / income;
+    uncovered = Math.max(income - CPF_OW_CEIL, 0);
   }
 
   const ratios = [
     {
       name: 'Savings Rate',
-      value: (savingsRate * 100).toFixed(1) + '%',
+      value: (savingsRate * 100).toFixed(1) + '% of take-home',
       status: savingsRate >= 0.20 ? 'green' : savingsRate >= 0.10 ? 'amber' : 'red',
       score:  savingsRate >= 0.20 ? 100     : savingsRate >= 0.10 ? 50      : 0,
-      bench:  'Target ≥ 20% of income',
+      bench:  'Target ≥ 20% of take-home pay (S$' + Math.round(takeHome).toLocaleString() + '/mo after CPF and estimated tax)',
       comment: savingsRate >= 0.20 ? 'Excellent savings discipline — well above benchmark.' :
                savingsRate >= 0.10 ? 'On the right track. Push toward 20% to accelerate wealth.' :
-               expenses > income   ? 'Expenses exceed income — cashflow is negative. Priority action.' :
+               expenses > takeHome ? 'Expenses exceed take-home pay — cashflow is negative. Priority action.' :
                'Savings rate below 10%. Review and cut discretionary spending.'
     },
     {
@@ -4227,16 +4241,15 @@ function healthCalc() {
                'Significantly under-insured. Dependants face serious financial risk.'
     },
     {
-      name: 'CPF Adequacy',
-      value: cpfRatio !== null ? (cpfRatio * 100).toFixed(1) + '%' : (isSep ? 'Self-Employed' : 'No data'),
-      status: isSep ? 'amber' : (cpfRatio === null ? 'na' : cpfRatio >= 0.35 ? 'green' : cpfRatio >= 0.20 ? 'amber' : 'red'),
-      score:  isSep ? 40 : (cpfRatio === null ? null : cpfRatio >= 0.35 ? 100 : cpfRatio >= 0.20 ? 50 : 0),
-      bench:  'Employee: ~37% of gross income (combined)',
+      name: 'CPF Coverage',
+      value: cpfMo !== null ? 'S$' + Math.round(cpfMo).toLocaleString() + '/mo · ' + Math.round(cpfCoverage * 100) + '% of salary' : (isSep ? 'Self-Employed' : 'No data'),
+      status: isSep ? 'amber' : (cpfMo === null ? 'na' : 'green'),
+      score:  isSep ? 40 : (cpfMo === null ? null : 100),
+      bench:  'CPF applies to salary up to S$' + CPF_OW_CEIL.toLocaleString() + '/mo (2026 ceiling)',
       comment: isSep ? 'Self-employed — no mandatory CPF. Voluntary SRS / MA top-ups strongly recommended.' :
-               cpfRatio === null ? 'Enter age and income in Client Session to auto-calculate.' :
-               cpfRatio >= 0.35 ? 'CPF contributions on track. Retirement adequacy being built.' :
-               cpfRatio >= 0.20 ? 'Below expected rate. Verify employment contribution schedule.' :
-               'CPF contribution rate unusually low. Verify age and employment details.'
+               cpfMo === null ? 'Enter age and income in Client Session to auto-calculate.' :
+               uncovered > 0 ? 'Statutory CPF is in place. S$' + Math.round(uncovered).toLocaleString() + '/mo of salary is above the CPF ceiling, so that part needs its own retirement saving (SRS up to S$15,300/yr, investments). See the Retirement tab for adequacy.' :
+               'All salary is within the CPF ceiling and contributions are at the statutory rate. See the Retirement tab for adequacy against FRS / ERS.'
     }
   ];
 
@@ -6117,7 +6130,7 @@ function openMasterAdvisoryReport() {
         +'<div style="background:#fef9c3;border:2px solid #C9A86C;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#78350f;margin-bottom:2px">Balanced · 6% ★</div><div style="font-size:11pt;font-weight:900;color:#1B2D4F">'+fmtmo(ret.pmtMid)+'</div></div>'
         +'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:5px;padding:6px;text-align:center"><div style="font-size:6pt;font-weight:700;text-transform:uppercase;color:#15803d;margin-bottom:2px">Optimistic · 9%</div><div style="font-size:11pt;font-weight:900;color:#15803d">'+fmtmo(ret.pmtHi)+'</div></div>'
         +'</div>':'')
-      +(ret.cpfPayoutMonthly>0?'<div style="font-size:7.5pt;color:#374151;padding:4px 6px;background:#fff;border-radius:4px;border:1px solid #e5e7eb">CPF LIFE estimated payout: <strong>'+fmtmo(ret.cpfPayoutMonthly)+'</strong> from age 65 &nbsp;\xB7&nbsp; Retire at '+ret.retAge+', life expectancy '+ret.lifeExp+'</div>':'')
+      +(ret.cpfPayoutMonthly>0?'<div style="font-size:7.5pt;color:#374151;padding:4px 6px;background:#fff;border-radius:4px;border:1px solid #e5e7eb">CPF LIFE estimated payout: <strong>'+fmtmo(ret.cpfPayoutMonthly)+'</strong> from age 65'+(ret.cpfPayoutToday&&ret.cpfPayoutToday<ret.cpfPayoutMonthly-1?' (\u2248 '+fmtmo(ret.cpfPayoutToday)+' in today\u2019s dollars), flat for life':'')+' &nbsp;\xB7&nbsp; Retire at '+ret.retAge+', life expectancy '+ret.lifeExp+'</div>':'')
       +'</div>';
   }
 
@@ -8298,7 +8311,13 @@ function naCalc() {
   }
   const income  = parseFloat(document.getElementById('na-income').value)  || 0;
   const expenses= parseFloat(document.getElementById('na-expenses').value) || 0;
-  const loans   = parseFloat(document.getElementById('na-loans').value)   || 0;
+  const loansAll= parseFloat(document.getElementById('na-loans').value)   || 0;
+  const mrta    = Math.min(parseFloat((document.getElementById('na-mrta')||{}).value) || 0, loansAll);
+  const loans   = loansAll - mrta;   // loans not already covered by mortgage insurance
+  const naAssets= parseFloat((document.getElementById('na-assets')||{}).value) || 0;
+  const naCpf   = parseFloat((document.getElementById('na-cpf')||{}).value)    || 0;
+  const offsets = naAssets + naCpf;  // resources the family already has on death / TPD
+  const bonusMo = parseFloat((document.getElementById('na-bonus')||{}).value)  || 0;
   const deps    = parseInt(document.getElementById('na-deps').value)      || 0;
   const age     = parseInt(document.getElementById('na-age').value)       || 0;
   const retAge  = parseInt(document.getElementById('na-retage').value)    || 65;
@@ -8312,16 +8331,18 @@ function naCalc() {
     return;
   }
 
-  const annualIncome = income * 12;
+  const annualIncome = income * (12 + bonusMo);
   const yrsToRetire  = Math.max(retAge - age, 1);
   const flatMult = deps >= 3 ? 12 : deps >= 1 ? 10 : 9;
   const mult = (age > 0 && retAge > age) ? Math.min(flatMult, yrsToRetire) : flatMult;
   const multCapped = age > 0 && retAge > age && flatMult > yrsToRetire;
 
-  // Life cover
-  const lifeNeeded  = annualIncome * mult + loans;
+  // Life cover: income replacement + uninsured loans, less what the family already has (assets, CPF)
+  const lifeGross   = annualIncome * mult + loans;
+  const lifeNeeded  = Math.max(lifeGross - offsets, 0);
+  const lifeLo      = Math.max(annualIncome * mult - offsets, 0);
   const lifeGap     = Math.max(lifeNeeded - exLife, 0);
-  const lifeCov     = Math.min(exLife / lifeNeeded, 1);
+  const lifeCov     = lifeNeeded > 0 ? Math.min(exLife / lifeNeeded, 1) : 1;
 
   // CI cover — 5× annual income + outstanding loans, min S$100k
   const ciBase      = annualIncome * 5;
@@ -8377,8 +8398,8 @@ function naCalc() {
   const exECI = parseFloat(document.getElementById('na-eci').value) || 0;
   const mkR = function(name, have, lo, hi, unit) { return { name: name, have: have, lo: lo, hi: hi, gapLo: Math.max(lo - have, 0), gapHi: Math.max(hi - have, 0), unit: unit || '' }; };
   const ranges = [
-    mkR('Death', exLife, annualIncome * mult, lifeNeeded),
-    mkR('TPD', exTPD, annualIncome * mult, lifeNeeded),
+    mkR('Death', exLife, lifeLo, lifeNeeded),
+    mkR('TPD', exTPD, lifeLo, lifeNeeded),
     mkR('Major critical illness', exCI, Math.max(annualIncome * 4, 100000), Math.max(annualIncome * 5, 100000)),
     mkR('Early-stage critical illness', exECI, annualIncome * 1.5, annualIncome * 2),
     mkR('Disability income', exDis, income * 0.6, income * 0.75, '/mo')
@@ -8398,16 +8419,22 @@ function naCalc() {
     + '<table class="edu-table"><thead><tr><th>Risk</th><th>In place</th><th>Recommended</th><th>Gap</th></tr></thead><tbody>'
     + ranges.map(function(r){ return '<tr><td>' + r.name + '</td><td>' + rk(r.have) + r.unit + '</td><td>' + rng(r.lo, r.hi, r.unit) + '</td><td style="color:' + (r.gapHi > 0 ? '#fca5a5' : '#6ee7b7') + '">' + (r.gapHi > 0 ? rng(r.gapLo, r.gapHi, r.unit) : 'None') + '</td></tr>'; }).join('')
     + '</tbody></table>'
-    + '<div class="al-hint" style="margin-top:0.4rem">Death / TPD: ' + mult + '× income, up to ' + mult + '× income + loans. Major CI: 4–5× income. Early CI: 1.5–2× income. Disability: 60–75% of monthly income.</div>'
+    + '<div class="al-hint" style="margin-top:0.4rem">Death / TPD: ' + mult + '× income, up to ' + mult + '× income + loans' + (mrta ? ' not covered by HPS/MRTA' : '') + (offsets ? ', less S$' + Math.round(offsets/1000) + 'k of assets and CPF' : '') + '. Major CI: 4–5× income. Early CI: 1.5–2× income. Disability: 60–75% of monthly income.</div>'
     + (cba ? '<div class="ret-section-hdr-out" style="margin-top:0.9rem">How cover changes with age</div>' + naCoverChartSvg(cba, retAge, false) + (coverEndNote ? '<div class="al-hint">' + coverEndNote + '</div>' : '') : '<div class="al-hint" style="margin-top:0.4rem">Add policies on the left to see when cover ends.</div>')
     + '</div>';
 
   const lifeNote = multCapped
     ? `${mult}× multiplier (capped from ${flatMult}× — ${yrsToRetire} yrs to retirement)` + (loans ? `; includes S$${Math.round(loans/1000)}k loans` : '')
     : (loans ? `Includes S$${Math.round(loans/1000)}k outstanding loans` : '');
+  const lifeSubRows = (offsets || mrta) ? [
+    { label: `Income replacement (${mult}× annual income${bonusMo ? ' incl. bonus' : ''})`, val: naFmt(annualIncome * mult) },
+    { label: 'Loans not covered by HPS / MRTA', val: naFmt(loans) },
+    ...(naAssets ? [{ label: 'Less liquid assets', val: '−' + naFmt(naAssets) }] : []),
+    ...(naCpf ? [{ label: 'Less CPF paid to nominees', val: '−' + naFmt(naCpf) }] : [])
+  ] : null;
   el.innerHTML =
     drawNaRadar(lifeCov, ciCov, disCov) +
-    card('🏥','Life Cover', lifeNeeded, exLife, lifeGap, lifeCov, lifeNote) +
+    card('🏥','Life Cover', lifeNeeded, exLife, lifeGap, lifeCov, lifeNote, lifeSubRows) +
     card('🩺','Critical Illness', ciNeeded, exCI, ciGap, ciCov,
       loans ? 'Components: 5× income + loan discharge, min S$100k' : 'Benchmark: 5× annual income, min S$100k',
       ciSubRows) +
@@ -8417,7 +8444,7 @@ function naCalc() {
     `<div class="na-summary"><div class="na-summary-title">Advisor Notes</div><div class="na-recs">${recs.map(r=>`<div class="na-rec">• ${r}</div>`).join('')}</div></div>`;
   window.reportData = window.reportData || {};
   window.reportData.na = { lifeCov:lifeCov, ciCov:ciCov, disCov:disCov, lifeNeeded:lifeNeeded, lifeGap:lifeGap, exLife:exLife, ciNeeded:ciNeeded, ciGap:ciGap, exCI:exCI, disBenefit:disBenefit, disGap:disGap, exDis:exDis, recs:recs.slice(0,3), radarSvg:drawNaRadar(lifeCov,ciCov,disCov),
-    ranges: ranges, policies: _pols, coverByAge: cba, age: age, retAge: retAge, coverEndNote: coverEndNote };
+    ranges: ranges, policies: _pols, coverByAge: cba, age: age, retAge: retAge, coverEndNote: coverEndNote, offsets: { assets: naAssets, cpf: naCpf, mrta: mrta, bonusMo: bonusMo } };
   var _naBtn = document.createElement('div'); _naBtn.style.cssText='text-align:right;margin-top:1rem'; _naBtn.innerHTML='<button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button>'; el.appendChild(_naBtn);
 }
 
@@ -8578,10 +8605,8 @@ function switchRetTab(tab) {
 }
 
 function cpflYearAmounts(year) {
-  // CPF increases BRS ~3.5%/yr from 2026 base; FRS = 2×BRS, ERS = 3×BRS
-  var factor = Math.pow(1.035, year - 2026);
-  var brs = Math.round(102900 * factor / 100) * 100;
-  return { brs: brs, frs: brs * 2, ers: brs * 3 };
+  // 2026 base from cpf.gov.sg, ~3.5%/yr for other years; FRS = 2×BRS, ERS = 4×BRS
+  return cpfRetSums(year);
 }
 
 function updateCpflPresets() {
@@ -8622,15 +8647,12 @@ function cpfLifeCalc() {
   var fmt  = function(n) { return '$' + Math.round(n).toLocaleString(); };
   var fmtK = function(n) { return n >= 1000000 ? '$' + (n/1000000).toFixed(2) + 'M' : '$' + Math.round(n/1000) + 'k'; };
 
-  // Scale RA to 2026 terms so estimateCpfLife works, then scale payout back
-  var yearFactor = Math.pow(1.035, year55 - 2026);
-  var ra55scaled = ra55 / yearFactor;
-  var stdBase65  = Math.round(estimateCpfLife(ra55scaled) * yearFactor);
+  var stdBase65  = estimateCpfLife(ra55, year55);
 
   // Basic Plan: ~73% of Standard (fixed for life; higher bequest to nominees)
   var basBase65 = Math.round(stdBase65 * 0.73);
-  // Escalating Plan: starts ~90% of Standard, grows 2%/yr
-  var escBase65 = Math.round(stdBase65 * 0.90);
+  // Escalating Plan: CPF says it starts about 20% below Standard, then grows 2%/yr
+  var escBase65 = Math.round(stdBase65 * 0.80);
 
   // Each year of deferral beyond 65 raises payout ~7% (all plans)
   var deferYrs    = Math.max(0, startAge - 65);
@@ -8739,7 +8761,7 @@ function cpfLifeCalc() {
     table += '</tbody></table>';
   }
 
-  var disc = '<div style="font-size:0.61rem;color:rgba(255,255,255,0.22);margin-top:.85rem;line-height:1.55">ⓘ <b>Basic Plan</b>: lower payout, higher bequest to nominees. <b>Standard Plan</b>: highest fixed payout for life. <b>Escalating Plan</b>: starts ~10% below Standard, grows 2%/yr — better for longevity &amp; inflation. Deferral beyond 65 boosts all plans ~7%/yr (max age 70). BRS/FRS/ERS adjusted at 3.5%/yr from 2026 base — approximate; verify at cpf.gov.sg. Basic Plan ratio ~0.73× and Escalating start ratio ~0.90× are actuarial estimates; request client\'s CPF projection letter for exact figures.</div>';
+  var disc = '<div style="font-size:0.61rem;color:rgba(255,255,255,0.22);margin-top:.85rem;line-height:1.55">ⓘ <b>Basic Plan</b>: lower payout, higher bequest to nominees. <b>Standard Plan</b>: highest fixed payout for life. <b>Escalating Plan</b>: starts ~20% below Standard, grows 2%/yr — better for longevity &amp; inflation. Deferral beyond 65 boosts all plans ~7%/yr (max age 70). 2026 BRS/FRS/ERS from cpf.gov.sg; other years grown at 3.5%/yr — approximate; verify at cpf.gov.sg. Basic Plan ratio ~0.73× and Escalating start ratio ~0.80× are estimates; request client\'s CPF projection letter for exact figures.</div>';
 
   res.innerHTML = kpi + beNote + chart1 + chart2 + table + disc;
 }
@@ -8830,21 +8852,22 @@ function drawCpfLifeChart(ages, s0, s1, s2, title, isCumul) {
   return svg;
 }
 
-function simulateCorpus(start, adjMonthly, cpfPayout, invRate, retAge, lifeExp) {
+function simulateCorpus(start, adjMonthly, cpfPayout, invRate, retAge, lifeExp, infRate) {
   var series = [start], c = start;
   for (var age=retAge; age<lifeExp; age++) {
-    var need = age>=65 ? Math.max(adjMonthly - cpfPayout, 0) : adjMonthly;
+    var spend = adjMonthly * Math.pow(1 + (infRate || 0), age - retAge);
+    var need = age>=65 ? Math.max(spend - cpfPayout, 0) : spend;
     c = Math.max(c*(1+invRate) - need*12, 0);
     series.push(c);
   }
   return series;
 }
 
-function drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, lifeExp, gap) {
+function drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, lifeExp, gap, infRate) {
   if (retAge >= lifeExp || (!nonCpfCorpus && !gap)) return '';
   var ages=[]; for (var a=retAge;a<=lifeExp;a++) ages.push(a);
-  var curr = simulateCorpus(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, lifeExp);
-  var funded = gap>0 ? simulateCorpus(nonCpfCorpus+gap, adjMonthly, cpfPayout, invRate, retAge, lifeExp) : null;
+  var curr = simulateCorpus(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, lifeExp, infRate);
+  var funded = gap>0 ? simulateCorpus(nonCpfCorpus+gap, adjMonthly, cpfPayout, invRate, retAge, lifeExp, infRate) : null;
   var runsOut=null;
   curr.forEach(function(v,i){ if(v===0&&runsOut===null&&i>0) runsOut=ages[i]; });
   var W=540,H=190,PL=72,PR=20,PT=28,PB=30,cW=W-PL-PR,cH=H-PT-PB;
@@ -8903,18 +8926,27 @@ function drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayout, invRate, retAge, l
   return svg;
 }
 
-function estimateCpfLife(ra55) {
-  // CPF LIFE Standard Plan monthly payout — interpolated from 2026 published figures.
-  // Input: RA balance AT AGE 55 (BRS $102,900 → $870/mo · FRS $205,800 → $1,660/mo · ERS $308,700 → $2,370/mo).
-  // Standard Plan payout is fixed at the time of setup; capped at ERS tier.
+// CPF retirement sums for the year a member turns 55. 2026 cohort (cpf.gov.sg):
+// BRS $110,200 → ~$950/mo · FRS $220,400 → ~$1,780/mo · ERS $440,800 → ~$3,440/mo from 65 (Standard Plan).
+// ERS = 4 × BRS from 2025. Later cohorts grown ~3.5%/yr (2027 ERS $456,400 = +3.5%).
+var CPF_BRS_2026 = 110200, CPF_RS_GROWTH = 0.035;
+function cpfRetSums(year55) {
+  var f = Math.pow(1 + CPF_RS_GROWTH, (year55 || 2026) - 2026);
+  var brs = Math.round(CPF_BRS_2026 * f / 100) * 100;
+  return { brs: brs, frs: brs * 2, ers: brs * 4, f: f };
+}
+function estimateCpfLife(ra55, year55) {
+  // CPF LIFE Standard Plan monthly payout from 65, in the money of the year the payouts start.
+  // Input: RA balance AT AGE 55, in the money of the year the member turns 55. Capped at that cohort's ERS.
   if (ra55 <= 0) return 0;
-  var BRS = 102900, BRS_PAY = 870;
-  var FRS = 205800, FRS_PAY = 1660;
-  var ERS = 308700, ERS_PAY = 2370;
+  var rs = cpfRetSums(year55);
+  var BRS = rs.brs, BRS_PAY = 950 * rs.f;
+  var FRS = rs.frs, FRS_PAY = 1780 * rs.f;
+  var ERS = rs.ers, ERS_PAY = 3440 * rs.f;
   if (ra55 <= BRS) return Math.round(ra55 / BRS * BRS_PAY);
   if (ra55 <= FRS) return Math.round(BRS_PAY + (ra55 - BRS) / (FRS - BRS) * (FRS_PAY - BRS_PAY));
   if (ra55 <= ERS) return Math.round(FRS_PAY + (ra55 - FRS) / (ERS - FRS) * (ERS_PAY - FRS_PAY));
-  return ERS_PAY; // Standard Plan caps at ERS; CPF LIFE Extra not modelled
+  return Math.round(ERS_PAY); // Standard Plan caps at ERS; CPF LIFE Extra not modelled
 }
 
 function retCalc() {
@@ -8958,7 +8990,10 @@ function retCalc() {
   var retYrs  = Math.max(lifeExp - retAge, 1);
 
   // ── CPF Projection ─────────────────────────────────────────────────────────
-  var FRS_2026 = 205800, BRS_2026 = 102900, ERS_2026 = 308700;
+  // Retirement sums for the client's own cohort (the year they turn 55), in that year's dollars
+  var year55   = 2026 + (55 - age);
+  var _rs      = cpfRetSums(year55);
+  var FRS_2026 = _rs.frs, BRS_2026 = _rs.brs, ERS_2026 = _rs.ers;
 
   function fvLumpSum(pv, r, n)   { return pv * Math.pow(1 + r / 12, n * 12); }
   function fvAnnuity(pmt, r, n)  {
@@ -9026,7 +9061,7 @@ function retCalc() {
   if (cpfOverride > 0) {
     cpfPayoutMonthly = cpfOverride;
   } else if (cpfOA || cpfSA || cpfOAMoIn || cpfSAMo) {
-    cpfPayoutMonthly = estimateCpfLife(ra55ForLife);
+    cpfPayoutMonthly = estimateCpfLife(ra55ForLife, year55);
   }
 
   // Without-housing CPF LIFE (for comparison, under-55 path only)
@@ -9050,13 +9085,16 @@ function retCalc() {
     }
     var _oaToRaFull = Math.min(_oaFull, Math.max(ERS_2026 - _saFull, 0));
     var _raAt55Full = Math.min(_saFull + _oaToRaFull, ERS_2026);
-    cpfPayoutNoHousing = estimateCpfLife(_raAt55Full);
+    cpfPayoutNoHousing = estimateCpfLife(_raAt55Full, year55);
   }
 
   if (ra55ForLife >= ERS_2026)      cpfTier = 'Enhanced Retirement Sum';
   else if (ra55ForLife >= FRS_2026) cpfTier = 'Full Retirement Sum';
   else if (ra55ForLife >= BRS_2026) cpfTier = 'Basic Retirement Sum';
   else if (ra55ForLife > 0)         cpfTier = 'Below Basic RS';
+  if (cpfTier && year55 !== 2026) cpfTier += ' (' + year55 + ')';
+  // CPF LIFE payout in today's dollars (Standard Plan is a flat amount from 65)
+  var cpfPayoutToday = cpfPayoutMonthly / Math.pow(1 + infRate, Math.max(65 - age, 0));
 
   // ── Non-CPF Corpus Projection ──────────────────────────────────────────────
   var cashAtRet  = fvLumpSum(cash, cashRate, yrs);
@@ -9072,20 +9110,17 @@ function retCalc() {
   // Phase B (65 → 85): monthly need minus CPF payout
   // Target pot at retirement for a given return; each scenario uses its own rate in retirement too,
   // so a high assumed return can't quietly shrink the target.
+  // Spending keeps rising with inflation through retirement; CPF LIFE Standard Plan pays a flat
+  // amount from 65. Each month's shortfall is discounted at the scenario's nominal return.
   function corpusAt(rate) {
-    var rMo = Math.max(rate - infRate, 0.001) / 12;
-    if (retAge >= 65) {
-      var postNeed = Math.max(adjMonthly - cpfPayoutMonthly, 0);
-      return postNeed * (1 - Math.pow(1 + rMo, -(retYrs * 12))) / rMo;
+    var rMo = rate / 12, gMo = Math.pow(1 + infRate, 1 / 12) - 1;
+    var months = retYrs * 12, pv = 0;
+    for (var k = 0; k < months; k++) {
+      var need = adjMonthly * Math.pow(1 + gMo, k);
+      var cpf  = (retAge + k / 12) >= 65 ? cpfPayoutMonthly : 0;
+      pv += Math.max(need - cpf, 0) / Math.pow(1 + rMo, k + 1);
     }
-    var preYrs  = Math.max(65 - retAge, 0);
-    var postYrs = Math.max(lifeExp - 65, 0);  // lifeExp from input
-    var pvPre   = adjMonthly * (1 - Math.pow(1 + rMo, -(preYrs*12))) / rMo;
-    var postNeed2 = Math.max(adjMonthly - cpfPayoutMonthly, 0);
-    var pvPost  = postNeed2 > 0
-      ? (postNeed2 * (1 - Math.pow(1 + rMo, -(postYrs*12))) / rMo) * Math.pow(1 + rMo, -(preYrs*12))
-      : 0;
-    return pvPre + pvPost;
+    return pv;
   }
   var corpusNeeded = corpusAt(invRate);
 
@@ -9153,7 +9188,7 @@ function retCalc() {
       + '<div class="ret-kpi-grid ret-kpi-4">'
       + '<div class="ret-kpi"><div class="ret-kpi-lbl">RA at Age 55' + (age >= 55 ? ' (est.)' : '') + '</div><div class="ret-kpi-val" style="color:var(--data)">' + retFmt(ra55ForLife) + '</div></div>'
       + '<div class="ret-kpi"><div class="ret-kpi-lbl">RA at Retirement</div><div class="ret-kpi-val" style="color:var(--data)">' + retFmt(raAtRetirement) + '</div></div>'
-      + '<div class="ret-kpi"><div class="ret-kpi-lbl">CPF LIFE (from 65)</div><div class="ret-kpi-val" style="color:var(--data)">' + retFmt(cpfPayoutMonthly) + '/mo' + _lifeDiffLabel + '</div></div>'
+      + '<div class="ret-kpi"><div class="ret-kpi-lbl">CPF LIFE (from 65)</div><div class="ret-kpi-val" style="color:var(--data)">' + retFmt(cpfPayoutMonthly) + '/mo' + _lifeDiffLabel + (age < 65 ? '<div style="font-size:0.62rem;color:rgba(255,255,255,0.45);font-weight:400">≈ ' + retFmt(cpfPayoutToday) + '/mo in today\'s dollars</div>' : '') + '</div></div>'
       + '<div class="ret-kpi"><div class="ret-kpi-lbl">Retirement Sum Tier</div><div class="ret-kpi-val" style="font-size:0.75rem">' + (cpfTier || '—') + '</div></div>'
       + '</div>'
       + _divRow;
@@ -9183,7 +9218,7 @@ function retCalc() {
 
   var _cpfNote = '';
   if (cpfPayoutMonthly > 0) {
-    _cpfNote = '<div class="ret-cpf-note">These figures assume CPF LIFE pays <b>S$' + Math.round(cpfPayoutMonthly).toLocaleString() + '/mo</b> from age 65'
+    _cpfNote = '<div class="ret-cpf-note">These figures assume CPF LIFE Standard Plan pays a flat <b>S$' + Math.round(cpfPayoutMonthly).toLocaleString() + '/mo</b> from age 65 (about S$' + Math.round(cpfPayoutToday).toLocaleString() + ' in today\'s dollars), while spending keeps rising with inflation'
       + (cpfPayoutNoHousing > cpfPayoutMonthly
           ? ', reduced from <b>S$' + Math.round(cpfPayoutNoHousing).toLocaleString() + '/mo</b> because OA funds are diverted to housing. Without the housing deduction your monthly savings needed would be lower.'
           : '.')
@@ -9207,10 +9242,10 @@ function retCalc() {
     + '<div class="ret-section-hdr-out">Non-CPF Corpus Breakdown</div>'
     + '<div class="ret-track-wrap">' + cashBar + invBar + othBar + gapBar + '</div>'
     + bottomHtml
-    + drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayoutMonthly, invRate, retAge, lifeExp, gap)
-    + '<div class="sp-note" style="margin-top:0.75rem">Life expectancy set to client input (default 90). CPF LIFE Standard Plan estimated from RA balance at 65 (2026 BRS/FRS/ERS benchmarks). Two-phase drawdown model applied when retirement age is before 65. Corpus PV discounted at real return (investment rate minus inflation). Cash earns 2%, other assets 3%, investment bucket earns selected strategy rate. For illustrative purposes only — not financial advice.</div>';
+    + drawCorpusChart(nonCpfCorpus, adjMonthly, cpfPayoutMonthly, invRate, retAge, lifeExp, gap, infRate)
+    + '<div class="sp-note" style="margin-top:0.75rem">Life expectancy set to client input (default 90). CPF LIFE Standard Plan estimated from projected RA at 55 against the retirement sums for the year the client turns 55 (2026 figures from cpf.gov.sg, grown 3.5%/yr). Payout is a flat amount from 65; spending rises with inflation throughout retirement. Corpus needed is the present value of each month’s shortfall at the scenario’s return. Cash earns 2%, other assets 3%, investment bucket earns selected strategy rate. For illustrative purposes only — not financial advice.</div>';
   window.reportData = window.reportData || {};
-  window.reportData.ret = { yrs:yrs, adjMonthly:adjMonthly, corpusNeeded:corpusNeeded, nonCpfCorpus:nonCpfCorpus, gap:gap, covered:covered, cpfPayoutMonthly:cpfPayoutMonthly, cpfTier:cpfTier, pmtLo:pmtRates[0].pmt, pmtMid:pmtRates[1].pmt, pmtHi:pmtRates[2].pmt, rateLo:0.04, rateMid:0.06, rateHi:0.09, stratRate:invRate, pmtStrat:stratPmt, retAge:retAge, lifeExp:lifeExp, chartSvg:drawCorpusChart(nonCpfCorpus,adjMonthly,cpfPayoutMonthly,invRate,retAge,lifeExp,gap) };
+  window.reportData.ret = { yrs:yrs, adjMonthly:adjMonthly, corpusNeeded:corpusNeeded, nonCpfCorpus:nonCpfCorpus, gap:gap, covered:covered, cpfPayoutMonthly:cpfPayoutMonthly, cpfPayoutToday:cpfPayoutToday, cpfTier:cpfTier, pmtLo:pmtRates[0].pmt, pmtMid:pmtRates[1].pmt, pmtHi:pmtRates[2].pmt, rateLo:0.04, rateMid:0.06, rateHi:0.09, stratRate:invRate, pmtStrat:stratPmt, retAge:retAge, lifeExp:lifeExp, chartSvg:drawCorpusChart(nonCpfCorpus,adjMonthly,cpfPayoutMonthly,invRate,retAge,lifeExp,gap,infRate) };
   var _retBtn = document.createElement('div'); _retBtn.style.cssText='text-align:right;margin-top:1rem'; _retBtn.innerHTML='<button class="btn-report" onclick="openMasterAdvisoryReport()">📊 Full Advisory Report</button>'; el.appendChild(_retBtn);
 }
 
@@ -9407,12 +9442,14 @@ function spCalc() {
     return;
   }
 
-  // Return assumptions (net of fund management charges)
+  // Illustration rates kept within LIA limits: investment-linked policies are illustrated at 4% and 8% p.a.
+  // (8% is the upper cap); participating policies at 3.00% and 4.25% p.a. No scenario exceeds 8%.
   const scenarios = {
-    conservative: { low: 0.03, mid: 0.045, high: 0.06,  label: 'Conservative', rateLabel: '3% / 4.5% / 6% p.a.' },
-    moderate:     { low: 0.04, mid: 0.065, high: 0.09,  label: 'Moderate',     rateLabel: '4% / 6.5% / 9% p.a.' },
-    aggressive:   { low: 0.05, mid: 0.085, high: 0.12,  label: 'Aggressive',   rateLabel: '5% / 8.5% / 12% p.a.' },
+    conservative: { low: 0.01, mid: 0.03, high: 0.0425, label: 'Conservative', rateLabel: '1% / 3% / 4.25% p.a.' },
+    moderate:     { low: 0.00, mid: 0.04, high: 0.06,   label: 'Moderate',     rateLabel: '0% / 4% / 6% p.a.' },
+    aggressive:   { low: 0.00, mid: 0.04, high: 0.08,   label: 'Aggressive',   rateLabel: '0% / 4% / 8% p.a. (LIA ILP rates)' },
   };
+  const pctLbl = r => { const v = +(r * 100).toFixed(2); return v + '%'; };
   const sc = scenarios[risk];
 
   // Project value at compound interest
@@ -9432,19 +9469,19 @@ function spCalc() {
     <div class="sp-scenario-grid">
       <div class="sp-sc">
         <div class="sp-sc-label">Pessimistic</div>
-        <div class="sp-sc-rate">${(sc.low*100).toFixed(0)}% p.a. net</div>
+        <div class="sp-sc-rate">${pctLbl(sc.low)} p.a. net</div>
         <div class="sp-sc-val">${spFmt(lowFinal)}</div>
         <div class="sp-sc-gain">${spGain(amount, lowFinal)}</div>
       </div>
       <div class="sp-sc sp-sc-mid">
         <div class="sp-sc-label">Base Case</div>
-        <div class="sp-sc-rate">${(sc.mid*100).toFixed(1)}% p.a. net</div>
+        <div class="sp-sc-rate">${pctLbl(sc.mid)} p.a. net</div>
         <div class="sp-sc-val">${spFmt(midFinal)}</div>
         <div class="sp-sc-gain">${spGain(amount, midFinal)}</div>
       </div>
       <div class="sp-sc">
         <div class="sp-sc-label">Optimistic</div>
-        <div class="sp-sc-rate">${(sc.high*100).toFixed(0)}% p.a. net</div>
+        <div class="sp-sc-rate">${pctLbl(sc.high)} p.a. net</div>
         <div class="sp-sc-val">${spFmt(highFinal)}</div>
         <div class="sp-sc-gain">${spGain(amount, highFinal)}</div>
       </div>
@@ -10517,7 +10554,7 @@ function buildPrintReport() {
     html += '</div>';
     if (ret.cpfPayoutMonthly > 0) {
       html += '<div class="rpt-kpi-row">';
-      html += '<div class="rpt-kpi rpt-kpi-green"><div class="rpt-kpi-lbl">CPF LIFE Est. Payout</div><div class="rpt-kpi-val rpt-green">' + fmt(ret.cpfPayoutMonthly) + '/mo from age 65</div></div>';
+      html += '<div class="rpt-kpi rpt-kpi-green"><div class="rpt-kpi-lbl">CPF LIFE Est. Payout</div><div class="rpt-kpi-val rpt-green">' + fmt(ret.cpfPayoutMonthly) + '/mo from age 65' + (ret.cpfPayoutToday && ret.cpfPayoutToday < ret.cpfPayoutMonthly - 1 ? '<div style="font-size:0.7em;font-weight:400">\u2248 ' + fmt(ret.cpfPayoutToday) + ' in today\u2019s dollars</div>' : '') + '</div></div>';
       html += '<div class="rpt-kpi"><div class="rpt-kpi-lbl">CPF LIFE Tier</div><div class="rpt-kpi-val rpt-amber">' + (ret.cpfTier||'Standard Plan') + '</div></div>';
       html += '</div>';
     }
