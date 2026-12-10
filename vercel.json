@@ -24,6 +24,7 @@
     { "source": "/api/rebalance-ai",      "destination": "/api/rebalance-ai.js" },
     { "source": "/api/request-document",  "destination": "/api/admin-save.js" },
     { "source": "/agents",         "destination": "/agents.html" },
+    { "source": "/analytics",      "destination": "/analytics.html" },
     { "source": "/board",          "destination": "/board.html" },
     { "source": "/calendar",       "destination": "/calendar.html" },
     { "source": "/plan",           "destination": "/plan.html" },

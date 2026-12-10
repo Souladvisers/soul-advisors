@@ -32,6 +32,6 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/prulink-data.json
+          git add public/prulink-data.json public/prulink-history.json
           git diff --staged --quiet || git commit -m "Auto-update PRULink fund prices [skip ci]"
           git push
