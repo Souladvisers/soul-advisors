@@ -10,7 +10,7 @@
     "totalAumUSD_M": 70.9,
     "avgReturn1Y": 0.1278,
     "currency": "SGD",
-    "priceDate": "09-Dec-2026",
+    "priceDate": "10-Dec-2026",
     "pricesLive": true,
     "dividendScrapeDate": "2026-07-11T17:01:18Z",
     "priceSource": "prudential.com.sg fund pages"
@@ -67,8 +67,8 @@
         "si": 0.02
       },
       "dividends": [],
-      "bidPrice": 1.1303,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.1244,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink ActiveInvest Portfolio - Conservative (Accumulation)",
@@ -121,8 +121,8 @@
         "si": -0.003
       },
       "dividends": [],
-      "bidPrice": 0.976,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.9751,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink ActiveInvest Portfolio - Growth (Accumulation)",
@@ -175,8 +175,8 @@
         "si": 0.021
       },
       "dividends": [],
-      "bidPrice": 1.1431,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.137,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink ActiveInvest Portfolio - Moderate (Accumulation)",
@@ -229,8 +229,8 @@
         "si": 0.014
       },
       "dividends": [],
-      "bidPrice": 1.1011,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.0955,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Adapt 2035 Fund",
@@ -283,8 +283,8 @@
         "si": 0.039
       },
       "dividends": [],
-      "bidPrice": 2.1988,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.1921,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink America Fund",
@@ -337,8 +337,8 @@
         "si": 0.054
       },
       "dividends": [],
-      "bidPrice": 3.0291,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.9871,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink America Fund (USD) (Accumulation)",
@@ -391,8 +391,8 @@
         "si": 0.054
       },
       "dividends": [],
-      "bidPrice": 1.2397,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.2188,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian American Managed Fund",
@@ -445,8 +445,8 @@
         "si": 0.042
       },
       "dividends": [],
-      "bidPrice": 2.6131,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.6211,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian Equity Fund",
@@ -499,8 +499,8 @@
         "si": 0.039
       },
       "dividends": [],
-      "bidPrice": 3.2551,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 3.264,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian Fixed-Income Fund (Accumulation)",
@@ -602,8 +602,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.8391,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.8374,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian Fixed-Income Fund (Distribution)",
@@ -849,8 +849,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.6567,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.6553,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-fixed-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:47Z"
     },
@@ -954,8 +954,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.6884,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.6974,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian Income and Growth Fund (Distribution)",
@@ -1225,8 +1225,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.0993,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 1.1052,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-income-and-growth-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:49Z"
     },
@@ -1330,8 +1330,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.2718,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.2765,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian Income Fund",
@@ -1673,8 +1673,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.1368,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 1.1338,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-income-fund",
       "lastDividendScrape": "2026-07-11T17:00:51Z"
     },
@@ -1729,8 +1729,8 @@
         "si": null
       },
       "dividends": [],
-      "bidPrice": 0.9277,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.9231,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian Multi-Asset Income Fund (Accumulation)",
@@ -1880,8 +1880,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.0063,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.009,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Asian Multi-Asset Income Fund (Decumulation)",
@@ -2127,8 +2127,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.6955,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.6971,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-multi-asset-income-fund-decumulation",
       "lastDividendScrape": "2026-07-11T17:00:53Z"
     },
@@ -2376,8 +2376,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.751,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.7531,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-multi-asset-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:55Z"
     },
@@ -2432,8 +2432,8 @@
         "si": 0.072
       },
       "dividends": [],
-      "bidPrice": 4.135,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 4.1317,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Emerging Markets Fund",
@@ -2486,8 +2486,8 @@
         "si": 0.044
       },
       "dividends": [],
-      "bidPrice": 2.4668,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.4657,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink FlexGrowth Fund (SGD)",
@@ -2540,8 +2540,8 @@
         "si": null
       },
       "dividends": [],
-      "bidPrice": 0.9598,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.9629,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Bond Fund",
@@ -2594,8 +2594,8 @@
         "si": 0.015
       },
       "dividends": [],
-      "bidPrice": 1.4724,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.4729,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Climate Change Equity Fund (Accumulation)",
@@ -2648,8 +2648,8 @@
         "si": -0.047
       },
       "dividends": [],
-      "bidPrice": 0.6716,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.6539,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Diversified Income Fund (Distribution)",
@@ -2719,8 +2719,8 @@
           "rateCents": 5.0
         }
       ],
-      "bidPrice": 0.9171,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.9174,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-diversified-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:57Z"
     },
@@ -3192,8 +3192,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.8199,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.8169,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-dividend-wealth-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:59Z"
     },
@@ -3248,8 +3248,8 @@
         "si": 0.011
       },
       "dividends": [],
-      "bidPrice": 0.9856,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.9893,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Equity Fund",
@@ -3351,8 +3351,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 2.7419,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.7008,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Equity Fund (Distribution)",
@@ -3670,8 +3670,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.6219,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 1.5977,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-equity-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:00Z"
     },
@@ -3775,8 +3775,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.5419,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.5142,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Equity Growth (SGD) (Accumulation)",
@@ -3829,8 +3829,8 @@
         "si": 0.154
       },
       "dividends": [],
-      "bidPrice": 1.1285,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.1213,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Fixed-Income Fund (Accumulation)",
@@ -3883,8 +3883,8 @@
         "si": -0.016
       },
       "dividends": [],
-      "bidPrice": 0.8912,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.8926,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Fixed-Income Fund (USD) (Accumulation)",
@@ -3937,8 +3937,8 @@
         "si": -0.016
       },
       "dividends": [],
-      "bidPrice": 1.1639,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.1657,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Growth Fund (Accumulation)",
@@ -3991,8 +3991,8 @@
         "si": 0.105
       },
       "dividends": [],
-      "bidPrice": 1.268,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.2458,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Impact ESG Equity Fund (Accumulation)",
@@ -4045,8 +4045,8 @@
         "si": -0.019
       },
       "dividends": [],
-      "bidPrice": 0.9656,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.9346,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Income Fund (Accumulation)",
@@ -4099,8 +4099,8 @@
         "si": 0.067
       },
       "dividends": [],
-      "bidPrice": 1.1496,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.1379,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Innovation Equity Fund (Accumulation)",
@@ -4153,8 +4153,8 @@
         "si": -0.012
       },
       "dividends": [],
-      "bidPrice": 0.904,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 0.8768,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Managed Fund",
@@ -4256,8 +4256,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 2.6721,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.6588,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Managed Fund (Distribution)",
@@ -4575,8 +4575,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.1298,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 1.1242,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-managed-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:02Z"
     },
@@ -4728,8 +4728,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.1298,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.1289,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Multi-Asset Income Fund (Decumulation)",
@@ -4975,8 +4975,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.7871,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.7864,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-multi-asset-income-fund-decumulation",
       "lastDividendScrape": "2026-07-11T17:01:04Z"
     },
@@ -5224,8 +5224,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.8795,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.8788,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-multi-asset-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:06Z"
     },
@@ -5280,8 +5280,8 @@
         "si": -0.004
       },
       "dividends": [],
-      "bidPrice": 1.0216,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.0235,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Signature CIO Balance Fund (Accumulation)",
@@ -5334,8 +5334,8 @@
         "si": 0.066
       },
       "dividends": [],
-      "bidPrice": 1.1,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.1051,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Signature CIO Growth Fund (Accumulation)",
@@ -5388,8 +5388,8 @@
         "si": 0.116
       },
       "dividends": [],
-      "bidPrice": 1.2072,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.214,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Global Signature CIO Income Fund (Distribution)",
@@ -5723,8 +5723,8 @@
           "rateCents": 0.5
         }
       ],
-      "bidPrice": 0.9102,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.9125,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-signature-cio-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:08Z"
     },
@@ -5779,8 +5779,8 @@
         "si": 0.064
       },
       "dividends": [],
-      "bidPrice": 4.8859,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 4.9081,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Greater China Fund",
@@ -5833,8 +5833,8 @@
         "si": 0.058
       },
       "dividends": [],
-      "bidPrice": 2.2269,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.2217,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Greater China Fund (USD) (Accumulation)",
@@ -5887,8 +5887,8 @@
         "si": 0.058
       },
       "dividends": [],
-      "bidPrice": 1.3516,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.3466,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink India Equity Fund (soft closed)",
@@ -5995,8 +5995,8 @@
         "si": null
       },
       "dividends": [],
-      "bidPrice": 1.0491,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.0401,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Islamic Global Equity Index Fund (Accumulation)",
@@ -6049,8 +6049,8 @@
         "si": 0.155
       },
       "dividends": [],
-      "bidPrice": 1.5248,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.4928,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Pan European Fund",
@@ -6103,8 +6103,8 @@
         "si": 0.035
       },
       "dividends": [],
-      "bidPrice": 2.3858,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.3588,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Singapore ASEAN Managed Fund",
@@ -6157,8 +6157,8 @@
         "si": 0.026
       },
       "dividends": [],
-      "bidPrice": 1.3524,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.352,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Singapore Asian Managed Fund",
@@ -6211,8 +6211,8 @@
         "si": 0.054
       },
       "dividends": [],
-      "bidPrice": 5.7925,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 5.7791,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Singapore Cash Fund",
@@ -6266,7 +6266,7 @@
       },
       "dividends": [],
       "bidPrice": 1.6184,
-      "bidDate": "09-Dec-2026"
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Singapore Dynamic Bond Fund (Accumulation)",
@@ -6448,8 +6448,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.5587,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 1.5597,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink Singapore Dynamic Bond Fund (Distribution)",
@@ -6711,8 +6711,8 @@
           "rateCents": 1.0
         }
       ],
-      "bidPrice": 0.8948,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.8953,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-singapore-dynamic-bond-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:10Z"
     },
@@ -6767,8 +6767,8 @@
         "si": 0.058
       },
       "dividends": [],
-      "bidPrice": 2.3901,
-      "bidDate": "09-Dec-2026"
+      "bidPrice": 2.3843,
+      "bidDate": "10-Dec-2026"
     },
     {
       "name": "PRULink StrategicInvest Income Fund (Distribution)",
@@ -6942,8 +6942,8 @@
           "rateCents": 0.51
         }
       ],
-      "bidPrice": 0.9098,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.9024,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-strategicinvest-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:11Z"
     },
@@ -7119,8 +7119,8 @@
           "rateCents": 0.55
         }
       ],
-      "bidPrice": 0.9927,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.9848,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-strategicinvest-income-fund-usd-distribution",
       "lastDividendScrape": "2026-07-11T17:01:13Z"
     },
@@ -7576,8 +7576,8 @@
           "rateCents": 0.6
         }
       ],
-      "bidPrice": 0.9272,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 0.9244,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-us-dividend-wealth-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:15Z"
     },
@@ -7929,8 +7929,8 @@
           "rateCents": 0.55
         }
       ],
-      "bidPrice": 1.0815,
-      "bidDate": "09-Dec-2026",
+      "bidPrice": 1.0787,
+      "bidDate": "10-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-us-dividend-wealth-fund-usd-distribution",
       "lastDividendScrape": "2026-07-11T17:01:17Z"
     }
