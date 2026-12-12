@@ -1,4 +1,9 @@
+import { authHandler } from './_auth.js';
+
 export default async function handler(req, res) {
+  // /api/auth is rewritten here (one function fewer); sign-in is a POST
+  if (req.method === 'POST') return authHandler(req, res);
+
   const TOKEN = process.env.GITHUB_TOKEN;
   const OWNER = process.env.GITHUB_OWNER || 'Souladvisers';
   const REPO  = process.env.GITHUB_REPO  || 'soul-advisors';
