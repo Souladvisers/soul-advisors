@@ -31,6 +31,8 @@ FUND_SLUGS = {
     "PRULink Asian Multi-Asset Income Fund (Distribution)":       "prulink-asian-multi-asset-income-fund-distribution",
     "PRULink Global Diversified Income Fund (Distribution)":      "prulink-global-diversified-income-fund-distribution",
     "PRULink Global Dividend Wealth Fund (Distribution)":         "prulink-global-dividend-wealth-fund-distribution",
+    "PRULink Global Balanced Income and Growth Fund (Distribution)": "prulink-global-balanced-income-and-growth-fund-distribution",
+    "PRULink Global Bond Income Fund (Distribution)":             "prulink-global-bond-income-fund-distribution",
     "PRULink Global Equity Fund (Distribution)":                  "prulink-global-equity-fund-distribution",
     "PRULink Global Managed Fund (Distribution)":                 "prulink-global-managed-fund-distribution",
     "PRULink Global Multi-Asset Income Fund (Decumulation)":      "prulink-global-multi-asset-income-fund-decumulation",
