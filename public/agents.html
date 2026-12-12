@@ -1774,6 +1774,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
 .viz-lbl { font-size:11.5px; font-weight:700; fill:#1B2D4F; }
 .viz-tip { display:none; position:absolute; top:28px; width:180px; background:#ffffff; border:1px solid rgba(11,11,11,.10); box-shadow:0 4px 14px rgba(27,45,79,.12); border-radius:8px; padding:.45rem .6rem; font-size:12px; line-height:1.45; pointer-events:none; z-index:2; }
 </style>
+<script src="/mdrt-coach.js" defer></script>
 <script src="/auth-client.js"></script>
 </head>
 <body>
@@ -3170,7 +3171,13 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
   <div class="ag-panel" id="p-mdrt">
     <div class="mdrt-wrap">
       <div class="alloc-form-title">🏆 MDRT Tracker</div>
-      <div class="alloc-form-sub" style="margin-bottom:1.5rem">Choose your planning route — enter your actual commissions earned, or plan by premium. Includes Production Bonus projection based on OAI 002/25.</div>
+      <div class="alloc-form-sub" style="margin-bottom:1rem">Coach the team from the company MDRT report, or work out one consultant's own MDRT, COT and TOT progress and Production Bonus.</div>
+      <div class="mdrt-subtabs">
+        <button class="mdrt-subtab active" onclick="mdrtSubTab('team',this)">👥 Team Coaching</button>
+        <button class="mdrt-subtab" onclick="mdrtSubTab('calc',this)">🧮 My Calculator</button>
+      </div>
+      <div id="mdrt-team"></div>
+      <div id="mdrt-calc" style="display:none">
       <div class="mdrt-grid">
 
         <!-- ── Left: inputs ── -->
@@ -3178,8 +3185,8 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
           <!-- Production Year -->
           <div class="al-label" style="margin-bottom:0.45rem">Production Year (for Y1 bonus table)</div>
           <div class="mdrt-py-btns">
-            <button class="mdrt-py-btn active" onclick="mdrtSetPY(2025,this)">2025</button>
-            <button class="mdrt-py-btn" onclick="mdrtSetPY(2026,this)">2026</button>
+            <button class="mdrt-py-btn" onclick="mdrtSetPY(2025,this)">2025</button>
+            <button class="mdrt-py-btn active" onclick="mdrtSetPY(2026,this)">2026</button>
             <button class="mdrt-py-btn" onclick="mdrtSetPY(2027,this)">2027</button>
           </div>
 
@@ -3220,7 +3227,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
 
           <!-- ── Route 2: Premium ── -->
           <div class="mdrt-pane" id="mdrt-pane-prem">
-            <div class="al-hint" style="margin-bottom:0.8rem">Add each policy you plan to sell. MDRT qualification is based on <b>total premiums sold</b> (threshold: SGD 217,200). Commission rates are used only to estimate your Production Bonus.</div>
+            <div class="al-hint" style="margin-bottom:0.8rem">Add each policy you plan to sell. MDRT qualification is based on <b>total premiums sold</b> (SGD 227,400 for 2026 production). Commission rates are used only to estimate your Production Bonus.</div>
             <div class="mdrt-prem-lbl">
               <span>Product</span><span>PPT (yrs)</span><span>Annual Prem (SGD)</span><span></span>
             </div>
@@ -3273,6 +3280,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
           </div>
         </div>
       </div>
+      </div><!-- /mdrt-calc -->
     </div>
   </div><!-- /p-mdrt -->
 
@@ -10126,7 +10134,7 @@ boot();
    OAI 002/25 — PACS Mar 2026
    ════════════════════════════════════════════ */
 
-var _mdrtPY    = 2025;
+var _mdrtPY    = 2026;
 var _mdrtRoute = 'comm';
 var _mdrtRows  = [];  // premium rows data
 
@@ -10152,10 +10160,15 @@ function pbPersistPayout(pct) {
 // Official MDRT Singapore qualifying amounts in SGD (MDRT conversion factor doc, 2025 & 2026)
 // Commission method: SGD 72,400 / 217,200 / 434,400
 // Premium method:   SGD 217,200 / 651,600 / 1,303,200
-var MDRT_SGD_BASE = {
-  mdrt:72400, cot:217200, tot:434400,
-  premMdrt:217200, premCot:651600, premTot:1303200
+// Official MDRT Singapore figures by production year (also in mdrt-coach.js, MDRT_REQ).
+// 2025 production → 2026 membership; 2026 production → 2027 membership. Later years
+// reuse the latest published figures until MDRT announces them (usually October).
+var MDRT_SGD_BY_PY = {
+  2025: { mdrt:72400, cot:217200, tot:434400, premMdrt:217200, premCot:651600, premTot:1303200, incMdrt:125400 },
+  2026: { mdrt:75800, cot:227400, tot:454800, premMdrt:227400, premCot:682200, premTot:1364400, incMdrt:131300 }
 };
+function mdrtBase(py) { return MDRT_SGD_BY_PY[py] || MDRT_SGD_BY_PY[2026]; }
+var MDRT_SGD_BASE = mdrtBase(2026);
 
 function getBonusRate(amount, table) {
   var rate = 0;
@@ -10337,6 +10350,7 @@ function mdrtCalc() {
   var totalQual  = totalComm + bonusFinal;
 
   // ── MDRT targets in SGD (official MDRT Singapore figures) ──
+  MDRT_SGD_BASE = mdrtBase(_mdrtPY);
   var mdrtSGD = MDRT_SGD_BASE.mdrt;
   var cotSGD  = MDRT_SGD_BASE.cot;
   var totSGD  = MDRT_SGD_BASE.tot;
@@ -10375,13 +10389,13 @@ function mdrtCalc() {
   var progHtml;
   if (_mdrtRoute === 'prem') {
     // Premium route: qualification measured by premiums sold, not commissions
-    progHtml = bar('MDRT  (SGD 217,200 premiums)', MDRT_SGD_BASE.premMdrt, 'mdrt-fill-mdrt', '#7FC4E8', totalPremSold)
-      + bar('COT   (SGD 651,600 premiums)', MDRT_SGD_BASE.premCot, 'mdrt-fill-cot', '#B8975A', totalPremSold)
-      + bar('TOT   (SGD 1,303,200 premiums)', MDRT_SGD_BASE.premTot, 'mdrt-fill-tot', '#e07070', totalPremSold);
+    progHtml = bar('MDRT  (SGD ' + MDRT_SGD_BASE.premMdrt.toLocaleString('en-SG') + ' premiums)', MDRT_SGD_BASE.premMdrt, 'mdrt-fill-mdrt', '#7FC4E8', totalPremSold)
+      + bar('COT   (SGD ' + MDRT_SGD_BASE.premCot.toLocaleString('en-SG') + ' premiums)', MDRT_SGD_BASE.premCot, 'mdrt-fill-cot', '#B8975A', totalPremSold)
+      + bar('TOT   (SGD ' + MDRT_SGD_BASE.premTot.toLocaleString('en-SG') + ' premiums)', MDRT_SGD_BASE.premTot, 'mdrt-fill-tot', '#e07070', totalPremSold);
   } else {
-    progHtml = bar('MDRT  (SGD 72,400)', mdrtSGD, 'mdrt-fill-mdrt', '#7FC4E8', totalQual)
-      + bar('COT   (SGD 217,200)', cotSGD, 'mdrt-fill-cot', '#B8975A', totalQual)
-      + bar('TOT   (SGD 434,400)', totSGD, 'mdrt-fill-tot', '#e07070', totalQual);
+    progHtml = bar('MDRT  (SGD ' + mdrtSGD.toLocaleString('en-SG') + ')', mdrtSGD, 'mdrt-fill-mdrt', '#7FC4E8', totalQual)
+      + bar('COT   (SGD ' + cotSGD.toLocaleString('en-SG') + ')', cotSGD, 'mdrt-fill-cot', '#B8975A', totalQual)
+      + bar('TOT   (SGD ' + totSGD.toLocaleString('en-SG') + ')', totSGD, 'mdrt-fill-tot', '#e07070', totalQual);
   }
 
   // ── Premium route breakdown ──
@@ -10446,9 +10460,9 @@ function mdrtCalc() {
 
   var noteHtml = '<div class="mdrt-note">Production Bonus: OAI 002/25. Y1 uses PY'+_mdrtPY+' updated table; Y2–Y6 use pre-2025 table. Persistency: ≥92%→100%, ≥90%→95%, ≥85%→85%, ≥80%→70%, &lt;80%→0%. '
     + ((_mdrtRoute === 'prem')
-      ? 'Premium route: MDRT qualification based on total new premiums sold (SGD 217,200 / 651,600 / 1,303,200). Production Bonus is estimated from your Y1 commission.'
-      : 'Commission route: MDRT qualification = all commission years + adjusted Production Bonus (SGD 72,400 / 217,200 / 434,400).')
-    + ' Official thresholds from MDRT 2025 &amp; 2026 Conversion Factor document.</div>';
+      ? 'Premium route: MDRT qualification based on total new premiums sold (SGD ' + [MDRT_SGD_BASE.premMdrt, MDRT_SGD_BASE.premCot, MDRT_SGD_BASE.premTot].map(function(v){return v.toLocaleString('en-SG');}).join(' / ') + '). Production Bonus is estimated from your Y1 commission.'
+      : 'Commission route: MDRT qualification = all commission years + adjusted Production Bonus (SGD ' + [mdrtSGD, cotSGD, totSGD].map(function(v){return v.toLocaleString('en-SG');}).join(' / ') + ').')
+    + ' Official MDRT Singapore figures for PY' + _mdrtPY + ' (' + (_mdrtPY + 1) + ' membership)' + (MDRT_SGD_BY_PY[_mdrtPY] ? '' : ', estimated from the latest published year') + '. Half must be risk-protection; methods cannot be combined. Income route (SGD ' + MDRT_SGD_BASE.incMdrt.toLocaleString('en-SG') + '): see Team Coaching.</div>';
 
   document.getElementById('mdrt-results').innerHTML =
     kpiHtml
