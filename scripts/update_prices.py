@@ -149,6 +149,14 @@ def main():
 
     print(f"  Updated {updated}/{len(data['funds'])} fund prices, price date {data['meta']['priceDate']}")
 
+    # Fees (checked every run) and calendar-year returns (fetched once per fund per year).
+    # A failure here must not lose the price update, which is already saved.
+    try:
+        import update_fund_details
+        update_fund_details.main()
+    except Exception as e:
+        print(f"  [WARN] Fund details not updated: {e}", file=sys.stderr)
+
 
 if __name__ == '__main__':
     main()
