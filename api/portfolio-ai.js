@@ -62,6 +62,11 @@ module.exports = async function handler(req, res) {
   const pf = v => v != null ? (v * 100).toFixed(1) : '—';
   const strip = n => (n || '').replace(/PRULink |PruLink /g, '');
 
+  const mx = profile.mix;
+  const mixRule = mx
+    ? `- ${mx.fixed + (mx.cash || 0)}% (A) bonds and cash, ${mx.multi}% (B) multi-asset, ${mx.eq_dev + mx.eq_em + mx.eq_spec}% (C) equity` +
+      (wantShariahEarly(shariah) ? '\n- Shariah funds only. If they cannot reach this mix, say so plainly in advisorNote.' : '')
+    : '- Tier 1 Conservative: 60% (A), 30% (B), 10% (C)\n- Tier 2 Balanced: 30% (A), 40% (B), 30% (C)\n- Tier 3 Aggressive: 10% (A), 20% (B), 70% (C)';
   const isShariahFund = f => /shariah|islamic|syariah|sukuk/i.test(f.name || '');
   const wantShariah = shariah === 'yes' || shariah === true;
   const pct1 = v => (v != null && isFinite(v)) ? (v * 100).toFixed(1) : '—';
@@ -98,7 +103,8 @@ module.exports = async function handler(req, res) {
     3: 'Tier 3 — Aggressive (maximum growth, 10+ yr horizon, high loss tolerance)',
     4: 'Tier 4 — Shariah-Compliant (Islamic screening applied across all risk levels)',
   };
-  const clientTierStr = tierMap[tier] || tierMap[2];
+  // The page sends the client's risk profile from the shared analytics engine
+  const clientTierStr = tierLabel || tierMap[tier] || tierMap[2];
   const shariahLine = wantShariah
     ? 'SHARIAH REQUIREMENT: YES — use ONLY funds marked Y in the Shariah column.'
     : 'Shariah requirement: No.';
@@ -115,7 +121,7 @@ module.exports = async function handler(req, res) {
 
 ## CLIENT PROFILE
 Age: ${profile.age} | Goal: ${goalLabel} | Horizon: ${profile.horizon} years | Target: ${profile.targetRet}% p.a. | Risk Tolerance: ${profile.riskTol} | Currency preference: ${profile.ccy || 'No preference'}
-${extProfile ? extProfile + '\n' : ''}Client Tier: ${clientTierStr}
+${extProfile ? extProfile + '\n' : ''}Client Risk Profile: ${clientTierStr}
 ${shariahLine}
 
 ## FUND UNIVERSE (PRULink funds; prices and returns as of ${priceDate || today})
@@ -127,11 +133,8 @@ ${header}
 ${rows.join('\n')}
 
 ## PORTFOLIO CONSTRUCTION RULES (MANDATORY)
-Allocation by client tier:
-- Tier 1 Conservative: 60% (A), 30% (B), 10% (C)
-- Tier 2 Balanced: 30% (A), 40% (B), 30% (C)
-- Tier 3 Aggressive: 10% (A), 20% (B), 70% (C)
-- Tier 4 Shariah: Shariah funds only, as close to the base tier's risk as the Shariah funds allow
+Allocation for this client's risk profile (each bucket within 5 points):
+${mixRule}
 1. No single fund above 30% (unless there are too few eligible funds to make that possible)
 2. 3–6 funds
 3. No single region above 40%
@@ -148,8 +151,6 @@ Respond ONLY with a single valid JSON object (no markdown, no code fences):
   "signals": [
     { "label": "short label, e.g. Fee-efficient core", "detail": "one sentence", "direction": "bullish | bearish | neutral" }
   ],
-  "riskScore": 3,
-  "riskLabel": "Moderate",
   "allocation": [
     {
       "name": "exact fund name from the Fund column",
@@ -278,3 +279,5 @@ function capWeights(items, cap) {
   return items.map((x, i) => ({ ...x, pct: fl[i] }));
 }
 module.exports.capWeights = capWeights;
+
+function wantShariahEarly(v) { return v === 'yes' || v === true; }

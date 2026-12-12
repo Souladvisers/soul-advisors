@@ -437,6 +437,74 @@
       : capacity < willingness ? 'capacity' : (willingness < capacity ? 'willingness' : 'both');
     return { willingness, capacity, score, band: bandFor(score), limitedBy, caps: caps.filter(c => c.max < base) };
   }
+  // ───────── quick profile (Agent Hub forms) ─────────
+  // The Allocator, Rebalancer, AI Builder and Single Premium screens ask only a few
+  // questions. This turns them into the same 1–99 score and bands as the questionnaire,
+  // with the same rule: the lower of attitude and capacity, then hard caps.
+  // A target return never raises the profile: wanting more return is not capacity for loss.
+  function quickProfile(p) {
+    const age = +p.age || 40, horizon = +p.horizon || 10;
+    const tol = String(p.riskTol || 'medium').toLowerCase();
+    const attitude = /^(low|conservative)/.test(tol) ? 25 : /^(high|aggressive)/.test(tol) ? 85 : 50;
+    let capacity = horizon < 3 ? 20 : horizon < 5 ? 35 : horizon < 7 ? 45 : horizon < 10 ? 55 : horizon < 15 ? 70 : 85;
+    capacity += age >= 65 ? -15 : age >= 55 ? -10 : age >= 45 ? -5 : age < 30 ? 5 : 0;
+    capacity = clamp(capacity, 5, 95);
+    const caps = [];
+    if (horizon < 3) caps.push({ max: 40, reason: 'The money is needed within 3 years, so the profile is capped at Conservative.' });
+    else if (horizon < 7) caps.push({ max: 60, reason: 'The money is needed within 3 to 7 years, so the profile is capped at Balanced.' });
+    if (p.goal === 'preservation') caps.push({ max: 40, reason: 'The goal is capital preservation, so the profile is capped at Conservative.' });
+    const ytr = (+p.retireAge || 0) - age;
+    if (p.retireAge && ytr > 0 && ytr <= 5) caps.push({ max: 40, reason: 'Retirement is 5 years away or less, so the profile is capped at Conservative.' });
+    else if (p.retireAge && ytr > 5 && ytr <= 10) caps.push({ max: 60, reason: 'Retirement is 6 to 10 years away, so the profile is capped at Balanced.' });
+    const base = Math.min(attitude, capacity);
+    const capMax = caps.length ? Math.min(...caps.map(c => c.max)) : 99;
+    const score = Math.min(base, capMax);
+    const limitedBy = capMax < base ? 'cap' : capacity < attitude ? 'capacity' : attitude < capacity ? 'willingness' : 'both';
+    return { score, band: bandFor(score), attitude, capacity, caps: caps.filter(c => c.max < base), limitedBy, source: 'quick' };
+  }
+  function bandIndex(band) { return BANDS.findIndex(b => b.name === band) + 1; } // 1 Defensive … 5 Aggressive
+
+  // Target fund mix for each band. Buckets: fixed income, multi-asset, developed equity,
+  // regional/emerging equity, specialty equity. Multi-asset counts as about 60% equity, so
+  // equity exposure is roughly 12 / 38 / 58 / 77 / 91% from Defensive to Aggressive.
+  const BAND_MIX = {
+    Defensive:    { cash: 20, fixed: 60, multi: 20, eq_dev: 0,  eq_em: 0,  eq_spec: 0 },
+    Conservative: { cash: 0,  fixed: 50, multi: 30, eq_dev: 15, eq_em: 5,  eq_spec: 0 },
+    Balanced:     { cash: 0,  fixed: 30, multi: 30, eq_dev: 25, eq_em: 12, eq_spec: 3 },
+    Growth:       { cash: 0,  fixed: 15, multi: 20, eq_dev: 38, eq_em: 20, eq_spec: 7 },
+    Aggressive:   { cash: 0,  fixed: 5,  multi: 10, eq_dev: 45, eq_em: 28, eq_spec: 12 },
+  };
+  function bandMix(band, goal) {
+    const m = Object.assign({}, BAND_MIX[band] || BAND_MIX.Balanced);
+    if (goal === 'income') { const s = Math.min(10, m.eq_dev); m.multi += s; m.eq_dev -= s; }
+    if (goal === 'preservation') { m.fixed += m.eq_dev + m.eq_em + m.eq_spec; m.eq_dev = 0; m.eq_em = 0; m.eq_spec = 0; }
+    return m;
+  }
+
+  // A ladder of mixes from lowest to highest risk (between and beyond the band mixes).
+  // The Agent Hub picks the rung whose calculated risk score best fits the client.
+  function mixLadder(goal, steps) {
+    steps = steps || 4;
+    const KEYS = ['cash', 'fixed', 'multi', 'eq_dev', 'eq_em', 'eq_spec'];
+    const pts = [{ cash: 50, fixed: 50, multi: 0, eq_dev: 0, eq_em: 0, eq_spec: 0 }]
+      .concat(BANDS.map(b => BAND_MIX[b.name]))
+      .concat([{ cash: 0, fixed: 0, multi: 0, eq_dev: 55, eq_em: 32, eq_spec: 13 }]);
+    const out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      for (let k = 0; k < steps; k++) {
+        const t = k / steps, m = {};
+        KEYS.forEach(key => { m[key] = Math.round(pts[i][key] * (1 - t) + pts[i + 1][key] * t); });
+        out.push(m);
+      }
+    }
+    out.push(Object.assign({}, pts[pts.length - 1]));
+    return out.map(m => {
+      if (goal === 'income') { const s = Math.min(10, m.eq_dev); m.multi += s; m.eq_dev -= s; }
+      if (goal === 'preservation') { m.fixed += m.eq_dev + m.eq_em + m.eq_spec; m.eq_dev = 0; m.eq_em = 0; m.eq_spec = 0; }
+      return m;
+    });
+  }
+
   // Comfortable range for a client score: ±10 points
   function alignment(clientScore, portfolioScore) {
     if (clientScore == null || portfolioScore == null) return null;
@@ -448,7 +516,7 @@
   const api = {
     TRADING_DAYS, RISK_FREE, CLASS_RETURN, BANDS, VOL_POINTS, SCENARIOS, QUESTIONS, CAPS,
     fundStats, analysePortfolio, correlation, stressTest, monteCarlo, feeDrag,
-    scoreQuestionnaire, alignment, scoreFromVol, volFromScore, bandFor, seriesFor, maxDrawdown,
+    scoreQuestionnaire, quickProfile, bandIndex, BAND_MIX, bandMix, mixLadder, alignment, scoreFromVol, volFromScore, bandFor, seriesFor, maxDrawdown,
     isShariah, shortName, parsePct,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

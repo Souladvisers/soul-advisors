@@ -810,8 +810,9 @@ body.light-mode .el-subtab.active { color: #2563eb; border-bottom-color: #2563eb
 .al-tier-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:3px; font-size:0.65rem; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; margin-left:0.4rem; }
 .al-tier-badge.t1 { background:rgba(147,197,253,0.1); color:#93c5fd; border:1px solid rgba(147,197,253,0.2); }
 .al-tier-badge.t2 { background:rgba(110,231,183,0.1); color:#6ee7b7; border:1px solid rgba(110,231,183,0.2); }
-.al-tier-badge.t3 { background:rgba(251,146,60,0.1); color:#fb923c; border:1px solid rgba(251,146,60,0.2); }
-.al-tier-badge.t4 { background:rgba(167,139,250,0.1); color:#a78bfa; border:1px solid rgba(167,139,250,0.2); }
+.al-tier-badge.t3 { background:rgba(252,211,77,0.1); color:#fcd34d; border:1px solid rgba(252,211,77,0.2); }
+.al-tier-badge.t4 { background:rgba(251,146,60,0.1); color:#fb923c; border:1px solid rgba(251,146,60,0.2); }
+.al-tier-badge.t5 { background:rgba(248,113,113,0.1); color:#f87171; border:1px solid rgba(248,113,113,0.2); }
 .rb-drift-flag { font-size:0.6rem; padding:1px 5px; border-radius:2px; background:rgba(251,191,36,0.1); color:#fcd34d; border:1px solid rgba(251,191,36,0.2); margin-left:4px; vertical-align:middle; }
 .rb-perf-flag { font-size:0.6rem; padding:1px 5px; border-radius:2px; background:rgba(248,113,113,0.1); color:#fca5a5; border:1px solid rgba(248,113,113,0.2); margin-left:4px; vertical-align:middle; }
 /* AI Rebalancer result blocks */
@@ -2322,7 +2323,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
           </div>
           <div class="al-section-hdr">Portfolio Preferences</div>
           <div class="al-field">
-            <label class="al-label">Shariah-Compliant Portfolio (Tier 4)</label>
+            <label class="al-label">Shariah-Compliant Portfolio</label>
             <div class="al-shariah-grp" id="al-shariah-grp">
               <button class="al-shariah-btn active-no" data-val="no"  onclick="alShariah(this)">No</button>
               <button class="al-shariah-btn"           data-val="yes" onclick="alShariah(this)">Yes — Islamic / Halal Only</button>
@@ -2436,7 +2437,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
               </div>
             </div>
             <div class="al-field">
-              <label class="al-label">Shariah-Compliant Portfolio (Tier 4)</label>
+              <label class="al-label">Shariah-Compliant Portfolio</label>
               <div class="al-shariah-grp" id="rb-shariah-grp">
                 <button class="al-shariah-btn active-no" data-val="no"  onclick="rbShariah(this)">No</button>
                 <button class="al-shariah-btn"           data-val="yes" onclick="rbShariah(this)">Yes — Islamic / Halal Only</button>
@@ -5542,68 +5543,106 @@ function isFundShariah(fund) {
 
 // Module 1: classify client into Tier 1–4
 // Returns { tier: 1|2|3|4, base: 1|2|3 } where base is the underlying risk tier used for allocation
+// One risk profile for every tool: the Analytics engine's 1–99 score and bands.
+// tier = band number, 1 Defensive … 5 Aggressive. Shariah is a separate fund filter.
 function clientTier(profile) {
-  const h = parseInt(profile.horizon) || 10;
-  const a = parseInt(profile.age)     || 40;
-  const r = (profile.riskTol || 'medium').toLowerCase();
-  const tr = (profile.targetRet || '').toString();
-  let base;
-  if      (a >= 60 || h <= 5  || r === 'low' || tr === '2-4')          base = 1;
-  else if ((h >= 10 && r === 'high') || tr === '10+')                    base = 3;
-  else if (tr === '4-6' && r !== 'high' && a >= 50)                      base = 1;
-  else                                                                     base = 2;
-
-  // Retirement glide path: de-risk as client nears their target retirement age
-  const retireAge = parseInt(profile.retireAge);
-  if (retireAge > a) {
-    const ytr = retireAge - a;
-    if (ytr <= 5)                   base = 1;
-    else if (ytr <= 10 && base > 1) base = Math.min(base, 2);
-  }
-
-  return { tier: profile.shariah === 'yes' ? 4 : base, base };
+  const SA = window.SoulAnalytics;
+  const q = SA.quickProfile(profile);
+  const tier = SA.bandIndex(q.band);
+  return { tier, base: tier, band: q.band, score: q.score, caps: q.caps, limitedBy: q.limitedBy,
+           shariah: profile.shariah === 'yes' || profile.shariah === true };
+}
+// Build the recommended portfolio for a client: best funds per bucket, then the rung of the
+// mix ladder whose calculated risk score is highest without going above the client's score.
+function hubBuildPortfolio(tierObj, goal, opts) {
+  opts = opts || {};
+  const SA = window.SoulAnalytics;
+  const pool = tierObj.shariah ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
+  const KEYS = ['cash', 'fixed', 'multi', 'eq_dev', 'eq_em', 'eq_spec'];
+  const picks = {};
+  KEYS.forEach(key => {
+    picks[key] = pool.filter(f => fundBucket(f) === key)
+      .sort((a, b) => alFundScore(b, goal, opts.preferDist, opts.preferCcy) - alFundScore(a, goal, opts.preferDist, opts.preferCcy))
+      // one share class per fund: two classes of the same fund add no diversification
+      .filter((f, i, arr) => arr.findIndex(g => AI_SHORT(g.name) === AI_SHORT(f.name)) === i)
+      .slice(0, 2);
+  });
+  const build = mix => {
+    const raw = [];
+    KEYS.forEach(key => {
+      const pct = mix[key] || 0, avail = picks[key];
+      if (pct < 5 || !avail.length) return;   // no token 1–4% holdings
+      const n = Math.min(avail.length, pct >= 25 ? 2 : 1);
+      avail.slice(0, n).forEach(f => raw.push({ f, pct: pct / n, bucket: key }));
+    });
+    if (!raw.length) return [];
+    // scale to 100, cap each fund at 30% when there are enough funds, whole percents
+    const tot = raw.reduce((t, x) => t + x.pct, 0);
+    const w = raw.map(x => x.pct / tot * 100);
+    if (raw.length * 30 >= 100) {
+      for (let it = 0; it < 20; it++) {
+        const over = w.map((v, i) => v > 30 + 1e-9 ? i : -1).filter(i => i >= 0);
+        if (!over.length) break;
+        let ex = 0; over.forEach(i => { ex += w[i] - 30; w[i] = 30; });
+        const free = w.map((v, i) => v < 30 - 1e-9 ? i : -1).filter(i => i >= 0);
+        const ft = free.reduce((t, i) => t + w[i], 0);
+        free.forEach(i => { w[i] += ft ? ex * w[i] / ft : ex / free.length; });
+      }
+    }
+    const fl = w.map(Math.floor); let rem = 100 - fl.reduce((t, v) => t + v, 0);
+    w.map((v, i) => [v - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => {
+      if (rem > 0 && (fl[i] < 30 || raw.length * 30 < 100)) { fl[i]++; rem--; }
+    });
+    return raw.map((x, i) => ({ f: x.f, pct: x.pct, alloc: fl[i], bucket: x.bucket })).filter(x => x.alloc > 0);
+  };
+  let best = null, maxScore = 0;
+  const ladder = SA.mixLadder(goal);
+  ladder.forEach((mix, rung) => {
+    const items = build(mix);
+    if (!items.length) return;
+    const port = hubPortRisk(items.map(x => ({ name: x.f.name, value: x.alloc })));
+    if (!port) return;
+    const cand = { items, mix, port };
+    maxScore = Math.max(maxScore, port.score);
+    if (!best) { best = cand; return; }
+    const fits = port.score <= tierObj.score, bestFits = best.port.score <= tierObj.score;
+    if (fits && (!bestFits || port.score > best.port.score)) best = cand;
+    else if (!fits && !bestFits && port.score < best.port.score) best = cand;
+  });
+  if (best) best.atTop = best.port.score === maxScore && maxScore < tierObj.score;
+  return best || { items: [], mix: tierBucketMix(tierObj, goal), port: null };
 }
 
-const TIER_LABEL = {
-  1: 'Tier 1 — Conservative',
-  2: 'Tier 2 — Balanced',
-  3: 'Tier 3 — Aggressive',
-  4: 'Tier 4 — Shariah',
-};
+// Risk of a set of holdings [{ name, value }], from the same engine
+function hubPortRisk(holdings) {
+  const SA = window.SoulAnalytics;
+  const rows = (holdings || []).filter(h => h && h.name && h.value > 0);
+  if (!SA || !rows.length) return null;
+  const byName = Object.fromEntries(fAllFunds.map(f => [f.name, f]));
+  return SA.analysePortfolio(rows, byName, window._prulinkHist || null);
+}
+function hubFitText(clientScore, port) {
+  if (!port) return '';
+  const al = window.SoulAnalytics.alignment(clientScore, port.score);
+  return al.status === 'aligned' ? 'within the client\'s range'
+    : `${Math.abs(al.d)} points ${al.status} the client\'s range`;
+}
+function describeProfile(t, mix) {
+  const eq = mix.eq_dev + mix.eq_em + mix.eq_spec;
+  return `${t.band} — risk score ${t.score}/99 (target mix: ${mix.fixed + (mix.cash || 0)}% bonds and cash, ${mix.multi}% multi-asset, ${eq}% equity)`;
+}
+const TIER_LABEL = { 1: 'Defensive', 2: 'Conservative', 3: 'Balanced', 4: 'Growth', 5: 'Aggressive' };
 const TIER_DESC = {
-  1: 'Capital preservation · low volatility · 0–5 yr horizon or retiree',
-  2: 'Moderate growth + income · 5–10 yr horizon',
-  3: 'Maximum growth · high loss tolerance · 10+ yr horizon',
-  4: 'Shariah-compliant · Islamic screening applied',
+  1: 'Risk score 1–20 · expected volatility under 5% a year',
+  2: 'Risk score 21–40 · expected volatility 5–8.5% a year',
+  3: 'Risk score 41–60 · expected volatility 8.5–11% a year',
+  4: 'Risk score 61–80 · expected volatility 11–16% a year',
+  5: 'Risk score 81–99 · expected volatility above 16% a year',
 };
 
-// Module 3: tier-based allocation targets (Module 3 of the ILP framework)
-// Tier 1 Conservative: 60% low-risk, 30% medium-risk, 10% high-risk
-// Tier 2 Balanced:     30% low-risk, 40% medium-risk, 30% high-risk
-// Tier 3 Aggressive:   10% low-risk, 20% medium-risk, 70% high-risk
-// Tier 4 Shariah:      same split as base tier, Shariah funds only
-function tierBucketMix({ tier, base }, goal) {
-  const t = tier === 4 ? base : tier;
-  const LMH = {
-    1: { low: 60, mid: 30, hi: 10 },
-    2: { low: 30, mid: 40, hi: 30 },
-    3: { low: 10, mid: 20, hi: 70 },
-  };
-  const lmh   = LMH[t] || LMH[2];
-  let fixed   = lmh.low;
-  let multi   = lmh.mid;
-  const hiPct = lmh.hi;
-  let eq_dev  = Math.round(hiPct * 0.60);
-  let eq_em   = Math.round(hiPct * 0.30);
-  let eq_spec = hiPct - eq_dev - eq_em;
-  // Goal refinements
-  if (goal === 'income') {
-    const s = Math.min(10, eq_dev); multi += s; eq_dev -= s;
-  }
-  if (goal === 'preservation') {
-    fixed += eq_dev + eq_em + eq_spec; eq_dev = 0; eq_em = 0; eq_spec = 0;
-  }
-  return { fixed, multi, eq_dev, eq_em, eq_spec };
+// Target fund mix for the client's band (analytics-engine.js BAND_MIX)
+function tierBucketMix(tierObj, goal) {
+  return window.SoulAnalytics.bandMix(tierObj.band || 'Balanced', goal);
 }
 
 // Shariah toggle handlers
@@ -5652,58 +5691,22 @@ function runAllocator() {
   setTimeout(() => resultsEl.classList.remove('result-shimmer'), 420);
 
   const profile   = { age, retireAge, goal, horizon, targetRet, riskTol, monthly, tenure, income, dependants, shariah };
-  const score     = alRiskScore(profile);          // 1–5 for risk display label
+  const score     = clientTier(profile).tier;          // 1–5 for risk display label
   const tierObj   = clientTier(profile);            // Module 1: tier 1–4
   const mix       = tierBucketMix(tierObj, goal);   // Module 3: allocation targets
   const preferDist= goal === 'income';
 
-  // Module 2: Shariah filter for Tier 4
-  const fundPool  = tierObj.tier === 4 ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
-  if (tierObj.tier === 4 && fundPool.length < 3) {
-    warn.textContent = `Only ${fundPool.length} Shariah-compliant fund(s) available — portfolio may be limited.`;
+  // Shariah: Shariah-compliant funds only, never conventional funds as filler
+  const fundPool  = tierObj.shariah ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
+  if (tierObj.shariah && fundPool.length < 3) {
+    warn.textContent = `Only ${fundPool.length} Shariah-compliant PRULink fund${fundPool.length === 1 ? '' : 's'} available, so the portfolio cannot follow the ${tierObj.band} mix. Check suitability with the client before proceeding.`;
     warn.classList.remove('hidden');
   }
 
-  const buckets = [
-    { key:'fixed',   pct: mix.fixed,   n: mix.fixed   >= 40 ? 2 : 1 },
-    { key:'multi',   pct: mix.multi,   n: mix.multi   >= 28 ? 2 : 1 },
-    { key:'eq_dev',  pct: mix.eq_dev,  n: mix.eq_dev  >= 28 ? 2 : 1 },
-    { key:'eq_em',   pct: mix.eq_em,   n: mix.eq_em   >= 20 ? 2 : 1 },
-    { key:'eq_spec', pct: mix.eq_spec, n: 1 },
-  ];
-
-  const portfolio = [];
-  for (const { key, pct, n } of buckets) {
-    if (pct <= 0) continue;
-    // For Tier 4, fall back to full pool if no Shariah fund exists in this bucket
-    let pool = fundPool.filter(f => fundBucket(f) === key);
-    if (!pool.length && tierObj.tier === 4) pool = fAllFunds.filter(f => fundBucket(f) === key);
-    pool.sort((a,b) => alFundScore(b, goal, preferDist, preferCcy) - alFundScore(a, goal, preferDist, preferCcy));
-    const picks = pool.slice(0, n);
-    if (!picks.length) continue;
-    picks.forEach(f => portfolio.push({ f, pct: pct / picks.length, bucket: key }));
-  }
-
-  // Normalise to 100%
-  const tot = portfolio.reduce((s,x) => s + x.pct, 0);
-  portfolio.forEach(x => { x.alloc = Math.round(x.pct / tot * 100); });
-  let diff = 100 - portfolio.reduce((s,x) => s + x.alloc, 0);
-  if (diff && portfolio.length) portfolio.sort((a,b) => b.alloc - a.alloc)[0].alloc += diff;
-
-  // Module 3: no single fund > 30% — redistribute excess
-  let iters = 0;
-  while (iters++ < 8) {
-    const over = portfolio.filter(x => x.alloc > 30);
-    if (!over.length) break;
-    let excess = 0;
-    over.forEach(x => { excess += x.alloc - 30; x.alloc = 30; });
-    const under = portfolio.filter(x => x.alloc < 30);
-    if (!under.length) break;
-    const uTotal = under.reduce((s,x) => s + x.alloc, 0);
-    if (uTotal > 0) under.forEach(x => { x.alloc += Math.round(excess * x.alloc / uTotal); });
-    diff = 100 - portfolio.reduce((s,x) => s + x.alloc, 0);
-    if (diff) portfolio.sort((a,b) => b.alloc - a.alloc)[0].alloc += diff;
-  }
+  const built = hubBuildPortfolio(tierObj, goal, { preferDist, preferCcy });
+  const portfolio = built.items;
+  tierObj.mix = built.mix;
+  tierObj.atTop = built.atTop;
 
   // Weighted expected return (3Y)
   const withRet = portfolio.filter(x => x.f.performance['3y'] != null);
@@ -5712,6 +5715,7 @@ function runAllocator() {
     : null;
 
   window.__soulLastAllocation = portfolio.map(x => ({ name: x.f.name, pct: x.alloc }));
+  tierObj.port = built.port;
   renderAllocation(portfolio, score, tierObj, profile, expRet);
 }
 
@@ -5781,12 +5785,20 @@ function alProjChart(tenure, pmt, rate) {
 }
 
 function renderAllocation(portfolio, score, tierObj, profile, expRet) {
-  const tier = tierObj?.tier || 2;
-  // Risk pill aligned to portfolio tier (not raw risk score) — avoids "Very Aggressive" pill on a Balanced portfolio
-  const tierPillLabel = { 1:'Conservative', 2:'Balanced', 3:'Aggressive', 4:'Balanced' };
-  const tierPillColor = { 1:'#93c5fd',      2:'#fcd34d',  3:'#fb923c',   4:'#fcd34d'  };
-  const pillLabel = tierPillLabel[tier] || 'Balanced';
+  const tier = tierObj?.tier || 3;
+  // Same score and bands as Portfolio Analytics
+  const tierPillColor = { 1:'#93c5fd', 2:'#6ee7b7', 3:'#fcd34d', 4:'#fb923c', 5:'#f87171' };
+  const pillLabel = `${tierObj.band} · ${tierObj.score}/99`;
   const pillColor = tierPillColor[tier] || '#fcd34d';
+  const port = tierObj.port;
+  const tgt = { '2-4': 0.02, '4-6': 0.04, '6-8': 0.06, '8-10': 0.08, '10+': 0.10 }[profile.targetRet];
+  const riskNotes = [
+    ...(tierObj.caps || []).map(c => c.reason),
+    port && tgt != null && tgt > port.expRet + 0.005
+      ? `The ${profile.targetRet}% target is above the ${(port.expRet * 100).toFixed(1)}% a year this ${tierObj.band} portfolio is expected to earn. Reaching it would take more risk than the profile allows.` : null,
+    port && tierObj.atTop && port.score < tierObj.score - 10
+      ? `This is the highest-risk diversified mix the tools build (score ${port.score}). Scoring higher would mean concentrating in single regions or sectors, which is not needed to suit this client.` : null,
+  ].filter(Boolean);
   const GL = {retirement:'Retirement Planning', growth:'Wealth Accumulation', education:'Education Fund', income:'Regular Income', preservation:'Capital Preservation'};
 
   document.getElementById('alloc-empty').style.display = 'none';
@@ -5860,12 +5872,14 @@ function renderAllocation(portfolio, score, tierObj, profile, expRet) {
     <div class="al-result-header">
       <div class="al-profile-row">
         <span class="al-risk-pill" style="background:${pillColor}22;color:${pillColor};border:1px solid ${pillColor}44">${pillLabel}</span>
-        <span class="al-tier-badge t${tier}" title="${TIER_DESC[tier]}">${TIER_LABEL[tier]}</span>
+        <span class="al-tier-badge t${tier}" title="${TIER_DESC[tier]}">Client profile</span>
         <span class="al-info-txt" style="margin-left:0.4rem">${GL[profile.goal]||profile.goal} &nbsp;·&nbsp; ${profile.horizon}-year horizon &nbsp;·&nbsp; Age ${profile.age}</span>
       </div>
       <div class="al-summary-stats">
         <div><div class="al-stat-l">Est. Portfolio Return</div><div class="al-stat-v">${retStr}</div></div>
+        ${port ? `<div><div class="al-stat-l">Portfolio Risk Score</div><div class="al-stat-v">${port.score} · ${port.band}</div><div style="font-size:0.6rem;color:rgba(255,255,255,0.35)">${hubFitText(tierObj.score, port)}</div></div>` : ''}
       </div>
+      ${riskNotes.length ? `<div style="margin-top:0.6rem;font-size:0.68rem;color:#fcd34d;line-height:1.5">${riskNotes.join('<br>')}</div>` : ''}
       ${metricsHtml}
       ${projHtml}
     </div>
@@ -6226,47 +6240,19 @@ function runRebalancer() {
 
   // ── Module 1: client tier ──────────────
   const profile  = { age, goal, horizon, targetRet, riskTol, monthly, tenure, income, dependants, shariah };
-  const score    = alRiskScore(profile);
+  const score    = clientTier(profile).tier;
   const tierObj  = clientTier(profile);
 
   // ── Module 3: recommended allocation using tier-based targets ──
   const mix      = tierBucketMix(tierObj, goal);
-  const fundPool = tierObj.tier === 4 ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
-  const buckets  = [
-    { key:'fixed',   pct: mix.fixed,   n: mix.fixed   >= 40 ? 2 : 1 },
-    { key:'multi',   pct: mix.multi,   n: mix.multi   >= 28 ? 2 : 1 },
-    { key:'eq_dev',  pct: mix.eq_dev,  n: mix.eq_dev  >= 28 ? 2 : 1 },
-    { key:'eq_em',   pct: mix.eq_em,   n: mix.eq_em   >= 20 ? 2 : 1 },
-    { key:'eq_spec', pct: mix.eq_spec, n: 1 },
-  ];
-  const recPortfolio = [];
-  for (const { key, pct, n } of buckets) {
-    if (pct <= 0) continue;
-    let pool = fundPool.filter(f => fundBucket(f) === key);
-    if (!pool.length && tierObj.tier === 4) pool = fAllFunds.filter(f => fundBucket(f) === key);
-    pool.sort((a,b) => alFundScore(b,goal,goal==='income',null) - alFundScore(a,goal,goal==='income',null));
-    const picks = pool.slice(0, n);
-    if (!picks.length) continue;
-    picks.forEach(f => recPortfolio.push({ f, alloc: pct / picks.length }));
-  }
-  const recTotal = recPortfolio.reduce((s,x) => s + x.alloc, 0);
-  recPortfolio.forEach(x => { x.alloc = Math.round(x.alloc / recTotal * 100); });
-  let rdiff = 100 - recPortfolio.reduce((s,x) => s + x.alloc, 0);
-  if (rdiff && recPortfolio.length) recPortfolio.sort((a,b)=>b.alloc-a.alloc)[0].alloc += rdiff;
+  const fundPool = tierObj.shariah ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
+  const built = hubBuildPortfolio(tierObj, goal, { preferDist: goal === 'income', preferCcy: null });
+  const recPortfolio = built.items;
+  tierObj.mix = built.mix;
+  tierObj.atTop = built.atTop;
 
-  // Module 3: cap at 30%
-  let riters = 0;
-  while (riters++ < 8) {
-    const over = recPortfolio.filter(x => x.alloc > 30);
-    if (!over.length) break;
-    let excess = 0;
-    over.forEach(x => { excess += x.alloc - 30; x.alloc = 30; });
-    const under = recPortfolio.filter(x => x.alloc < 30);
-    const uTotal = under.reduce((s,x) => s + x.alloc, 0);
-    if (uTotal > 0) under.forEach(x => { x.alloc += Math.round(excess * x.alloc / uTotal); });
-    rdiff = 100 - recPortfolio.reduce((s,x) => s + x.alloc, 0);
-    if (rdiff) recPortfolio.sort((a,b)=>b.alloc-a.alloc)[0].alloc += rdiff;
-  }
+  tierObj.port = built.port;
+  tierObj.curPort = hubPortRisk(holdings.map(h => ({ name: h.fund?.name, value: h.value })));
 
   // ── Build rebalancing trades with Module 4 drift flags ─────────────
   // Median 1Y return across all held funds (for performance trigger)
@@ -6333,8 +6319,8 @@ function runRebalancer() {
 }
 
 function renderRebalancerResults({ totalInvested, totalCurrentValue, absGain, pctGain, cagr, years, score, tierObj, trades, compRows, milestones, startDate }) {
-  const tier = tierObj?.tier || 2;
-  const SL = ['','Very Conservative','Conservative','Moderate','Aggressive','Very Aggressive'];
+  const tier = tierObj?.tier || 3;
+  const SL = ['','Defensive','Conservative','Balanced','Growth','Aggressive'];
   const fmtSGD = v => 'S$' + Math.abs(v).toLocaleString(undefined, {minimumFractionDigits:0,maximumFractionDigits:0});
   const fmtPct = v => (v>=0?'+':'') + (v*100).toFixed(1) + '%';
 
@@ -6348,7 +6334,7 @@ function renderRebalancerResults({ totalInvested, totalCurrentValue, absGain, pc
     <div class="rb-kpi"><div class="rb-kpi-l">Current Value</div><div class="rb-kpi-v">${fmtSGD(totalCurrentValue)}</div><div class="rb-kpi-sub">as of today</div></div>
     <div class="rb-kpi"><div class="rb-kpi-l">Gain / Loss</div><div class="rb-kpi-v ${absGain>=0?'pos':'neg'}">${absGain>=0?'+':'-'}${fmtSGD(absGain)}</div><div class="rb-kpi-sub">${fmtPct(pctGain)} total</div></div>
     <div class="rb-kpi"><div class="rb-kpi-l">Annual return</div><div class="rb-kpi-v ${(cagr||0)>=0?'pos':'neg'}">${cagr!=null?fmtPct(cagr):'—'}</div><div class="rb-kpi-sub">money-weighted, per year</div></div>
-    <div class="rb-kpi"><div class="rb-kpi-l">Risk Profile</div><div class="rb-kpi-v" style="font-size:0.88rem;line-height:1.3">${SL[score]||'Moderate'}</div><div class="rb-kpi-sub"><span class="al-tier-badge t${tier}" style="font-size:0.56rem;padding:1px 6px;margin-left:0">${TIER_LABEL[tier]||''}</span></div></div>
+    <div class="rb-kpi"><div class="rb-kpi-l">Risk Profile</div><div class="rb-kpi-v" style="font-size:0.88rem;line-height:1.3">${tierObj.band} · ${tierObj.score}/99</div><div class="rb-kpi-sub">${tierObj.curPort ? `Current portfolio ${tierObj.curPort.score} (${tierObj.curPort.band}), ${hubFitText(tierObj.score, tierObj.curPort)}` : ''}${tierObj.port ? `<br>Recommended ${tierObj.port.score} (${tierObj.port.band})` : ''}</div></div>
   </div>`;
 
   // Timeline
@@ -6467,6 +6453,9 @@ async function runAIAnalysis() {
 
   // Show instant rule-based result first, then enhance with AI
   runAllocator();
+  const retireAge = parseInt(document.getElementById('al-retire-age')?.value) || null;
+  const aiTier = clientTier({ age, goal, horizon, targetRet, riskTol, shariah, retireAge });
+  const aiMix  = hubBuildPortfolio(aiTier, goal, { preferDist: goal === 'income', preferCcy: ccy === 'any' ? null : ccy }).mix;
 
   const btn = document.getElementById('btn-ai-analysis');
   btn.disabled = true;
@@ -6493,8 +6482,9 @@ async function runAIAnalysis() {
           age, goal, horizon, targetRet, riskTol,
           ccy: ccy === 'any' ? null : ccy,
           monthly, tenure, income, dependants, shariah,
-          tier: clientTier({ age, goal, horizon, targetRet, riskTol, shariah }).tier,
-          tierLabel: TIER_LABEL[clientTier({ age, goal, horizon, targetRet, riskTol, shariah }).tier],
+          tier: aiTier.tier,
+          tierLabel: describeProfile(aiTier, aiMix),
+          mix: aiMix,
         },
         funds:   aiFundsPayload(),
         priceDate: meta.priceDate || '',
@@ -6512,7 +6502,7 @@ async function runAIAnalysis() {
     }
 
     const ai = await resp.json();
-    renderAIResult(ai, { age, goal, horizon, targetRet, riskTol, shariah, income, dependants }, out);
+    renderAIResult(ai, { age, goal, horizon, targetRet, riskTol, shariah, income, dependants, clientScore: aiTier.score, clientBand: aiTier.band }, out);
 
   } catch (e) {
     document.getElementById('ai-loader')?.remove();
@@ -6989,7 +6979,7 @@ function openClientReport(ai, profile, enrich, qa, mcResult) {
   var GL = { retirement:'Retirement Planning', growth:'Wealth Accumulation', education:'Education Fund', income:'Regular Income', preservation:'Capital Preservation' };
   var RL = ['','Very Low','Low','Moderate','High','Very High'];
   var RC = ['','#059669','#16a34a','#ca8a04','#ea580c','#dc2626'];
-  var sc = Math.max(1, Math.min(5, (ai.riskScore||3)));
+  var sc = profile.clientBand ? window.SoulAnalytics.bandIndex(profile.clientBand) : Math.max(1, Math.min(5, (ai.riskScore||3)));
 
   function svgDonut(slices, sz) {
     var cx=sz/2, cy=sz/2, r=sz*0.42, ri=sz*0.26;
@@ -7072,6 +7062,8 @@ function renderAIResult(ai, profile, container) {
   const GL = { retirement:'Retirement Planning',growth:'Wealth Accumulation',education:'Education Fund',income:'Regular Income',preservation:'Capital Preservation' };
   const BL = { fixed:'Fixed Income',multi:'Multi-Asset',eq_dev:'Global Equity',eq_em:'Regional Equity',eq_spec:'Specialty Equity' };
 
+  // The client's band from the shared engine, not a label from the AI
+  if (profile.clientBand) { ai.riskLabel = `${profile.clientBand} · ${profile.clientScore}/99`; ai.riskScore = window.SoulAnalytics.bandIndex(profile.clientBand); }
   const sc = Math.max(1, Math.min(5, ai.riskScore || 3));
   const col = SC[sc] || '#fcd34d';
 
@@ -7218,7 +7210,7 @@ function renderAIResult(ai, profile, container) {
         <div><div class="al-stat-l">Est. Volatility</div><div class="al-stat-v" style="color:#fcd34d">~${aiPortMetrics.vL}–${aiPortMetrics.vH}%</div></div>
         <div><div class="al-stat-l">Max Drawdown</div><div class="al-stat-v" style="color:#fb923c">~-${aiPortMetrics.dL} to -${aiPortMetrics.dH}%</div></div>
         ${aiPortMetrics.rrRatio ? `<div><div class="al-stat-l">Return/Risk</div><div class="al-stat-v">${aiPortMetrics.rrRatio}×</div></div>` : ''}
-        <div><div class="al-stat-l">Risk Score</div><div class="al-stat-v" style="color:${col}">${ai.riskScore||'—'}/5</div></div>
+        <div><div class="al-stat-l">Client Profile</div><div class="al-stat-v" style="color:${col}">${ai.riskLabel||'—'}</div></div>
       </div>
       <div style="font-size:0.59rem;color:rgba(255,255,255,0.18);margin-top:0.5rem">Volatility & drawdown are indicative estimates based on fund risk classifications, with diversification adjustment. Actual figures may differ.</div>
     </div>`;
@@ -7271,7 +7263,7 @@ function renderAIResult(ai, profile, container) {
   const ratioCol = v => !v ? 'rgba(255,255,255,0.5)' : parseFloat(v) >= 1.0 ? '#6ee7b7' : parseFloat(v) >= 0.5 ? '#fcd34d' : '#fb923c';
   const quantHtml = qa.sharpeRatio != null ? `
     <div class="ai-quant">
-      <div class="ai-quant-title">✦ Portfolio Analytics · calculated from PRULink price data · Risk score ${qa.riskScore ?? '—'} (${qa.riskBand || '—'})</div>
+      <div class="ai-quant-title">✦ Portfolio Analytics · calculated from PRULink price data · Risk score ${qa.riskScore ?? '—'} (${qa.riskBand || '—'})${profile.clientScore != null && aiPort ? ` · client ${profile.clientScore} (${profile.clientBand}): ${hubFitText(profile.clientScore, aiPort)}` : ''}</div>
       <div>
         <div class="ai-quant-label">Sharpe Ratio</div>
         <div class="ai-quant-value" style="color:${ratioCol(qa.sharpeRatio)}">${fmtR2(qa.sharpeRatio)}</div>
@@ -7515,44 +7507,14 @@ async function runRBAIAnalysis() {
 
   // Rebuild recommended portfolio & trades using tier-based logic (same as runRebalancer)
   const profile  = { age, goal, horizon, targetRet, riskTol, monthly, tenure, income, dependants, shariah };
-  const score    = alRiskScore(profile);
+  const score    = clientTier(profile).tier;
   const tierObj  = clientTier(profile);
   const mix      = tierBucketMix(tierObj, goal);
-  const fundPool = tierObj.tier === 4 ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
-  const buckets  = [
-    { key:'fixed',   pct: mix.fixed,   n: mix.fixed   >= 40 ? 2 : 1 },
-    { key:'multi',   pct: mix.multi,   n: mix.multi   >= 28 ? 2 : 1 },
-    { key:'eq_dev',  pct: mix.eq_dev,  n: mix.eq_dev  >= 28 ? 2 : 1 },
-    { key:'eq_em',   pct: mix.eq_em,   n: mix.eq_em   >= 20 ? 2 : 1 },
-    { key:'eq_spec', pct: mix.eq_spec, n: 1 },
-  ];
-  const recPortfolio = [];
-  for (const { key, pct, n } of buckets) {
-    if (pct <= 0) continue;
-    let pool = fundPool.filter(f => fundBucket(f) === key);
-    if (!pool.length && tierObj.tier === 4) pool = fAllFunds.filter(f => fundBucket(f) === key);
-    pool.sort((a,b) => alFundScore(b,goal,goal==='income',null) - alFundScore(a,goal,goal==='income',null));
-    const picks = pool.slice(0, n);
-    if (!picks.length) continue;
-    picks.forEach(f => recPortfolio.push({ f, alloc: pct / picks.length }));
-  }
-  const recTotal = recPortfolio.reduce((s,x) => s + x.alloc, 0);
-  recPortfolio.forEach(x => { x.alloc = Math.round(x.alloc / recTotal * 100); });
-  let rdiff = 100 - recPortfolio.reduce((s,x) => s + x.alloc, 0);
-  if (rdiff && recPortfolio.length) recPortfolio.sort((a,b)=>b.alloc-a.alloc)[0].alloc += rdiff;
-  // Module 3: cap at 30%
-  let riters = 0;
-  while (riters++ < 8) {
-    const over = recPortfolio.filter(x => x.alloc > 30);
-    if (!over.length) break;
-    let excess = 0;
-    over.forEach(x => { excess += x.alloc - 30; x.alloc = 30; });
-    const under = recPortfolio.filter(x => x.alloc < 30);
-    const uTotal = under.reduce((s,x) => s + x.alloc, 0);
-    if (uTotal > 0) under.forEach(x => { x.alloc += Math.round(excess * x.alloc / uTotal); });
-    rdiff = 100 - recPortfolio.reduce((s,x) => s + x.alloc, 0);
-    if (rdiff) recPortfolio.sort((a,b)=>b.alloc-a.alloc)[0].alloc += rdiff;
-  }
+  const fundPool = tierObj.shariah ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
+  const built = hubBuildPortfolio(tierObj, goal, { preferDist: goal === 'income', preferCcy: null });
+  const recPortfolio = built.items;
+  tierObj.mix = built.mix;
+  tierObj.atTop = built.atTop;
 
   const trades = [];
   for (const rec of recPortfolio) {
@@ -7611,7 +7573,7 @@ async function runRBAIAnalysis() {
         profile: {
           age, goal, horizon, targetRet, riskTol,
           monthly, tenure, income, dependants, shariah,
-          tier: tierObj.tier, tierLabel: TIER_LABEL[tierObj.tier],
+          tier: tierObj.tier, tierLabel: describeProfile(tierObj, built.mix), mix: built.mix,
         },
         currentHoldings,
         trades,
@@ -9946,6 +9908,8 @@ async function spAI() {
   </div>`;
 
   const goalLabels = { retirement:'Retirement Planning', growth:'Wealth Accumulation', education:'Education Fund', preservation:'Capital Preservation', legacy:'Legacy / Estate Planning' };
+  const spTier = clientTier({ age, horizon, goal, shariah, riskTol: { conservative: 'low', moderate: 'medium', aggressive: 'high' }[risk] || 'medium' });
+  const spMix  = hubBuildPortfolio(spTier, goal, { preferDist: goal === 'income' }).mix;
   const riskToTol = { conservative: '1 — Low risk, capital preservation priority', moderate: '3 — Moderate, balanced growth and protection', aggressive: '5 — High risk, maximum growth orientation' };
 
   try {
@@ -9963,8 +9927,9 @@ async function spAI() {
           tenure: horizon + ' years',
           income: 'Single premium — S$' + amount.toLocaleString() + ' lump sum',
           dependants: '',
-          tier: risk === 'conservative' ? 1 : risk === 'moderate' ? 2 : 3,
-          tierLabel: risk === 'conservative' ? 'Capital preservation · low volatility' : risk === 'moderate' ? 'Moderate growth + income' : 'Maximum growth · high loss tolerance',
+          tier: spTier.tier,
+          tierLabel: describeProfile(spTier, spMix),
+          mix: spMix,
           context: 'Single premium ILP investment. Goal: ' + (goalLabels[goal]||goal) + '. Lump sum: S$' + amount.toLocaleString() + '. Horizon: ' + horizon + ' years. Shariah: ' + (shariah?'Yes':'No') + '. Please recommend a specific PRULink fund allocation suited to this profile, comment on current market conditions and how they affect the recommended mix, and flag any risks specific to a single premium structure (concentration, timing, lock-in).',
         },
         funds: aiFundsPayload(),
@@ -9982,7 +9947,7 @@ async function spAI() {
     }
 
     const ai = await resp.json();
-    renderAIResult(ai, { age, goal, horizon, targetRet: age+horizon, riskTol: riskToTol[risk], shariah, income: 'Single premium S$'+amount.toLocaleString(), dependants: '' }, out);
+    renderAIResult(ai, { age, goal, horizon, targetRet: age+horizon, riskTol: riskToTol[risk], shariah, income: 'Single premium S$'+amount.toLocaleString(), dependants: '', clientScore: spTier.score, clientBand: spTier.band }, out);
   } catch(e) {
     btn.disabled = false;
     btn.innerHTML = '✦ AI Market Analysis';

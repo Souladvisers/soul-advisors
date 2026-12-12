@@ -77,7 +77,8 @@ module.exports = async function handler(req, res) {
     3: 'Tier 3 — Aggressive (10% low-risk / 20% medium / 70% high)',
     4: 'Tier 4 — Shariah-Compliant (Islamic screening required)',
   };
-  const clientTierStr = tierMap[tier] || tierMap[2];
+  // The page sends the client's risk profile from the shared analytics engine
+  const clientTierStr = tierLabel || tierMap[tier] || tierMap[2];
   const extProfile = [
     monthly    ? `Monthly premium: S$${monthly}` : null,
     tenure     ? `Policy tenure remaining: ${tenure} years` : null,
@@ -92,7 +93,7 @@ module.exports = async function handler(req, res) {
 
 ## MODULE 1 — CLIENT PROFILE
 Age: ${profile.age} | Goal: ${goalLabel} | Remaining Horizon: ${profile.horizon} years | Target: ${profile.targetRet}% p.a. | Risk Tolerance: ${profile.riskTol}
-${extProfile ? extProfile + '\n' : ''}Client Tier: ${clientTierStr}
+${extProfile ? extProfile + '\n' : ''}Client Risk Profile: ${clientTierStr}
 Shariah requirement: ${shariah === 'yes' ? 'YES — Shariah/Islamic-compliant funds only' : 'No'}
 
 ## PORTFOLIO PERFORMANCE SINCE INCEPTION
