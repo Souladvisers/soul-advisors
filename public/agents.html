@@ -5783,12 +5783,13 @@ function alProjChart(bands) {
 }
 
 // Projected value box with the fan chart, shared by the Allocator and the AI result
-function alProjBlock(mc, pmt, tenure, expRet, vol) {
+function alProjBlock(mc, pmt, tenure, expRet, vol, start) {
   if (!mc || !mc.bands) return '';
   const fmt = v => v ? 'S$' + Math.round(v).toLocaleString() : '—';
+  const what = [start ? fmt(start) + ' now' : '', pmt ? 'S$' + pmt + '/mo' : ''].filter(Boolean).join(' + ');
   return `
     <div style="margin-top:1rem;padding:0.85rem 1rem;background:rgba(184,151,90,0.07);border:1px solid rgba(184,151,90,0.2);border-radius:6px">
-      <div style="font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(184,151,90,0.7);margin-bottom:0.45rem">Projected Portfolio Value (S$${pmt}/mo · ${tenure} yrs)</div>
+      <div style="font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(184,151,90,0.7);margin-bottom:0.45rem">Projected Portfolio Value (${what} · ${tenure} yrs)</div>
       <div style="display:flex;gap:1.5rem;flex-wrap:wrap">
         <div><div style="font-size:0.62rem;color:rgba(255,255,255,0.35);margin-bottom:2px">Pessimistic</div><div style="font-size:1rem;font-weight:700;color:#93c5fd">${fmt(mc.p10)}</div></div>
         <div><div style="font-size:0.62rem;color:rgba(255,255,255,0.35);margin-bottom:2px">Expected</div><div style="font-size:1rem;font-weight:700;color:var(--accent)">${fmt(mc.p50)}</div></div>
@@ -7325,11 +7326,12 @@ function renderAIResult(ai, profile, container) {
 
   // ── Monte Carlo Projections ───────────────────────────────────────────
   const mcPmt = parseFloat(profile.monthly) || 0;
+  const mcStart = parseFloat(profile.start) || 0;    // lump sum (Single Premium)
   const mcYrs = parseInt(profile.tenure)    || 0;
   const mcRet = qa.expectedReturn    != null ? parseFloat(qa.expectedReturn) / 100    : (aiExpRet || 0.07);
   const mcVol = qa.expectedVolatility != null ? parseFloat(qa.expectedVolatility) / 100 : 0.12;
-  const mcResult = (mcPmt && mcYrs)
-    ? (SA ? SA.monteCarlo({ start: 0, monthly: mcPmt, years: mcYrs, ret: mcRet, vol: mcVol, sims: 2000, seed: 7 })
+  const mcResult = ((mcPmt || mcStart) && mcYrs)
+    ? (SA ? SA.monteCarlo({ start: mcStart, monthly: mcPmt, years: mcYrs, ret: mcRet, vol: mcVol, sims: 2000, seed: 7 })
           : monteCarloFV(mcPmt, mcYrs, mcRet, mcVol, 1500))
     : null;
   const mcFmt = v => v ? 'S$' + Math.round(v).toLocaleString() : '—';
@@ -7342,7 +7344,7 @@ function renderAIResult(ai, profile, container) {
   ] : [];
   const mcMax = mcResult ? mcResult.p90 : 1;
   // Same projection box and fan chart as the Allocator, from the engine's numbers for this portfolio
-  const mcHtml = mcResult && mcResult.bands ? alProjBlock(mcResult, mcPmt, mcYrs, mcRet, mcVol) : aiProjHtml;
+  const mcHtml = mcResult && mcResult.bands ? alProjBlock(mcResult, mcPmt, mcYrs, mcRet, mcVol, mcStart) : aiProjHtml;
 
   // ── Benchmark Positioning ─────────────────────────────────────────────
   const bp = ai.benchmarkPositioning || {};
@@ -7592,7 +7594,7 @@ async function runRBAIAnalysis() {
     }
 
     const ai = await resp.json();
-    renderRBAIResult(ai, out);
+    renderRBAIResult(ai, out, { items: recPortfolio, port: built.port, start: totalCurrentValue, monthly: monthly || 0, years: tenure || horizon });
 
   } catch(e) {
     document.getElementById('rb-ai-loader')?.remove();
@@ -7607,7 +7609,7 @@ async function runRBAIAnalysis() {
   }
 }
 
-function renderRBAIResult(ai, container) {
+function renderRBAIResult(ai, container, rec) {
   const urgency = (ai.rebalancingUrgency || 'gradual').toLowerCase();
   const urgencyIcon  = urgency === 'immediate' ? '🔴' : urgency === 'wait' ? '🟢' : '🟡';
   const urgencyLabel = urgency === 'immediate' ? 'ACT NOW' : urgency === 'wait' ? 'WAIT' : 'GRADUAL';
@@ -7687,6 +7689,20 @@ function renderRBAIResult(ai, container) {
       </div>` : '';
 
   const risksHtml = (ai.risks||[]).map(r => `<div class="ai-risk-row">${r}</div>`).join('');
+
+  // Recommended portfolio: same fund-mix donut and projection fan chart as the Allocator,
+  // calculated by the analytics engine (never by the AI)
+  const SAr = window.SoulAnalytics;
+  const recMc = rec && rec.port && SAr && rec.years && (rec.start || rec.monthly)
+    ? SAr.monteCarlo({ start: rec.start, monthly: rec.monthly, years: rec.years, ret: rec.port.expRet, vol: rec.port.vol, sims: 2000, seed: 7 }) : null;
+  const recHtml = rec && rec.items && rec.items.length ? `<div class="rb-ai-block" style="margin-bottom:1.5rem">
+      <div class="rb-ai-hd"><span class="rb-ai-hd-title">◎ Recommended Portfolio</span>
+        ${rec.port ? `<span style="margin-left:auto;font-size:0.65rem;color:rgba(255,255,255,0.4)">Risk score ${rec.port.score} · ${rec.port.band} · ${(rec.port.expRet*100).toFixed(1)}% a year expected</span>` : ''}</div>
+      <div class="rb-ai-body">
+        ${alDonutChart(rec.items, AI_SHORT)}
+        ${recMc ? alProjBlock(recMc, rec.monthly, rec.years, rec.port.expRet, rec.port.vol, rec.start) : ''}
+      </div>
+    </div>` : '';
   const dateStr   = new Date().toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'});
 
   const el = document.createElement('div');
@@ -7734,6 +7750,8 @@ function renderRBAIResult(ai, container) {
       </div>
       ${tradesHtml || '<div style="padding:1rem;font-size:0.78rem;color:rgba(255,255,255,0.35)">No trade adjustments suggested.</div>'}
     </div>
+
+    ${recHtml}
 
     ${swapsHtml}
     ${oppsHtml}
@@ -9940,7 +9958,7 @@ async function spAI() {
     }
 
     const ai = await resp.json();
-    renderAIResult(ai, { age, goal, horizon, targetRet: age+horizon, riskTol: riskToTol[risk], shariah, income: 'Single premium S$'+amount.toLocaleString(), dependants: '', clientScore: spTier.score, clientBand: spTier.band }, out);
+    renderAIResult(ai, { age, goal, horizon, targetRet: age+horizon, riskTol: riskToTol[risk], shariah, income: 'Single premium S$'+amount.toLocaleString(), dependants: '', clientScore: spTier.score, clientBand: spTier.band, start: amount, tenure: horizon }, out);
   } catch(e) {
     btn.disabled = false;
     btn.innerHTML = '✦ AI Market Analysis';
