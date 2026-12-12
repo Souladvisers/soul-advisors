@@ -1,5 +1,5 @@
-import { resolveAuth, tokenFrom } from './_auth.js';
-const FILE_PATH = 'public/inventory-data.json';
+import { resolveAuth, tokenFrom, openFromRepo, sealForRepo } from './_auth.js';
+const FILE_PATH = 'private/inventory-data.json';  // not served; encrypted when AUTH_SECRET is set
 const MEMBERS_PATH = 'public/data.json';
 
 function githubHeaders() {
@@ -24,7 +24,7 @@ async function fetchGithubFile(path, headers) {
   const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, { headers });
   if (!res.ok) return null;
   const file = await res.json();
-  const data = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+  const data = openFromRepo(JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')));
   return { data, sha: file.sha };
 }
 
@@ -89,7 +89,7 @@ export default async function handler(req, res) {
     agent.coachingLog = [...(agent.coachingLog || []), entry];
 
     const { OWNER, REPO } = repoInfo();
-    const updatedContent = Buffer.from(JSON.stringify(inventory, null, 2)).toString('base64');
+    const updatedContent = sealForRepo(FILE_PATH, inventory);
     const saveRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
       method: 'PUT',
       headers,
@@ -141,7 +141,7 @@ export default async function handler(req, res) {
   ];
 
   const { OWNER, REPO } = repoInfo();
-  const updatedContent = Buffer.from(JSON.stringify(inventory, null, 2)).toString('base64');
+  const updatedContent = sealForRepo(FILE_PATH, inventory);
   const saveRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE_PATH}`, {
     method: 'PUT',
     headers,

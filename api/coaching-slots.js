@@ -1,7 +1,7 @@
-import { resolveAuth, tokenFrom } from './_auth.js';
+import { resolveAuth, tokenFrom, openFromRepo, sealForRepo } from './_auth.js';
 import { createEvent, deleteEvent, isConfigured } from './_googleCalendar.js';
 
-const FILE_PATH = 'public/coaching-slots.json';
+const FILE_PATH = 'private/coaching-slots.json';  // not served; encrypted when AUTH_SECRET is set
 const MEMBERS_PATH = 'public/data.json';
 
 function githubHeaders() {
@@ -26,13 +26,13 @@ async function fetchGithubFile(path, headers) {
   const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, { headers });
   if (!res.ok) return null;
   const file = await res.json();
-  const data = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+  const data = openFromRepo(JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')));
   return { data, sha: file.sha };
 }
 
 async function saveGithubFile(path, data, sha, headers, message) {
   const { OWNER, REPO } = repoInfo();
-  const content = Buffer.from(JSON.stringify(data, null, 2)).toString('base64');
+  const content = sealForRepo(path, data);
   return fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
     method: 'PUT',
     headers,

@@ -79,6 +79,17 @@ export async function saveCreds(headers, creds, sha, message) {
   return putFile(CRED_PATH, encrypt(creds), sha, message, headers);
 }
 
+// ── private data files (appointments, coaching, targets, pipeline) ──
+// Kept under private/ (not served by the site). The repository is public, so with
+// AUTH_SECRET set they are encrypted like the credentials; without it they are
+// still readable on GitHub. Reading accepts either form, so setting the secret
+// later needs no migration: each file is encrypted at its next save.
+export function openFromRepo(parsed) { return parsed && parsed.enc ? decrypt(parsed) : parsed; }
+export function sealForRepo(path, data) {
+  const body = String(path).startsWith('private/') ? encrypt(data) : data;
+  return Buffer.from(JSON.stringify(body, null, 2)).toString('base64');
+}
+
 // ── password hashing ──
 const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 export function hashPassword(pw) {
