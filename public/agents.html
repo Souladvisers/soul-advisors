@@ -9958,12 +9958,31 @@ async function spAI() {
     }
 
     const ai = await resp.json();
+    window.__soulLastSP = { amount, horizon, allocation: (ai.allocation || []).filter(a => a.pct > 0).map(a => ({ name: a.name, pct: a.pct })) };
     renderAIResult(ai, { age, goal, horizon, targetRet: age+horizon, riskTol: riskToTol[risk], shariah, income: 'Single premium S$'+amount.toLocaleString(), dependants: '', clientScore: spTier.score, clientBand: spTier.band, start: amount, tenure: horizon }, out);
   } catch(e) {
     btn.disabled = false;
     btn.innerHTML = '✦ AI Market Analysis';
     out.innerHTML = '<div style="color:#fca5a5;font-size:0.78rem;padding:0.75rem;background:rgba(252,165,165,0.06);border:1px solid rgba(252,165,165,0.2);border-radius:6px">Network error — check connection and try again.</div>';
   }
+}
+
+// For Portfolio Analytics ("From Single Premium"): the lump sum, horizon and fund mix.
+// Uses the last AI result for these inputs if there is one, otherwise the recommended mix.
+function spGetPlan() {
+  const amount  = parseFloat(document.getElementById('sp-amount').value) || 0;
+  const age     = parseInt(document.getElementById('sp-age').value) || 0;
+  const horizon = parseInt(document.getElementById('sp-horizon').value) || 10;
+  const risk    = document.querySelector('#sp-risk-grp .al-btn.active')?.dataset.val || 'moderate';
+  const shariah = document.querySelector('#sp-shariah-grp .al-btn.active')?.dataset.val === 'yes';
+  const goal    = document.getElementById('sp-goal').value;
+  if (!amount) return null;
+  const last = window.__soulLastSP;
+  if (last && last.amount === amount && last.horizon === horizon && last.allocation.length)
+    return { amount, horizon, goal, allocation: last.allocation, source: 'AI analysis' };
+  const tier = clientTier({ age: age || 40, horizon, goal, shariah, riskTol: { conservative: 'low', moderate: 'medium', aggressive: 'high' }[risk] || 'medium' });
+  const items = hubBuildPortfolio(tier, goal, { preferDist: goal === 'income' }).items;
+  return { amount, horizon, goal, allocation: items.map(x => ({ name: x.f.name, pct: x.alloc })), source: 'recommended ' + tier.band + ' mix' };
 }
 
 function spCalc() {

@@ -380,18 +380,34 @@
     const r = rng(opts.seed || 42);
     const byYear = Array.from({ length: years + 1 }, () => new Float64Array(sims));
     let hit = 0; const finals = new Float64Array(sims);
+    // stepUp: the monthly contribution rises by this share each year (e.g. 0.03 = 3% a year)
+    const step = opts.stepUp || 0, pay = m => (opts.monthly || 0) * Math.pow(1 + step, Math.floor((m - 1) / 12));
     for (let k = 0; k < sims; k++) {
       let v = opts.start || 0; byYear[0][k] = v;
       for (let m = 1; m <= years * 12; m++) {
-        v = v * Math.exp(drift + s * gauss(r)) + (opts.monthly || 0);
+        v = v * Math.exp(drift + s * gauss(r)) + pay(m);
         if (m % 12 === 0) byYear[m / 12][k] = v;
       }
       finals[k] = v; if (opts.target && v >= opts.target) hit++;
     }
     const pct = (arr, p) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
     const bands = byYear.map((arr, y) => ({ y, p10: pct(arr, 0.10), p50: pct(arr, 0.50), p90: pct(arr, 0.90) }));
-    const invested = (opts.start || 0) + (opts.monthly || 0) * 12 * years;
+    let invested = opts.start || 0; for (let m = 1; m <= years * 12; m++) invested += pay(m);
     return { bands, invested, prob: opts.target ? hit / sims : null, sims, p10: bands[years].p10, p25: pct(finals, 0.25), p50: bands[years].p50, p75: pct(finals, 0.75), p90: bands[years].p90 };
+  }
+
+  // Monthly contribution needed for a given chance (e.g. 0.5 or 0.75) of reaching opts.target.
+  // Bisection on the same simulated markets (fixed seed), so the chance rises steadily with the amount.
+  function monthlyNeeded(opts, chance) {
+    const base = { ...opts, sims: opts.sims || 600, seed: opts.seed || 7 };
+    const prob = m => monteCarlo({ ...base, monthly: m }).prob;
+    if (!opts.target) return null;
+    if (prob(0) >= chance) return 0;
+    let lo = 0, hi = Math.max(100, opts.target / (12 * Math.max(1, opts.years)));
+    for (let i = 0; i < 12 && prob(hi) < chance; i++) hi *= 2;
+    if (prob(hi) < chance) return null;
+    for (let i = 0; i < 15; i++) { const mid = (lo + hi) / 2; if (prob(mid) >= chance) hi = mid; else lo = mid; }
+    return Math.ceil(hi / 10) * 10;
   }
 
   // ───────── fees ─────────
@@ -538,7 +554,7 @@
 
   const api = {
     TRADING_DAYS, RISK_FREE, CLASS_RETURN, BANDS, VOL_POINTS, SCENARIOS, QUESTIONS, CAPS,
-    fundStats, fundMerit, analysePortfolio, correlation, stressTest, monteCarlo, feeDrag,
+    fundStats, fundMerit, analysePortfolio, correlation, stressTest, monteCarlo, monthlyNeeded, feeDrag,
     scoreQuestionnaire, quickProfile, bandIndex, BAND_MIX, bandMix, mixLadder, alignment, scoreFromVol, volFromScore, bandFor, seriesFor, maxDrawdown,
     isShariah, shortName, parsePct,
   };

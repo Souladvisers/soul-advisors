@@ -72,6 +72,20 @@ table.h input{width:120px;text-align:right}
 @media(max-width:800px){.fields{grid-template-columns:1fr 1fr}}
 .field label{display:block;font-size:.74rem;color:var(--t2);margin-bottom:4px}
 .field .inp{width:100%}
+/* plan */
+.plan-grid{display:grid;grid-template-columns:1.5fr .8fr 1.2fr .8fr;gap:12px}
+@media(max-width:900px){.plan-grid{grid-template-columns:1fr 1fr}}
+.pg{background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.pg-t{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:8px;font-weight:600}
+.pg .field+.field{margin-top:8px}
+.pg .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg .inp{background:var(--s1)}
+.plan-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:900px){.plan-sum{grid-template-columns:1fr 1fr}}
+.ps{border-left:2px solid var(--gold-line);padding:2px 0 2px 10px}
+.ps .v{font-family:'Lora',serif;font-size:1.15rem;font-weight:600}
+.ps .l{font-size:.72rem;color:var(--t2);line-height:1.35}
+.import-note{margin-top:8px;font-size:.76rem;color:var(--accent-l);background:rgba(184,151,90,.08);border:1px solid var(--gold-line);border-radius:6px;padding:7px 10px}
 /* analysis */
 .empty{padding:40px 20px;text-align:center;color:var(--t2)}
 table.cmp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -168,13 +182,30 @@ svg text{font-family:'DM Sans',sans-serif}
   <!-- 2 PORTFOLIOS -->
   <section class="pane" id="pane-portfolios">
     <div class="card">
-      <div class="hd"><h2>Plan</h2><span class="tiny">Used for projections, fees and the probability of reaching the goal</span></div>
-      <div class="fields">
-        <div class="field"><label>Monthly contribution (S$)</label><input class="inp" id="monthly" type="number" min="0" value="0"></div>
-        <div class="field"><label>Horizon (years)</label><input class="inp" id="years" type="number" min="1" max="50" value="15"></div>
-        <div class="field"><label>Goal amount (S$, optional)</label><input class="inp" id="target" type="number" min="0" placeholder="e.g. 500000"></div>
-        <div class="field"><label>Sales charge on new money (%)</label><input class="inp" id="charge" type="number" min="0" max="5" step="0.5" value="5"></div>
+      <div class="hd"><h2>Plan</h2><span class="tiny">Drives the projections, the chance of reaching the goal, the monthly amount needed and the fee costs</span></div>
+      <div class="plan-grid">
+        <div class="pg"><div class="pg-t">Goal</div>
+          <div class="field"><label>What it's for</label><select class="inp" id="goalType">
+            <option value="wealth">Grow wealth</option><option value="retirement">Retirement</option><option value="education">Children's education</option>
+            <option value="home">Home</option><option value="legacy">Legacy</option><option value="income">Regular income</option></select></div>
+          <div class="row2">
+            <div class="field"><label>Amount in today's S$</label><input class="inp" id="target" type="number" min="0" step="10000" placeholder="e.g. 500000"></div>
+            <div class="field"><label>Inflation, % a year</label><input class="inp" id="inflation" type="number" min="0" max="10" step="0.5" value="2"></div>
+          </div>
+        </div>
+        <div class="pg"><div class="pg-t">Time</div>
+          <div class="field"><label>Horizon (years)</label><input class="inp" id="years" type="number" min="1" max="50" value="15"></div>
+          <div class="field"><label>Target year</label><div class="inp" id="target-year" style="background:none;border-color:transparent;padding-left:0">–</div></div>
+        </div>
+        <div class="pg"><div class="pg-t">Contributions</div>
+          <div class="field"><label>Monthly (S$)</label><input class="inp" id="monthly" type="number" min="0" step="50" value="0"></div>
+          <div class="field"><label>Increase each year, %</label><input class="inp" id="stepUp" type="number" min="0" max="20" step="1" value="0" title="For example 3 to keep pace with salary rises"></div>
+        </div>
+        <div class="pg"><div class="pg-t">Costs</div>
+          <div class="field"><label>Sales charge on new money (%)</label><input class="inp" id="charge" type="number" min="0" max="5" step="0.5" value="5"></div>
+        </div>
       </div>
+      <div class="plan-sum" id="plan-sum"></div>
     </div>
     <div class="grid2">
       <div class="card" id="box-current"></div>
@@ -226,8 +257,10 @@ const state = {
   answers: {}, override: null, overrideReason: '',
   current: [], proposed: [],
   monthly: 0, years: 15, target: null, charge: 5,
+  goalType: 'wealth', inflation: 2, stepUp: 0, importNote: '',
   explorer: [],
 };
+const GOAL_LABEL = { wealth: 'Grow wealth', retirement: 'Retirement', education: "Children's education", home: 'Home', legacy: 'Legacy', income: 'Regular income' };
 
 // ───────── format ─────────
 const $ = id => document.getElementById(id);
@@ -353,9 +386,11 @@ function renderBox(which) {
       <span style="display:flex;gap:6px;flex-wrap:wrap">
         ${isCur && parentHas('rbGetHoldings') ? `<button class="btn sm" onclick="loadFromRebalancer()">← From Rebalancer</button>` : ''}
         ${!isCur && parentHas('switchAgentTab') ? `<button class="btn sm" onclick="loadFromBuilder()">← From Portfolio Builder</button>` : ''}
+        ${!isCur && parentHas('spGetPlan') ? `<button class="btn sm" onclick="loadFromSinglePremium()">← From Single Premium</button>` : ''}
         ${!isCur ? `<button class="btn sm" onclick="copyCurrent()">Copy current</button>` : ''}
       </span></div>
     <div class="sub small" style="margin-bottom:8px">${isCur ? 'What the client holds today: policies and funds at current value.' : 'Your recommendation. Amounts in S$; use the same total as current to compare like for like.'}</div>
+    ${!isCur && state.importNote ? `<div class="import-note" style="margin:0 0 8px">${esc(state.importNote)}</div>` : ''}
     <table class="h"><tbody>${rows.map((r, i) => `<tr>
       <td><select class="inp" data-w="${which}" data-i="${i}" data-f="name">${fundOptions(r.name)}</select></td>
       <td style="width:130px"><input class="inp" type="number" min="0" step="1000" data-w="${which}" data-i="${i}" data-f="value" value="${r.value || ''}" placeholder="S$"></td>
@@ -369,6 +404,7 @@ function renderBox(which) {
     renderBox(t.dataset.w); autosave();
   }));
   box.querySelectorAll('.del').forEach(b => b.addEventListener('click', () => { state[b.dataset.w].splice(+b.dataset.i, 1); renderBox(b.dataset.w); autosave(); }));
+  if ($('plan-sum')) renderPlanSummary();
 }
 function addRow(w) { state[w].push({ name: '', value: 0 }); renderBox(w); }
 function copyCurrent() { state.proposed = state.current.map(r => ({ ...r })); renderBox('proposed'); autosave(); }
@@ -388,13 +424,50 @@ function loadFromBuilder() {
     renderBox('proposed'); autosave();
   } catch (e) { alert('Could not read the Portfolio Builder.'); }
 }
-['monthly', 'years', 'target', 'charge'].forEach(id => $(id).addEventListener('change', e => {
-  state[id] = e.target.value === '' ? null : +e.target.value; autosave();
+function loadFromSinglePremium() {
+  try {
+    const sp = parent.spGetPlan();
+    if (!sp || !sp.allocation || !sp.allocation.length) { alert('Enter the lump sum in Single Premium first.'); return; }
+    const known = sp.allocation.filter(a => BY[a.name]);
+    const tot = known.reduce((t, a) => t + a.pct, 0) || 100;
+    state.proposed = known.map(a => ({ name: a.name, value: Math.round(sp.amount * a.pct / tot) }));
+    state.years = sp.horizon; state.monthly = 0; state.stepUp = 0;
+    if (sp.goal && GOAL_LABEL[sp.goal]) state.goalType = sp.goal;
+    state.importNote = `From Single Premium: ${sgd(sp.amount)} lump sum over ${sp.horizon} years, funds from the ${sp.source}. Plan set to no monthly contributions.`;
+    ['monthly', 'years', 'stepUp', 'goalType'].forEach(id => $(id).value = state[id]);
+    renderBox('proposed'); renderPlanSummary(); autosave();
+  } catch (e) { alert('Could not read Single Premium.'); }
+}
+['monthly', 'years', 'target', 'charge', 'inflation', 'stepUp'].forEach(id => $(id).addEventListener('change', e => {
+  state[id] = e.target.value === '' ? null : +e.target.value; renderPlanSummary(); autosave();
 }));
+$('goalType').addEventListener('change', e => { state.goalType = e.target.value; renderPlanSummary(); autosave(); });
+
+// Live summary under the Plan inputs (no simulation: quick arithmetic only)
+function renderPlanSummary() {
+  const p = plan(), yr = new Date().getFullYear() + p.years;
+  $('target-year').textContent = yr;
+  const holdings = w => state[w].filter(r => r.name && r.value > 0).reduce((t, r) => t + (+r.value || 0), 0);
+  const start = holdings('proposed') || holdings('current');
+  const lastMonthly = p.monthly * Math.pow(1 + p.stepUp, Math.max(0, p.years - 1));
+  let paid = start; for (let m = 1; m <= p.years * 12; m++) paid += p.monthly * Math.pow(1 + p.stepUp, Math.floor((m - 1) / 12));
+  const cells = [
+    p.target ? [sgdK(p.target), `${GOAL_LABEL[p.goalType] || 'Goal'} in ${yr} money: ${sgdK(p.targetReal)} today at ${pct(p.inflation, 1)} inflation`]
+             : ['–', 'Add a goal amount to see the chance of reaching it and the monthly amount needed'],
+    [sgdK(start), start ? 'Starting value (' + (holdings('proposed') ? 'proposed' : 'current') + ' portfolio)' : 'Add holdings below'],
+    [p.monthly ? sgd(p.monthly) + (p.stepUp ? ' → ' + sgd(lastMonthly) : '') : 'None', p.monthly ? `Monthly${p.stepUp ? `, rising ${pct(p.stepUp, 0)} a year` : ''}` : 'Monthly contributions'],
+    [sgdK(paid), `Total paid in over ${p.years} years`],
+  ];
+  $('plan-sum').innerHTML = cells.map(([v, l]) => `<div class="ps"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join('');
+}
 
 // ───────── 3. analysis ─────────
 function plan() {
-  return { monthly: +state.monthly || 0, years: Math.max(1, +state.years || 15), target: +state.target || null, charge: (+state.charge || 0) / 100 };
+  const years = Math.max(1, +state.years || 15), inflation = (+state.inflation || 0) / 100, targetReal = +state.target || null;
+  return { monthly: +state.monthly || 0, years, charge: (+state.charge || 0) / 100, stepUp: (+state.stepUp || 0) / 100,
+    goalType: state.goalType || 'wealth', inflation, targetReal,
+    // the goal is entered in today's money; the projection is in money of the target year
+    target: targetReal ? Math.round(targetReal * Math.pow(1 + inflation, years)) : null };
 }
 function analyse() {
   const holdings = w => state[w].filter(r => r.name && r.value > 0);
@@ -404,7 +477,11 @@ function analyse() {
   const extra = port => {
     if (!port) return null;
     port.stress = A.stressTest(port, BY);
-    port.mc = A.monteCarlo({ start: port.total, monthly: p.monthly, years: p.years, ret: port.expRet, vol: port.vol, target: p.target, sims: 2000, seed: 7 });
+    port.mc = A.monteCarlo({ start: port.total, monthly: p.monthly, stepUp: p.stepUp, years: p.years, ret: port.expRet, vol: port.vol, target: p.target, sims: 2000, seed: 7 });
+    if (p.target) {
+      const o = { start: port.total, stepUp: p.stepUp, years: p.years, ret: port.expRet, vol: port.vol, target: p.target };
+      port.need50 = A.monthlyNeeded(o, 0.5); port.need75 = A.monthlyNeeded(o, 0.75);
+    }
     port.fees = A.feeDrag({ start: port.total, monthly: p.monthly, years: p.years, grossRet: port.expRet, fee: port.fee, salesCharge: 0 });
     return port;
   };
@@ -476,9 +553,13 @@ function renderAnalysis() {
           ${row('Middle outcome', p => sgdK(p.mc.p50))}
           ${row('Good markets (1 in 10)', p => sgdK(p.mc.p90))}
           ${r.plan.target ? row('Chance of reaching ' + sgdK(r.plan.target), p => pct(p.mc.prob, 0)) : ''}
+          ${r.plan.target ? row('Monthly needed for an even chance', p => p.need50 == null ? 'over S$1m' : p.need50 === 0 ? 'none' : sgd(p.need50)) : ''}
+          ${r.plan.target ? row('Monthly needed for a 3 in 4 chance', p => p.need75 == null ? 'over S$1m' : p.need75 === 0 ? 'none' : sgd(p.need75)) : ''}
           ${row('Total paid in', p => sgdK(p.mc.invested))}
         </tbody></table>
-        ${r.plan.target ? '' : '<div class="note">Add a goal amount on the Portfolios step to see the chance of reaching it.</div>'}
+        ${r.plan.target
+          ? `<div class="note">${esc(GOAL_LABEL[r.plan.goalType] || 'Goal')}: ${sgdK(r.plan.targetReal)} in today's money is ${sgdK(r.plan.target)} in ${new Date().getFullYear() + r.plan.years} at ${pct(r.plan.inflation, 1)} inflation.${r.plan.stepUp ? ` Monthly amounts rise ${pct(r.plan.stepUp, 0)} a year; "monthly needed" is the first year's amount.` : ''} "Monthly needed" replaces the planned monthly amount, from the same starting value.</div>`
+          : '<div class="note">Add a goal amount on the Portfolios step to see the chance of reaching it and the monthly amount needed.</div>'}
       </div>
       <div class="card">
         <h2>Allocation</h2>
@@ -778,12 +859,13 @@ function openReport() {
     <div class="sec"><h2>If markets fall</h2><p>In a repeat of the ${esc(worst.name)}, the ${r.pro ? 'proposed' : 'current'} portfolio would be expected to fall about <b>${pct(-worst.r, 0)}</b>, or <b>${sgd(-worst.loss)}</b> on today's value.</p>
       <table><thead>${head.replace('<th></th>', '<th>Event</th>')}</thead><tbody>${A.SCENARIOS.map((s, i) => `<tr><td>${esc(s.name)}</td>${cols(p => spct(p.stress[i].r) + ' · ' + sgdK(p.stress[i].loss))}</tr>`).join('')}</tbody></table></div>
     <div class="sec"><h2>Looking ahead: ${r.plan.years} years</h2>
-      <p>${r.plan.monthly ? `With ${sgd(r.plan.monthly)} added each month, ` : ''}2,000 simulated market paths give this range of outcomes.${r.plan.target ? ` The chance of reaching your goal of ${sgd(r.plan.target)} is shown below.` : ''}</p>
+      <p>${r.plan.monthly ? `With ${sgd(r.plan.monthly)} added each month${r.plan.stepUp ? `, rising ${pct(r.plan.stepUp, 0)} a year` : ''}, ` : ''}2,000 simulated market paths give this range of outcomes.${r.plan.target ? ` Your ${esc((GOAL_LABEL[r.plan.goalType] || 'goal').toLowerCase())} goal of ${sgdK(r.plan.targetReal)} in today's money is ${sgdK(r.plan.target)} by ${new Date().getFullYear() + r.plan.years}, allowing ${pct(r.plan.inflation, 1)} a year for inflation.` : ''}${r.plan.target ? ` The chance of reaching your goal of ${sgd(r.plan.target)} is shown below.` : ''}</p>
       <table><thead>${head}</thead><tbody>
         <tr><td>Poor markets (1 in 10)</td>${cols(p => sgd(p.mc.p10))}</tr>
         <tr><td>Middle outcome</td>${cols(p => sgd(p.mc.p50))}</tr>
         <tr><td>Good markets (1 in 10)</td>${cols(p => sgd(p.mc.p90))}</tr>
         ${r.plan.target ? `<tr><td>Chance of reaching ${sgdK(r.plan.target)}</td>${cols(p => pct(p.mc.prob, 0))}</tr>` : ''}
+        ${r.plan.target ? `<tr><td>Monthly needed for an even chance</td>${cols(p => p.need50 == null ? 'over S$1m' : p.need50 === 0 ? 'none' : sgd(p.need50))}</tr>` : ''}
         <tr><td>Total paid in</td>${cols(p => sgd(p.mc.invested))}</tr></tbody></table></div>
     <div class="foot">SOUL Advisors · Portfolio review for ${esc(name)} · ${today} · Page 3</div></div>`);
   pages.push(`<div class="page">
@@ -824,13 +906,15 @@ function refreshSaved(sel) {
 $('saved').addEventListener('change', e => { const all = load(KEY, {}); const s = all[e.target.value]; if (s) applyState(s); });
 function newClient() {
   if (!confirm('Start a new analysis? Unsaved changes to this one will be lost.')) return;
-  applyState({ answers: {}, override: null, overrideReason: '', current: [{ name: '', value: 0 }], proposed: [{ name: '', value: 0 }], monthly: 0, years: 15, target: null, charge: 5, explorer: [], client: '' });
+  applyState({ answers: {}, override: null, overrideReason: '', current: [{ name: '', value: 0 }], proposed: [{ name: '', value: 0 }], monthly: 0, years: 15, target: null, charge: 5, goalType: 'wealth', inflation: 2, stepUp: 0, importNote: '', explorer: [], client: '' });
 }
 function applyState(s) {
   Object.assign(state, { answers: s.answers || {}, override: s.override ?? null, overrideReason: s.overrideReason || '', current: s.current || [], proposed: s.proposed || [], monthly: s.monthly ?? 0, years: s.years ?? 15, target: s.target ?? null, charge: s.charge ?? 5, explorer: s.explorer || [] });
   $('client-name').value = s.client || '';
-  ['monthly', 'years', 'target', 'charge'].forEach(id => $(id).value = state[id] ?? '');
-  renderQuestions(); renderProfile(); renderBox('current'); renderBox('proposed');
+  // Saved before goals were entered in today's money: keep their meaning (no inflation)
+  Object.assign(state, { goalType: s.goalType || 'wealth', inflation: s.inflation ?? (s.target && s.goalType == null ? 0 : 2), stepUp: s.stepUp ?? 0, importNote: s.importNote || '' });
+  ['monthly', 'years', 'target', 'charge', 'inflation', 'stepUp', 'goalType'].forEach(id => $(id).value = state[id] ?? '');
+  renderQuestions(); renderProfile(); renderBox('current'); renderBox('proposed'); renderPlanSummary();
   const active = document.querySelector('.tab.active').dataset.tab; if (active === 'analysis') renderAnalysis(); if (active === 'explorer') renderExplorer();
   autosave();
 }
@@ -852,7 +936,7 @@ function loadDemo() {
     client: 'Sample client', answers: { q1: 2, q2: 2, q3: 2, q4: 1, q5: 2, q6: 3, q7: 2, q8: 2, q9: 2, q10: 2 },
     current: [{ name: pick(/Greater China Fund$/), value: 60000 }, { name: pick(/Greater China Fund \(USD\)/), value: 40000 }, { name: pick(/Global Technology/), value: 50000 }],
     proposed: [{ name: pick(/Global Equity Fund$/), value: 60000 }, { name: pick(/Asian Equity Fund$/), value: 30000 }, { name: pick(/Global Bond Fund$/), value: 40000 }, { name: pick(/Singapore Dynamic Bond Fund \(Acc/), value: 20000 }],
-    monthly: 1000, years: 15, target: 600000, charge: 0, explorer: [],
+    monthly: 1000, years: 15, target: 450000, charge: 0, goalType: 'retirement', inflation: 2, stepUp: 3, explorer: [],
   });
 }
 boot();
