@@ -163,15 +163,16 @@
     out.band = bandFor(out.score);
     out.worstYear = cal ? cal.worst : null;
 
-    // Expected return: half long-run asset-class assumption, half the fund's own record, within ±2%
-    const base = CLASS_RETURN[out.assetClass] ?? 0.05;
-    const own = out.ret5y ?? out.ret3y;
-    out.expRet = own == null ? base : clamp(0.5 * base + 0.5 * own, base - 0.02, base + 0.02);
-    out.sharpe = vol > 0.001 ? (out.expRet - RISK_FREE) / vol : null;
-
     const fee = parsePct(fund.managementFee);
     out.fee = fee ?? (CLASS_FEE[out.assetClass] ?? 0.013);
     out.feeEstimated = fee == null;
+
+    // Expected return after the fund's charges: half the long-run asset-class assumption less this
+    // fund's fee, half the fund's own record (already after fees, from bid-to-bid prices), within ±2%
+    const base = (CLASS_RETURN[out.assetClass] ?? 0.05) - out.fee;
+    const own = out.ret5y ?? out.ret3y;
+    out.expRet = own == null ? base : clamp(0.5 * base + 0.5 * own, base - 0.02, base + 0.02);
+    out.sharpe = vol > 0.001 ? (out.expRet - RISK_FREE) / vol : null;
     const ic = parsePct(fund.initialCharge);
     out.initialCharge = ic ?? 0;
     return out;
