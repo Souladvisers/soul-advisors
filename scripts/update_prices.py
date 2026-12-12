@@ -5,6 +5,8 @@ Fetches daily PRULink fund prices from Prudential Singapore's fund pages and
 updates public/prulink-data.json with:
   - fund.bidPrice   (current bid price)
   - fund.bidDate    (date of the price, e.g. "08-Dec-2026")
+  - fund.performance / fund.offerBid (returns: 1m-1y cumulative, 3y+ p.a.)
+  - meta.returnsDate, meta.avgReturn1Y
   - meta.priceDate  (latest price date across funds)
   - meta.priceSource
 and appends the day's prices to public/prulink-history.json.
@@ -48,6 +50,33 @@ def parse_price(v):
     return float(m.group(0)) if m else None
 
 
+# Site return key -> Prudential feed field. 1m-1y are cumulative; 3y, 5y,
+# 10y and since-launch are annualised, matching the "p.a." columns.
+PERF_FIELDS = {
+    '1m': 'cumulative1m', '3m': 'cumulative3m', '6m': 'cumulative6m',
+    '1y': 'cumulative1y', '3y': 'annualised3y', '5y': 'annualised5y',
+    '10y': 'annualised10y', 'si': 'annualisedSinceLaunch',
+}
+OFFER_BID_FIELDS = {
+    '1m': 'offerBidCumulative1m', '3m': None, '6m': 'offerBidCumulative6m',
+    '1y': 'offerBidCumulative1y', '3y': 'offerBidAnnualised3y',
+    '5y': 'offerBidAnnualised5y', '10y': 'offerBidAnnualised10y',
+    'si': 'offerBidAnnualisedSinceLaunch',
+}
+
+
+def parse_pct(v):
+    """'-1.48%' -> -0.0148; '-' or blank -> None (Prudential has no figure)."""
+    if not isinstance(v, str):
+        return None
+    m = re.search(r'-?\d+(?:\.\d+)?', v.replace(',', ''))
+    return round(float(m.group(0)) / 100, 4) if m else None
+
+
+def returns_from(f, fields):
+    return {k: (parse_pct(f.get(src)) if src else None) for k, src in fields.items()}
+
+
 def parse_date(v):
     try:
         return datetime.strptime(v.strip(), '%d/%m/%Y')
@@ -73,7 +102,7 @@ def main():
         price = parse_price(f.get('bidPrice')) or parse_price(f.get('midPrice'))
         date = parse_date(f.get('valuationDate'))
         if price and date:
-            by_name[norm(f['fundName'])] = (price, date)
+            by_name[norm(f['fundName'])] = (price, date, f)
 
     with open(DATA_FILE, 'r', encoding='utf-8') as fh:
         data = json.load(fh)
@@ -84,9 +113,11 @@ def main():
         if not hit:
             missing.append(fund['name'])
             continue
-        price, date = hit
+        price, date, f = hit
         fund['bidPrice'] = price
         fund['bidDate'] = date.strftime('%d-%b-%Y')
+        fund['performance'] = returns_from(f, PERF_FIELDS)
+        fund['offerBid'] = returns_from(f, OFFER_BID_FIELDS)
         updated += 1
         latest = date if latest is None or date > latest else latest
 
@@ -97,6 +128,11 @@ def main():
         sys.exit(f"ERROR: only matched {updated} funds, expected {MIN_MATCHED}+. Not saving.")
 
     data['meta']['priceDate'] = latest.strftime('%d-%b-%Y')
+    data['meta']['returnsDate'] = data['meta']['priceDate']
+    one_year = [f['performance']['1y'] for f in data['funds']
+                if (f.get('performance') or {}).get('1y') is not None]
+    if one_year:
+        data['meta']['avgReturn1Y'] = round(sum(one_year) / len(one_year), 4)
     data['meta']['pricesLive'] = True
     data['meta']['priceSource'] = 'prudential.com.sg fund pages'
 
