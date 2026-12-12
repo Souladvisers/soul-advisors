@@ -1,13 +1,15 @@
+import { resolveAuth, stripSecrets } from './_auth.js';
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { adminHash, members } = req.body;
+  const { members } = req.body;
 
-  if (!adminHash || !members || !Array.isArray(members)) {
+  if (!members || !Array.isArray(members)) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
@@ -30,8 +32,8 @@ export default async function handler(req, res) {
   const currentData = JSON.parse(Buffer.from(dataFile.content, 'base64').toString('utf8'));
 
   // Verify admin
-  const admin = currentData.members.find(m => m.isAdmin && m.passwordHash === adminHash);
-  if (!admin) return res.status(401).json({ error: 'Unauthorised' });
+  const who = await resolveAuth(req, headers);
+  if (!who || !who.admin) return res.status(401).json({ error: 'Unauthorised' });
 
   // Sanitize subdomains & preserve profile-owned fields (photo, testimonials, passwordHash)
   // that the admin panel doesn't manage — never overwrite with empty values from the sync payload.
@@ -39,12 +41,11 @@ export default async function handler(req, res) {
     const subdomain = (m.subdomain || '').toLowerCase().trim().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     const existing  = currentData.members.find(e => e.subdomain === subdomain) || {};
     return {
-      ...m,
+      ...stripSecrets(m),
       subdomain,
       // Preserve large profile-owned fields if the incoming payload has none
       photo:        m.photo        || existing.photo        || '',
       testimonials: (m.testimonials && m.testimonials.length) ? m.testimonials : (existing.testimonials || []),
-      passwordHash: m.passwordHash || existing.passwordHash || '',
     };
   });
 

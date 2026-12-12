@@ -1,3 +1,4 @@
+import { resolveAuth, tokenFrom } from './_auth.js';
 const FILE_PATH = 'public/inventory-data.json';
 const MEMBERS_PATH = 'public/data.json';
 
@@ -27,18 +28,21 @@ async function fetchGithubFile(path, headers) {
   return { data, sha: file.sha };
 }
 
-async function verifyAdmin(subdomain, passwordHash, headers) {
-  if (!subdomain || !passwordHash) return false;
-  const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
-  if (!membersFile) return false;
-  const member = membersFile.data.members.find((m) => m.subdomain === subdomain);
-  return !!member && member.isAdmin === true && member.passwordHash === passwordHash;
+// Coach (admin) check: a signed-in admin token from /api/auth
+async function verifyAdmin(req, headers) {
+  const who = await resolveAuth(req, headers);
+  return !!who && who.admin === true;
+}
+// A member acting for themselves: their token, or their password sent with the form
+async function memberOk(req, headers, subdomain, password) {
+  const who = await resolveAuth(req, headers, { subdomain, password });
+  return !!who && (who.sub === subdomain || who.admin === true);
 }
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const headers = githubHeaders();
@@ -48,8 +52,7 @@ export default async function handler(req, res) {
     const inventory = await fetchGithubFile(FILE_PATH, headers);
     if (!inventory) return res.status(500).json({ error: 'Could not read inventory data' });
 
-    const { adminSubdomain, adminPasswordHash } = req.query;
-    const isAdmin = await verifyAdmin(adminSubdomain, adminPasswordHash, headers);
+    const isAdmin = await verifyAdmin(req, headers);
 
     const agents = inventory.data.agents
       .filter((a) => isAdmin || !a.private)
@@ -64,10 +67,10 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   if (req.body.type === 'coaching') {
-    const { targetSubdomain, adminSubdomain, adminPasswordHash, note, actionItem, nextCheckIn } = req.body;
+    const { targetSubdomain, note, actionItem, nextCheckIn } = req.body;
     if (!targetSubdomain || !note) return res.status(400).json({ error: 'Missing required fields' });
 
-    const isAdmin = await verifyAdmin(adminSubdomain, adminPasswordHash, headers);
+    const isAdmin = await verifyAdmin(req, headers);
     if (!isAdmin) return res.status(401).json({ error: 'Coach sign-in required' });
 
     const inventoryFile = await fetchGithubFile(FILE_PATH, headers);
@@ -104,8 +107,8 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true, coachingLog: agent.coachingLog });
   }
 
-  const { subdomain, passwordHash, casesOpen, premium, status, notes } = req.body;
-  if (!subdomain || !passwordHash || casesOpen === undefined || premium === undefined) {
+  const { subdomain, password, casesOpen, premium, status, notes } = req.body;
+  if (!subdomain || (!password && !tokenFrom(req)) || casesOpen === undefined || premium === undefined) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
@@ -113,7 +116,7 @@ export default async function handler(req, res) {
   if (!membersFile) return res.status(500).json({ error: 'Could not verify agent' });
   const member = membersFile.data.members.find((m) => m.subdomain === subdomain);
   if (!member) return res.status(404).json({ error: 'Agent not found' });
-  if (member.passwordHash !== passwordHash) return res.status(401).json({ error: 'Incorrect password' });
+  if (!(await memberOk(req, headers, subdomain, password))) return res.status(401).json({ error: 'Incorrect password' });
 
   const inventoryFile = await fetchGithubFile(FILE_PATH, headers);
   if (!inventoryFile) return res.status(500).json({ error: 'Could not read inventory data' });

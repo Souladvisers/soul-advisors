@@ -407,6 +407,7 @@ footer a { color: rgba(255,255,255,0.38); text-decoration: none; }
 /* ── ABOUT QUOTE enhanced ── */
 .about-quote { padding: 1.75rem; background: var(--cream); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; font-family: 'Lora', serif; font-style: italic; font-size: 1rem; color: var(--mid); line-height: 1.75; margin-bottom: 1.75rem; box-shadow: var(--shadow-sm); }
 </style>
+<script src="/auth-client.js"></script>
 </head>
 <body>
 
@@ -1006,7 +1007,8 @@ function renderProfile(m) {
 
   const initials = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
   const photoWrap = document.getElementById('hero-photo-wrap');
-  document.getElementById('hero-initials').textContent = initials;
+  const heroInitials = document.getElementById('hero-initials');  // gone once a photo has replaced it
+  if (heroInitials) heroInitials.textContent = initials;
   if (m.photo) {
     photoWrap.innerHTML = `<img src="${m.photo}" alt="${m.name}" onerror="this.style.display='none'">`;
   }
@@ -1194,8 +1196,8 @@ function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 /* ── AUTH ── */
 function checkSession(member) {
   const session = ssGet('soul_session');
-  if (session === member.id) {
-    window._sessionHash = ssGet('soul_hash') || '';
+  if (session === member.id && ssGet('soul_token')) {
+    window._sessionToken = ssGet('soul_token') || '';
     isLoggedIn = true;
     showEditBar(member);
   }
@@ -1204,8 +1206,8 @@ function checkSession(member) {
 function checkAdminSession() {
   const session = ssGet('soul_session');
   const admin = CONFIG.members.find(m => m.isAdmin && m.id === session);
-  if (admin) {
-    window._sessionHash = ssGet('soul_hash') || '';
+  if (admin && ssGet('soul_token')) {
+    window._sessionToken = ssGet('soul_token') || '';
     isAdmin = true;
     renderAdmin();
   } else {
@@ -1232,16 +1234,15 @@ function closeLogin() {
 async function attemptLogin() {
   const pw = document.getElementById('login-password').value;
   if (!pw) return;
-  const hash = await sha256(pw);
   const target = window._loginTarget;
 
   if (target === 'admin') {
-    const admin = CONFIG.members.find(m => m.isAdmin && m.passwordHash === hash);
+    const r = await SoulAuth.signIn(pw, { adminOnly: true });
+    const admin = r.ok ? CONFIG.members.find(m => m.id === r.member.id) : null;
     if (admin) {
       ssSet('soul_session', admin.id);
-      ssSet('soul_hash', hash);
-      window._sessionHash = hash;
-      localStorage.setItem('soul_agent_auth', JSON.stringify({ id: admin.id, ts: Date.now() }));
+      ssSet('soul_token', r.token);
+      window._sessionToken = r.token;
       closeLogin();
       isAdmin = true;
       renderAdmin();
@@ -1252,11 +1253,11 @@ async function attemptLogin() {
   }
 
   const member = CONFIG.members.find(m => m.id === target);
-  if (member && member.passwordHash === hash) {
+  const r = member ? await SoulAuth.signIn(pw, { subdomain: member.subdomain }) : { ok: false };
+  if (member && r.ok) {
     ssSet('soul_session', member.id);
-    ssSet('soul_hash', hash);
-    window._sessionHash = hash;
-    localStorage.setItem('soul_agent_auth', JSON.stringify({ id: member.id, ts: Date.now() }));
+    ssSet('soul_token', r.token);
+    window._sessionToken = r.token;
     isLoggedIn = true;
     closeLogin();
     showEditBar(member);
@@ -1268,9 +1269,10 @@ async function attemptLogin() {
 document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
 
 function logout() {
-  try { sessionStorage.removeItem('soul_session'); sessionStorage.removeItem('soul_hash'); } catch(e) {}
-  delete _memStore['soul_session']; delete _memStore['soul_hash'];
-  window._sessionHash = '';
+  try { sessionStorage.removeItem('soul_session'); sessionStorage.removeItem('soul_token'); } catch(e) {}
+  delete _memStore['soul_session']; delete _memStore['soul_token'];
+  window._sessionToken = '';
+  SoulAuth.signOut();
   location.reload();
 }
 
@@ -1513,7 +1515,6 @@ async function saveProfile() {
       photo: el.querySelector('[class="t-photo-b64"]')?.value || '',
     })).filter(t => t.title || t.body),
   };
-  if (newPw) updated.passwordHash = await sha256(newPw);
 
   const saveBtn = document.querySelector('.editor-footer .btn-solid');
   const saveMsg = document.getElementById('save-msg');
@@ -1526,10 +1527,10 @@ async function saveProfile() {
     const photoBase64 = document.getElementById('e-photo-b64').textContent || null;
     const res = await fetch('/api/save', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window._sessionToken },
       body: JSON.stringify({
         subdomain: m.subdomain,
-        passwordHash: window._sessionHash,
+        newPassword: newPw || undefined,
         profileData: updated,
         photoBase64,
       }),
@@ -1682,7 +1683,7 @@ async function saveMember() {
     alert('Name and subdomain are required.');
     return;
   }
-  if (pw) memberData.passwordHash = await sha256(pw);
+  if (pw) memberData.newPassword = pw;
 
   const saveBtn = document.querySelector('#modal-overlay .btn-solid');
   const origText = saveBtn.textContent;
@@ -1691,12 +1692,12 @@ async function saveMember() {
 
   try {
     const action = editingMemberId ? 'update' : 'add';
-    const body = { adminHash: window._sessionHash, action, memberData };
+    const body = { action, memberData };
     if (editingMemberId) body.memberId = editingMemberId;
 
     const res = await fetch('/api/admin-save', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window._sessionToken },
       body: JSON.stringify(body),
     });
     const json = await res.json();
@@ -1720,8 +1721,8 @@ async function deleteMember(id) {
   try {
     const res = await fetch('/api/admin-save', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ adminHash: window._sessionHash, action: 'delete', memberId: id }),
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window._sessionToken },
+      body: JSON.stringify({ action: 'delete', memberId: id }),
     });
     const json = await res.json();
     if (!res.ok) { alert('Error: ' + (json.error || 'Could not delete.')); return; }
@@ -1746,8 +1747,8 @@ async function syncAllToGitHub() {
   try {
     const res = await fetch('/api/admin-sync', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ adminHash: window._sessionHash, members: CONFIG.members }),
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + window._sessionToken },
+      body: JSON.stringify({ members: CONFIG.members }),
     });
     const json = await res.json();
     if (!res.ok) {

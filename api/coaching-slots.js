@@ -1,3 +1,4 @@
+import { resolveAuth, tokenFrom } from './_auth.js';
 import { createEvent, deleteEvent, isConfigured } from './_googleCalendar.js';
 
 const FILE_PATH = 'public/coaching-slots.json';
@@ -39,18 +40,21 @@ async function saveGithubFile(path, data, sha, headers, message) {
   });
 }
 
-async function verifyAdmin(subdomain, passwordHash, headers) {
-  if (!subdomain || !passwordHash) return false;
-  const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
-  if (!membersFile) return false;
-  const member = membersFile.data.members.find((m) => m.subdomain === subdomain);
-  return !!member && member.isAdmin === true && member.passwordHash === passwordHash;
+// Coach (admin) check: a signed-in admin token from /api/auth
+async function verifyAdmin(req, headers) {
+  const who = await resolveAuth(req, headers);
+  return !!who && who.admin === true;
+}
+// A member acting for themselves: their token, or their password sent with the form
+async function memberOk(req, headers, subdomain, password) {
+  const who = await resolveAuth(req, headers, { subdomain, password });
+  return !!who && (who.sub === subdomain || who.admin === true);
 }
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const headers = githubHeaders();
@@ -68,9 +72,9 @@ export default async function handler(req, res) {
 
   // ── Coach opens a new slot ──────────────────────────────────────────────
   if (action === 'open') {
-    const { adminSubdomain, adminPasswordHash, date, time, duration, notes } = req.body;
+    const { date, time, duration, notes } = req.body;
     if (!date || !time || !duration) return res.status(400).json({ error: 'Missing date, time or duration' });
-    if (!(await verifyAdmin(adminSubdomain, adminPasswordHash, headers))) {
+    if (!(await verifyAdmin(req, headers))) {
       return res.status(401).json({ error: 'Coach sign-in required' });
     }
 
@@ -99,14 +103,14 @@ export default async function handler(req, res) {
 
   // ── Agent books an open slot ────────────────────────────────────────────
   if (action === 'book') {
-    const { id, subdomain, passwordHash } = req.body;
-    if (!id || !subdomain || !passwordHash) return res.status(400).json({ error: 'Missing required fields' });
+    const { id, subdomain, password } = req.body;
+    if (!id || !subdomain || (!password && !tokenFrom(req))) return res.status(400).json({ error: 'Missing required fields' });
 
     const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
     if (!membersFile) return res.status(500).json({ error: 'Could not verify agent' });
     const member = membersFile.data.members.find((m) => m.subdomain === subdomain);
     if (!member) return res.status(404).json({ error: 'Agent not found' });
-    if (member.passwordHash !== passwordHash) return res.status(401).json({ error: 'Incorrect password' });
+    if (!(await memberOk(req, headers, subdomain, password))) return res.status(401).json({ error: 'Incorrect password' });
 
     const file = await fetchGithubFile(FILE_PATH, headers);
     if (!file) return res.status(500).json({ error: 'Could not read coaching slots' });
@@ -153,7 +157,7 @@ export default async function handler(req, res) {
 
   // ── Cancel a booking (agent's own, or coach cancelling any) ─────────────
   if (action === 'cancel') {
-    const { id, subdomain, passwordHash, adminSubdomain, adminPasswordHash } = req.body;
+    const { id, subdomain, password } = req.body;
     if (!id) return res.status(400).json({ error: 'Missing slot id' });
 
     const file = await fetchGithubFile(FILE_PATH, headers);
@@ -162,12 +166,12 @@ export default async function handler(req, res) {
     if (!slot) return res.status(404).json({ error: 'Slot not found' });
 
     let authorized = false;
-    if (adminSubdomain) {
-      authorized = await verifyAdmin(adminSubdomain, adminPasswordHash, headers);
+    if (await verifyAdmin(req, headers)) {
+      authorized = true;
     } else if (subdomain && slot.bookedBy && slot.bookedBy.subdomain === subdomain) {
       const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
       const member = membersFile?.data.members.find((m) => m.subdomain === subdomain);
-      authorized = !!member && member.passwordHash === passwordHash;
+      authorized = !!member && await memberOk(req, headers, subdomain, password);
     }
     if (!authorized) return res.status(401).json({ error: 'Not authorised to cancel this booking' });
 
@@ -187,9 +191,9 @@ export default async function handler(req, res) {
 
   // ── Coach removes a slot entirely ───────────────────────────────────────
   if (action === 'remove') {
-    const { id, adminSubdomain, adminPasswordHash } = req.body;
+    const { id,  } = req.body;
     if (!id) return res.status(400).json({ error: 'Missing slot id' });
-    if (!(await verifyAdmin(adminSubdomain, adminPasswordHash, headers))) {
+    if (!(await verifyAdmin(req, headers))) {
       return res.status(401).json({ error: 'Coach sign-in required' });
     }
 

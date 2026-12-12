@@ -180,6 +180,7 @@ tfoot td { background: var(--cream); font-weight: 600; border-top: 2px solid var
   .field-row, .coach-form { grid-template-columns: 1fr; }
 }
 </style>
+<script src="/auth-client.js"></script>
 </head>
 <body>
 
@@ -337,7 +338,12 @@ const focusList   = document.getElementById('focusList');
 
 let coachMode = false;
 let adminSubdomain = null;
-let adminPasswordHash = null;
+let adminToken = null;   // coach sign-in token from /api/auth (12 hours)
+function coachHeaders(json) {
+  const h = adminToken ? { Authorization: 'Bearer ' + adminToken } : {};
+  if (json) h['Content-Type'] = 'application/json';
+  return h;
+}
 let latestAgents = [];
 let openCoachRow = null;
 
@@ -400,12 +406,7 @@ function computeReasons(agent) {
 
 async function loadBoard() {
   try {
-    const params = new URLSearchParams();
-    if (coachMode) {
-      params.set('adminSubdomain', adminSubdomain);
-      params.set('adminPasswordHash', adminPasswordHash);
-    }
-    const res = await fetch('/api/inventory' + (params.toString() ? '?' + params : ''));
+    const res = await fetch('/api/inventory', { headers: coachMode ? coachHeaders() : {} });
     const data = await res.json();
     latestAgents = data.agents || [];
     renderBoard(latestAgents);
@@ -558,8 +559,8 @@ window.submitCoachNote = async function (e, subdomain) {
   try {
     const res = await fetch('/api/inventory', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'coaching', targetSubdomain: subdomain, adminSubdomain, adminPasswordHash, note, actionItem, nextCheckIn }),
+      headers: coachHeaders(true),
+      body: JSON.stringify({ type: 'coaching', targetSubdomain: subdomain, note, actionItem, nextCheckIn }),
     });
     if (!res.ok) throw new Error((await res.json()).error || 'Failed to save note');
     await loadBoard();
@@ -593,7 +594,6 @@ document.getElementById('updateForm').addEventListener('submit', async (e) => {
   try {
     const subdomain    = document.getElementById('fSubdomain').value;
     const password     = document.getElementById('fPassword').value;
-    const passwordHash = await sha256Hex(password);
     const casesOpen    = document.getElementById('fCases').value;
     const premium      = document.getElementById('fPremium').value;
     const status       = document.getElementById('fStatus').value;
@@ -602,7 +602,7 @@ document.getElementById('updateForm').addEventListener('submit', async (e) => {
     const res = await fetch('/api/inventory', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subdomain, passwordHash, casesOpen, premium, status, notes }),
+      body: JSON.stringify({ subdomain, password, casesOpen, premium, status, notes }),
     });
     const result = await res.json();
 
@@ -626,7 +626,7 @@ document.getElementById('coachModeBtn').addEventListener('click', () => {
   if (coachMode) {
     coachMode = false;
     adminSubdomain = null;
-    adminPasswordHash = null;
+    adminToken = null;
     openCoachRow = null;
     document.getElementById('coachModeBtn').textContent = 'Coach Mode';
     loadBoard();
@@ -648,14 +648,10 @@ document.getElementById('coachLoginForm').addEventListener('submit', async (e) =
 
   try {
     const password = document.getElementById('cPassword').value;
-    const passwordHash = await sha256Hex(password);
-    const params = new URLSearchParams({ adminSubdomain: 'arief', adminPasswordHash: passwordHash });
-    const res = await fetch('/api/inventory?' + params);
-    const data = await res.json();
-    if (!data.isAdmin) throw new Error('Incorrect password');
-
-    adminSubdomain = 'arief';
-    adminPasswordHash = passwordHash;
+    const r = await SoulAuth.signIn(password, { adminOnly: true, remember: false });
+    if (!r.ok) throw new Error(r.error || 'Incorrect password');
+    adminSubdomain = r.member.subdomain;
+    adminToken = r.token;
     coachMode = true;
     document.getElementById('coachModeBtn').textContent = 'Exit Coach Mode';
     coachModal.classList.remove('open');

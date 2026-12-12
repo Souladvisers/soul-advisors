@@ -58,6 +58,7 @@ body.locked .hub{visibility:hidden;}
 .hf-note{font-size:10px;color:rgba(255,255,255,.22);}
 @media(max-width:640px){.hub-header,.hub-body{padding:32px 20px;}.hub-nav{margin-bottom:28px;}.hub-footer{padding:18px 20px;flex-direction:column;gap:6px;text-align:center;}}
 </style>
+<script src="/auth-client.js"></script>
 </head>
 <body class="locked">
 
@@ -178,7 +179,7 @@ async function authLogin(){
   const pw=document.getElementById('auth-pw').value;if(!pw)return;
   const btn=document.getElementById('auth-btn'),errEl=document.getElementById('auth-error');
   btn.textContent='Checking\u2026';btn.disabled=true;errEl.style.display='none';
-  try{const hash=await sha256el(pw);const res=await fetch('/api/data',{cache:'no-store'});const data=await res.json();const match=data.members.find(m=>m.passwordHash===hash);
+  try{const r = await SoulAuth.signIn(pw); const match = r.ok ? r.member : null; if (!r.ok && r.status !== 401) throw new Error(r.error);
     if(match){localStorage.setItem('soul_agent_auth',JSON.stringify({id:match.id,ts:Date.now()}));unlockContent();}
     else{errEl.style.display='block';btn.textContent='Sign In to Continue \u2192';btn.disabled=false;}
   }catch(e){errEl.textContent='Network error \u2014 please try again.';errEl.style.display='block';btn.textContent='Sign In to Continue \u2192';btn.disabled=false;}

@@ -154,6 +154,7 @@ nav {
   .agenda-item { flex-wrap: wrap; }
 }
 </style>
+<script src="/auth-client.js"></script>
 </head>
 <body>
 
@@ -370,7 +371,12 @@ const coachFormMsg = document.getElementById('coachFormMsg');
 
 let coachMode = false;
 let adminSubdomain = null;
-let adminPasswordHash = null;
+let adminToken = null;   // coach sign-in token from /api/auth (12 hours)
+function coachHeaders(json) {
+  const h = adminToken ? { Authorization: 'Bearer ' + adminToken } : {};
+  if (json) h['Content-Type'] = 'application/json';
+  return h;
+}
 let allAppointments = [];
 let allSlots = [];
 let pendingSlotAction = null; // 'book' | 'cancel'
@@ -400,12 +406,7 @@ async function sha256Hex(str) {
 
 async function loadAppointments() {
   try {
-    const params = new URLSearchParams();
-    if (coachMode) {
-      params.set('adminSubdomain', adminSubdomain);
-      params.set('adminPasswordHash', adminPasswordHash);
-    }
-    const res = await fetch('/api/appointments' + (params.toString() ? '?' + params : ''));
+    const res = await fetch('/api/appointments', { headers: coachMode ? coachHeaders() : {} });
     const data = await res.json();
     allAppointments = data.appointments || [];
   } catch (err) {
@@ -495,8 +496,8 @@ window.deleteAppointment = async function (id) {
   try {
     const res = await fetch('/api/appointments', {
       method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, adminSubdomain, adminPasswordHash }),
+      headers: coachHeaders(true),
+      body: JSON.stringify({ id }),
     });
     if (!res.ok) throw new Error((await res.json()).error || 'Failed to delete');
     await loadAppointments();
@@ -580,8 +581,8 @@ window.coachCancelSlot = async function (id) {
   if (!confirm('Cancel this booking?')) return;
   try {
     const res = await fetch('/api/coaching-slots', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'cancel', id, adminSubdomain, adminPasswordHash }),
+      method: 'POST', headers: coachHeaders(true),
+      body: JSON.stringify({ action: 'cancel', id }),
     });
     if (!res.ok) throw new Error((await res.json()).error || 'Failed to cancel');
     await loadCoachingSlots();
@@ -592,8 +593,8 @@ window.coachRemoveSlot = async function (id) {
   if (!confirm('Remove this open slot?')) return;
   try {
     const res = await fetch('/api/coaching-slots', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'remove', id, adminSubdomain, adminPasswordHash }),
+      method: 'POST', headers: coachHeaders(true),
+      body: JSON.stringify({ action: 'remove', id }),
     });
     if (!res.ok) throw new Error((await res.json()).error || 'Failed to remove');
     await loadCoachingSlots();
@@ -612,10 +613,9 @@ document.getElementById('slotActionForm').addEventListener('submit', async (e) =
   try {
     const subdomain = document.getElementById('saSubdomain').value;
     const password = document.getElementById('saPassword').value;
-    const passwordHash = await sha256Hex(password);
     const res = await fetch('/api/coaching-slots', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: pendingSlotAction, id: pendingSlotId, subdomain, passwordHash }),
+      body: JSON.stringify({ action: pendingSlotAction, id: pendingSlotId, subdomain, password }),
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Failed');
@@ -650,8 +650,8 @@ document.getElementById('openSlotForm').addEventListener('submit', async (e) => 
     const duration = document.getElementById('osDuration').value;
     const notes = document.getElementById('osNotes').value;
     const res = await fetch('/api/coaching-slots', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'open', adminSubdomain, adminPasswordHash, date, time, duration, notes }),
+      method: 'POST', headers: coachHeaders(true),
+      body: JSON.stringify({ action: 'open', date, time, duration, notes }),
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Failed to open slot');
@@ -698,7 +698,6 @@ document.getElementById('addForm').addEventListener('submit', async (e) => {
   try {
     const subdomain    = document.getElementById('fSubdomain').value;
     const password     = document.getElementById('fPassword').value;
-    const passwordHash = await sha256Hex(password);
     const date  = document.getElementById('fDate').value;
     const time  = document.getElementById('fTime').value;
     const type  = document.getElementById('fType').value;
@@ -708,7 +707,7 @@ document.getElementById('addForm').addEventListener('submit', async (e) => {
     const res = await fetch('/api/appointments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subdomain, passwordHash, date, time, type, clientName, notes }),
+      body: JSON.stringify({ subdomain, password, date, time, type, clientName, notes }),
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Failed to save appointment');
@@ -734,7 +733,7 @@ document.getElementById('coachModeBtn').addEventListener('click', () => {
   if (coachMode) {
     coachMode = false;
     adminSubdomain = null;
-    adminPasswordHash = null;
+    adminToken = null;
     document.getElementById('coachModeBtn').textContent = 'Coach Mode';
     loadAppointments();
     renderCoachingSlots();
@@ -756,14 +755,10 @@ document.getElementById('coachLoginForm').addEventListener('submit', async (e) =
 
   try {
     const password = document.getElementById('cPassword').value;
-    const passwordHash = await sha256Hex(password);
-    const params = new URLSearchParams({ adminSubdomain: 'arief', adminPasswordHash: passwordHash });
-    const res = await fetch('/api/appointments?' + params);
-    const data = await res.json();
-    if (!data.isAdmin) throw new Error('Incorrect password');
-
-    adminSubdomain = 'arief';
-    adminPasswordHash = passwordHash;
+    const r = await SoulAuth.signIn(password, { adminOnly: true, remember: false });
+    if (!r.ok) throw new Error(r.error || 'Incorrect password');
+    adminSubdomain = r.member.subdomain;
+    adminToken = r.token;
     coachMode = true;
     document.getElementById('coachModeBtn').textContent = 'Exit Coach Mode';
     coachModal.classList.remove('open');

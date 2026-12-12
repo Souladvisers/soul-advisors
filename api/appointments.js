@@ -1,3 +1,4 @@
+import { resolveAuth, tokenFrom } from './_auth.js';
 const FILE_PATH = 'public/appointments-data.json';
 const MEMBERS_PATH = 'public/data.json';
 const TYPES = ['Review', 'Opening', 'Closing'];
@@ -38,18 +39,21 @@ async function saveGithubFile(path, data, sha, headers, message) {
   });
 }
 
-async function verifyAdmin(subdomain, passwordHash, headers) {
-  if (!subdomain || !passwordHash) return false;
-  const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
-  if (!membersFile) return false;
-  const member = membersFile.data.members.find((m) => m.subdomain === subdomain);
-  return !!member && member.isAdmin === true && member.passwordHash === passwordHash;
+// Coach (admin) check: a signed-in admin token from /api/auth
+async function verifyAdmin(req, headers) {
+  const who = await resolveAuth(req, headers);
+  return !!who && who.admin === true;
+}
+// A member acting for themselves: their token, or their password sent with the form
+async function memberOk(req, headers, subdomain, password) {
+  const who = await resolveAuth(req, headers, { subdomain, password });
+  return !!who && (who.sub === subdomain || who.admin === true);
 }
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const headers = githubHeaders();
@@ -59,8 +63,7 @@ export default async function handler(req, res) {
     const file = await fetchGithubFile(FILE_PATH, headers);
     if (!file) return res.status(500).json({ error: 'Could not read appointments data' });
 
-    const { adminSubdomain, adminPasswordHash } = req.query;
-    const isAdmin = await verifyAdmin(adminSubdomain, adminPasswordHash, headers);
+    const isAdmin = await verifyAdmin(req, headers);
 
     const appointments = file.data.appointments
       .filter((a) => isAdmin || !a.private)
@@ -73,8 +76,8 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
-    const { subdomain, passwordHash, date, time, type, clientName, notes } = req.body;
-    if (!subdomain || !passwordHash || !date || !TYPES.includes(type)) {
+    const { subdomain, password, date, time, type, clientName, notes } = req.body;
+    if (!subdomain || (!password && !tokenFrom(req)) || !date || !TYPES.includes(type)) {
       return res.status(400).json({ error: 'Missing or invalid fields' });
     }
 
@@ -82,7 +85,7 @@ export default async function handler(req, res) {
     if (!membersFile) return res.status(500).json({ error: 'Could not verify agent' });
     const member = membersFile.data.members.find((m) => m.subdomain === subdomain);
     if (!member) return res.status(404).json({ error: 'Agent not found' });
-    if (member.passwordHash !== passwordHash) return res.status(401).json({ error: 'Incorrect password' });
+    if (!(await memberOk(req, headers, subdomain, password))) return res.status(401).json({ error: 'Incorrect password' });
 
     const file = await fetchGithubFile(FILE_PATH, headers);
     if (!file) return res.status(500).json({ error: 'Could not read appointments data' });
@@ -111,7 +114,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === 'DELETE') {
-    const { id, subdomain, passwordHash, adminSubdomain, adminPasswordHash } = req.body;
+    const { id, subdomain, password } = req.body;
     if (!id) return res.status(400).json({ error: 'Missing appointment id' });
 
     const file = await fetchGithubFile(FILE_PATH, headers);
@@ -121,12 +124,12 @@ export default async function handler(req, res) {
     if (!appointment) return res.status(404).json({ error: 'Appointment not found' });
 
     let authorized = false;
-    if (adminSubdomain) {
-      authorized = await verifyAdmin(adminSubdomain, adminPasswordHash, headers);
+    if (await verifyAdmin(req, headers)) {
+      authorized = true;
     } else if (subdomain === appointment.subdomain) {
       const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
       const member = membersFile?.data.members.find((m) => m.subdomain === subdomain);
-      authorized = !!member && member.passwordHash === passwordHash;
+      authorized = !!member && await memberOk(req, headers, subdomain, password);
     }
     if (!authorized) return res.status(401).json({ error: 'Not authorised to delete this appointment' });
 

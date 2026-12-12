@@ -189,6 +189,7 @@ body.locked #login-screen, body.locked #app{visibility:hidden;}
 .pin-chg{background:var(--ink);color:var(--gold);border:none;padding:7px 13px;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
 ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--ink);}::-webkit-scrollbar-thumb{background:rgba(201,168,76,.4);border-radius:3px;}
 </style>
+<script src="/auth-client.js"></script>
 </head>
 <body class="locked">
 
@@ -309,10 +310,7 @@ async function authLogin(){
   const errEl=document.getElementById('auth-error');
   btn.textContent='Checking…';btn.disabled=true;errEl.style.display='none';
   try{
-    const hash=await sha256el(pw);
-    const res=await fetch('/api/data',{cache:'no-store'});
-    const data=await res.json();
-    const match=data.members.find(m=>m.passwordHash===hash);
+    const r = await SoulAuth.signIn(pw); const match = r.ok ? r.member : null; if (!r.ok && r.status !== 401) throw new Error(r.error);
     if(match){
       localStorage.setItem('soul_agent_auth',JSON.stringify({id:match.id,ts:Date.now()}));
       unlockContent();

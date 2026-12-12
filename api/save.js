@@ -1,13 +1,16 @@
+import { resolveAuth, setPassword, stripSecrets } from './_auth.js';
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { subdomain, passwordHash, profileData, photoBase64 } = req.body;
+  const { subdomain, profileData: rawProfile, photoBase64, newPassword } = req.body;
+  const profileData = stripSecrets(rawProfile);
 
-  if (!subdomain || !passwordHash || !profileData) {
+  if (!subdomain || !profileData) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
@@ -29,11 +32,12 @@ export default async function handler(req, res) {
   const dataFile = await dataRes.json();
   const currentData = JSON.parse(Buffer.from(dataFile.content, 'base64').toString('utf8'));
 
-  // 2. Verify password
+  // 2. Verify the signed-in member (token from /api/auth), or password
   const memberIndex = currentData.members.findIndex(m => m.subdomain === subdomain);
   if (memberIndex === -1) return res.status(404).json({ error: 'Member not found' });
   const member = currentData.members[memberIndex];
-  if (member.passwordHash !== passwordHash) return res.status(401).json({ error: 'Incorrect password' });
+  const who = await resolveAuth(req, headers, { subdomain, password: req.body.password });
+  if (!who || (who.sub !== subdomain && !who.admin)) return res.status(401).json({ error: 'Please sign in again' });
 
   // 3. Handle photo — store base64 directly in data.json (works immediately, no CDN delay)
   let photoUrl = member.photo || '';
@@ -48,9 +52,15 @@ export default async function handler(req, res) {
     id:           member.id,
     subdomain:    member.subdomain,
     isAdmin:      member.isAdmin,
-    passwordHash: profileData.passwordHash || member.passwordHash,
   };
-  currentData.members[memberIndex] = { ...member, ...profileData, ...preserved, photo: photoUrl };
+  currentData.members[memberIndex] = stripSecrets({ ...member, ...profileData, ...preserved, photo: photoUrl });
+  currentData.members = currentData.members.map(stripSecrets);
+
+  // New password goes to the private credentials file, never data.json
+  if (newPassword) {
+    if (String(newPassword).length < 8) return res.status(400).json({ error: 'New password must be at least 8 characters' });
+    if (!(await setPassword(headers, subdomain, String(newPassword)))) return res.status(500).json({ error: 'Could not save the new password' });
+  }
 
   // 5. Write updated data.json back to GitHub
   const updatedContent = Buffer.from(JSON.stringify(currentData, null, 2)).toString('base64');

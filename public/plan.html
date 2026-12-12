@@ -185,6 +185,7 @@ nav {
   .plan-stats { grid-template-columns: 1fr 1fr; }
 }
 </style>
+<script src="/auth-client.js"></script>
 </head>
 <body>
 
@@ -327,8 +328,7 @@ const coachModal  = document.getElementById('coachModal');
 const coachFormMsg = document.getElementById('coachFormMsg');
 
 let coachMode = false;
-let adminSubdomain = null;
-let adminPasswordHash = null;
+let adminToken = null;   // coach sign-in token from /api/auth (12 hours)
 
 function fmtMoney(n) {
   return 'S$' + Math.round(n || 0).toLocaleString('en-SG');
@@ -443,12 +443,10 @@ function conversionFor(subdomain, appointments) {
 
 async function loadPlans() {
   try {
-    const params = new URLSearchParams();
-    if (coachMode) { params.set('adminSubdomain', adminSubdomain); params.set('adminPasswordHash', adminPasswordHash); }
-    const qs = params.toString() ? '?' + params : '';
+    const opts = coachMode ? { headers: { Authorization: 'Bearer ' + adminToken } } : {};
     const [targetsRes, apptsRes] = await Promise.all([
-      fetch('/api/targets' + qs),
-      fetch('/api/appointments' + qs),
+      fetch('/api/targets', opts),
+      fetch('/api/appointments', opts),
     ]);
     const targetsData = await targetsRes.json();
     const apptsData = await apptsRes.json();
@@ -564,7 +562,6 @@ document.getElementById('setForm').addEventListener('submit', async (e) => {
   try {
     const subdomain    = document.getElementById('fSubdomain').value;
     const password     = document.getElementById('fPassword').value;
-    const passwordHash = await sha256Hex(password);
     const annualTarget   = document.getElementById('fTarget').value;
     const ytdProduction  = document.getElementById('fYtdProduction').value;
     const ytdCases       = document.getElementById('fYtdCases').value;
@@ -573,7 +570,7 @@ document.getElementById('setForm').addEventListener('submit', async (e) => {
     const res = await fetch('/api/targets', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subdomain, passwordHash, annualTarget, ytdProduction, ytdCases, ytdClients }),
+      body: JSON.stringify({ subdomain, password, annualTarget, ytdProduction, ytdCases, ytdClients }),
     });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Failed to save target');
@@ -595,8 +592,7 @@ document.getElementById('setForm').addEventListener('submit', async (e) => {
 document.getElementById('coachModeBtn').addEventListener('click', () => {
   if (coachMode) {
     coachMode = false;
-    adminSubdomain = null;
-    adminPasswordHash = null;
+    adminToken = null;
     document.getElementById('coachModeBtn').textContent = 'Coach Mode';
     loadPlans();
     return;
@@ -617,14 +613,9 @@ document.getElementById('coachLoginForm').addEventListener('submit', async (e) =
 
   try {
     const password = document.getElementById('cPassword').value;
-    const passwordHash = await sha256Hex(password);
-    const params = new URLSearchParams({ adminSubdomain: 'arief', adminPasswordHash: passwordHash });
-    const res = await fetch('/api/targets?' + params);
-    const data = await res.json();
-    if (!data.isAdmin) throw new Error('Incorrect password');
-
-    adminSubdomain = 'arief';
-    adminPasswordHash = passwordHash;
+    const r = await SoulAuth.signIn(password, { adminOnly: true, remember: false });
+    if (!r.ok) throw new Error(r.error || 'Incorrect password');
+    adminToken = r.token;
     coachMode = true;
     document.getElementById('coachModeBtn').textContent = 'Exit Coach Mode';
     coachModal.classList.remove('open');
