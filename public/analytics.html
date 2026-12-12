@@ -443,7 +443,7 @@ function renderAnalysis() {
           ${r.cur ? `<div><span class="legend-dot" style="background:var(--cur)"></span>Current: <b>${r.cur.score}</b> ${r.cur.band} ${alText(al(r.cur))}</div>` : ''}
           ${r.pro ? `<div><span class="legend-dot" style="background:var(--pro)"></span>Proposed: <b>${r.pro.score}</b> ${r.pro.band} ${alText(al(r.pro))}</div>` : ''}
         </div>
-        <div class="note">Dashed box: the client's comfortable range (score ± 10). Portfolio score = expected yearly volatility × 4, on the same 1–99 scale as the client.</div>
+        <div class="note">Dashed box: the client's comfortable range (score ± 10). Portfolio score comes from expected yearly volatility, on the same 1–99 scale as the client: Defensive under 5%, Conservative 5–8.5%, Balanced 8.5–11%, Growth 11–16%, Aggressive above 16%.</div>
         <div style="margin-top:auto;padding-top:14px">${verdict(r)}</div>
       </div>
       <div class="card">
@@ -652,7 +652,7 @@ function fundTable(r) {
   const th = (t, d) => `<th data-tip="${esc(d)}" style="cursor:help">${t}</th>`;
   return `<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Fund</th>
     ${r.cur ? '<th>Current</th>' : ''}${r.pro ? '<th>Proposed</th>' : ''}
-    ${th('Risk score', 'Yearly volatility × 4, on the 1–99 scale')}${th('Volatility', 'Typical yearly swing (one standard deviation)')}
+    ${th('Risk score', 'From yearly volatility, on the 1–99 scale')}${th('Volatility', 'Typical yearly swing (one standard deviation)')}
     ${th('Largest fall', 'Biggest peak-to-trough drop in the daily record')}${th('Worst year', 'Worst calendar year since 2016')}
     ${th('1Y', 'Return over the last year')}${th('Fee', 'Annual management fee; ~ means estimated')}${th('Measured from', 'Where the volatility comes from')}</tr></thead><tbody>
     ${[...seen.values()].sort((a, b) => b.s.score - a.s.score).map(({ s, cur, pro }) => `<tr>
@@ -797,7 +797,7 @@ function openReport() {
     <div class="eyebrow">Appendix</div><h2 style="margin-top:4px">Assumptions and important notes</h2><div class="rule"></div>
     <table><tbody>
       <tr><td>Price data</td><td style="text-align:left">Daily PRULink bid prices from ${fmtDate(HIST.meta.start)} to ${fmtDate(HIST.meta.end)} (${HIST.dates.length} pricing days), each fund's calendar-year returns since 2016, and a long-run volatility norm for its market (weights 35 / 25 / 40).</td></tr>
-      <tr><td>Risk score</td><td style="text-align:left">Expected yearly volatility × 4, from 1 (cash-like) to 99 (about 25% a year). Your profile is the lower of your attitude to risk and capacity for loss.</td></tr>
+      <tr><td>Risk score</td><td style="text-align:left">From expected yearly volatility, 1 (cash-like) to 99 (25% a year or more). Bands: Defensive under 5%, Conservative 5–8.5%, Balanced 8.5–11%, Growth 11–16%, Aggressive above 16%, set so a 60/40 equity/bond mix is Balanced and a 100% global equity fund is Growth. Your profile is the lower of your attitude to risk and capacity for loss.</td></tr>
       <tr><td>Expected returns</td><td style="text-align:left">Equity 7.0%, multi-asset 5.5%, fixed income 3.5%, real estate 6.0%, cash 2.5% a year, blended half-and-half with each fund's own 5-year (or 3-year) record and kept within 2 points of the assumption.</td></tr>
       <tr><td>Stress tests</td><td style="text-align:left">2018 and 2022 use each fund's actual return in that year where available. 2008, 2020 and the Asia slowdown apply the market fall for the fund's region, scaled by its volatility.</td></tr>
       <tr><td>Projections</td><td style="text-align:left">2,000 simulated paths with monthly compounding, using the expected return and volatility above. Fund prices are already net of fund charges; policy charges are not included.</td></tr>

@@ -52,9 +52,28 @@
     for (const b of BANDS) if (score <= b.max) return b.name;
     return 'Aggressive';
   }
-  // Risk score 1–99 from annualised volatility: 25% vol → 99, 10% → 40, 5% → 20
-  function scoreFromVol(vol) { return clamp(Math.round(vol * 400), 1, 99); }
-  function volFromScore(score) { return score / 400; }
+  // Risk score 1–99 from expected yearly volatility, piecewise linear between band edges.
+  // Calibrated so standard mixes and Prudential's own labelled portfolios land in their
+  // named bands: 40/60 Conservative, 60/40 Balanced, 100% global equity Growth;
+  // ActiveInvest / PRUPrime CIO Conservative, Balanced and Growth in those bands.
+  //   Defensive < 5% · Conservative 5–8.5% · Balanced 8.5–11% · Growth 11–16% · Aggressive > 16%
+  const VOL_POINTS = [[0, 0], [0.05, 20], [0.085, 40], [0.11, 60], [0.16, 80], [0.25, 99]];
+  function scoreFromVol(vol) {
+    const v = Math.max(0, vol || 0);
+    for (let i = 1; i < VOL_POINTS.length; i++) {
+      const [v0, s0] = VOL_POINTS[i - 1], [v1, s1] = VOL_POINTS[i];
+      if (v <= v1) return clamp(Math.round(s0 + (v - v0) / (v1 - v0) * (s1 - s0)), 1, 99);
+    }
+    return 99;
+  }
+  function volFromScore(score) {
+    const s = clamp(score, 0, 99);
+    for (let i = 1; i < VOL_POINTS.length; i++) {
+      const [v0, s0] = VOL_POINTS[i - 1], [v1, s1] = VOL_POINTS[i];
+      if (s <= s1) return v0 + (s - s0) / (s1 - s0) * (v1 - v0);
+    }
+    return VOL_POINTS[VOL_POINTS.length - 1][0];
+  }
 
   // ───────── price history ─────────
   function seriesFor(history, name) {
@@ -427,7 +446,7 @@
   }
 
   const api = {
-    TRADING_DAYS, RISK_FREE, CLASS_RETURN, BANDS, SCENARIOS, QUESTIONS, CAPS,
+    TRADING_DAYS, RISK_FREE, CLASS_RETURN, BANDS, VOL_POINTS, SCENARIOS, QUESTIONS, CAPS,
     fundStats, analysePortfolio, correlation, stressTest, monteCarlo, feeDrag,
     scoreQuestionnaire, alignment, scoreFromVol, volFromScore, bandFor, seriesFor, maxDrawdown,
     isShariah, shortName, parsePct,
