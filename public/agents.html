@@ -5750,33 +5750,26 @@ function alDonutChart(portfolio, shortNameFn) {
   </div>`;
 }
 
-function alProjChart(tenure, pmt, rate) {
-  if (!tenure || !pmt || !rate) return '';
+// Fan chart of a Monte Carlo projection: bands = [{ y, p10, p50, p90 }]
+function alProjChart(bands) {
+  if (!bands || bands.length < 2) return '';
+  const tenure = bands.length - 1;
   const W=320, H=90, pad={l:10,r:10,t:8,b:18};
   const iW=W-pad.l-pad.r, iH=H-pad.t-pad.b;
-  const fv = (r,yrs) => { const rm=r/12,n=yrs*12; return pmt*((Math.pow(1+rm,n)-1)/rm)*(1+rm); };
-  const rLo = Math.max(0.005, rate-0.02), rHi = rate+0.02;
-  const pts = Array.from({length:tenure+1},(_,i)=>i);
-  const loVals = pts.map(y=>y===0?0:fv(rLo,y));
-  const hiVals = pts.map(y=>y===0?0:fv(rHi,y));
-  const midVals = pts.map(y=>y===0?0:fv(rate,y));
-  const maxV = hiVals[tenure];
+  const pts = bands.map(b => b.y);
+  const loVals = bands.map(b => b.p10), midVals = bands.map(b => b.p50), hiVals = bands.map(b => b.p90);
+  const maxV = hiVals[tenure] || 1;
   const toX = y => pad.l + (y/tenure)*iW;
   const toY = v => pad.t + iH - (v/maxV)*iH;
   const pathD = vals => vals.map((v,i)=>(i===0?'M':'L')+toX(i).toFixed(1)+','+toY(v).toFixed(1)).join(' ');
   const fmtK = v => v>=1e6?'S$'+(v/1e6).toFixed(1)+'M':'S$'+(v/1000).toFixed(0)+'K';
-  const areaLo = `M${toX(0)},${toY(0)} ` + pts.map(i=>`L${toX(i).toFixed(1)},${toY(loVals[i]).toFixed(1)}`).join(' ') + ` L${toX(tenure)},${toY(0)} Z`;
-  const areaHi = `M${toX(0)},${toY(0)} ` + pts.map(i=>`L${toX(i).toFixed(1)},${toY(hiVals[i]).toFixed(1)}`).join(' ') + ` L${toX(tenure)},${toY(0)} Z`;
+  const band = `M${toX(0)},${toY(hiVals[0])} ` + pts.map(i=>`L${toX(i).toFixed(1)},${toY(hiVals[i]).toFixed(1)}`).join(' ')
+    + ' ' + pts.slice().reverse().map(i=>`L${toX(i).toFixed(1)},${toY(loVals[i]).toFixed(1)}`).join(' ') + ' Z';
   const tickYrs = tenure <= 10 ? pts : pts.filter(i=>i%Math.ceil(tenure/6)===0||i===tenure);
   const ticks = tickYrs.map(y=>`<text x="${toX(y).toFixed(1)}" y="${H-2}" text-anchor="middle" font-size="6" fill="rgba(255,255,255,0.25)" font-family="DM Sans,sans-serif">Yr${y}</text>`).join('');
   const endLbl = `<text x="${(toX(tenure)+4).toFixed(1)}" y="${toY(midVals[tenure]).toFixed(1)}" font-size="7" fill="#B8975A" font-family="DM Sans,sans-serif">${fmtK(midVals[tenure])}</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
-    <defs>
-      <linearGradient id="pghi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.18"/><stop offset="100%" stop-color="#6ee7b7" stop-opacity="0.03"/></linearGradient>
-      <linearGradient id="pglo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#93c5fd" stop-opacity="0.1"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.02"/></linearGradient>
-    </defs>
-    <path d="${areaHi}" fill="url(#pghi)"/>
-    <path d="${areaLo}" fill="url(#pglo)"/>
+    <path d="${band}" fill="rgba(110,231,183,0.08)"/>
     <path d="${pathD(hiVals)}" fill="none" stroke="#6ee7b7" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.7"/>
     <path d="${pathD(loVals)}" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.7"/>
     <path d="${pathD(midVals)}" fill="none" stroke="#B8975A" stroke-width="2"/>
@@ -5805,20 +5798,21 @@ function renderAllocation(portfolio, score, tierObj, profile, expRet) {
   const out = document.getElementById('alloc-output');
   out.style.display = '';
 
-  const retStr = expRet != null ? `${expRet >= 0 ? '+' : ''}${(expRet*100).toFixed(1)}% p.a. (3Y hist.)` : '—';
+  const retStr = tierObj.port ? `${(tierObj.port.expRet*100).toFixed(1)}% p.a. (long-run est.)`
+    : expRet != null ? `${expRet >= 0 ? '+' : ''}${(expRet*100).toFixed(1)}% p.a. (3Y hist.)` : '—';
   const shortName = n => cleanName(n).replace(/ \((?:SGD|USD)\) \((?:Acc(?:umulation)?|Dis(?:tribution)?)\)$/i,'').replace(/ \((?:Acc(?:umulation)?|Dis(?:tribution)?)\)$/i,'').replace(/ \((?:SGD|USD)\)$/i,'');
 
   // Projected portfolio value (future value of monthly contributions)
   const pmt    = parseFloat(profile.monthly) || 0;
   const tenure = parseInt(profile.tenure)    || 0;
-  const fvCalc = (r_annual, yrs, pmt) => {
-    if (!pmt || !yrs || !r_annual) return null;
-    const r = r_annual / 12, n = yrs * 12;
-    return pmt * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
-  };
-  const projLow  = expRet != null && pmt && tenure ? fvCalc(Math.max(0.01, expRet - 0.02), tenure, pmt) : null;
-  const projHigh = expRet != null && pmt && tenure ? fvCalc(expRet + 0.02, tenure, pmt) : null;
   const fmt = v => v ? 'S$' + Math.round(v).toLocaleString() : null;
+  // Projection from the analytics engine: long-run expected return and calculated volatility
+  // (not the last 3 years' returns), 2,000 simulated paths, 10th / 50th / 90th percentiles.
+  const SAx = window.SoulAnalytics, portE = tierObj.port;
+  const mc = SAx && portE && pmt && tenure
+    ? SAx.monteCarlo({ start: 0, monthly: pmt, years: tenure, ret: portE.expRet, vol: portE.vol, sims: 2000, seed: 7 }) : null;
+  const projLow = mc ? mc.p10 : null, projMid = mc ? mc.p50 : null, projHigh = mc ? mc.p90 : null;
+  const worstE = portE && SAx ? SAx.stressTest(portE, Object.fromEntries(fAllFunds.map(f => [f.name, f]))).reduce((a, b) => (b.r < a.r ? b : a), { r: 0 }) : null;
 
   // Portfolio-level risk & return metrics
   const portMetrics = (() => {
@@ -5829,13 +5823,10 @@ function renderAllocation(portfolio, score, tierObj, profile, expRet) {
       wVL += ve.volLow*w; wVH += ve.volHigh*w; wDL += ve.ddLow*w; wDH += ve.ddHigh*w; tw += w;
       if (p['1y']!=null){r1+=p['1y']*w; r1w+=w;} if (p['3y']!=null){r3+=p['3y']*w; r3w+=w;} if (p['5y']!=null){r5+=p['5y']*w; r5w+=w;}
     });
-    const d = tw||1, df = portfolio.length > 3 ? 0.82 : 0.92;
-    const vL = Math.round(wVL/d*df), vH = Math.round(wVH/d*df), dL = Math.round(wDL/d*df), dH = Math.round(wDH/d*df);
     const rr3 = r3w ? (r3/r3w*100) : null;
-    const rrRatio = rr3 != null && (vL+vH) ? (rr3/((vL+vH)/2)).toFixed(2) : null;
     const fmtRet = v => v != null ? `${v>=0?'+':''}${v.toFixed(1)}%` : '—';
     const retColor = v => v != null ? (v>=0?'#6ee7b7':'#f87171') : 'rgba(255,255,255,0.5)';
-    return { vL, vH, dL, dH, rrRatio,
+    return {
       r1: r1w ? r1/r1w*100 : null, r3: rr3, r5: r5w ? r5/r5w*100 : null,
       fmtRet, retColor };
   })();
@@ -5847,15 +5838,14 @@ function renderAllocation(portfolio, score, tierObj, profile, expRet) {
         <div><div class="al-stat-l">3Y p.a.</div><div class="al-stat-v" style="color:${portMetrics.retColor(portMetrics.r3)}">${portMetrics.fmtRet(portMetrics.r3)}</div></div>
         <div><div class="al-stat-l">5Y p.a.</div><div class="al-stat-v" style="color:${portMetrics.retColor(portMetrics.r5)}">${portMetrics.fmtRet(portMetrics.r5)}</div></div>
         <div><div class="al-stat-l">Funds</div><div class="al-stat-v">${portfolio.length}</div></div>
-        <div><div class="al-stat-l">Est. Volatility</div><div class="al-stat-v" style="color:#fcd34d">~${portMetrics.vL}–${portMetrics.vH}%</div></div>
-        <div><div class="al-stat-l">Max Drawdown</div><div class="al-stat-v" style="color:#fb923c">~-${portMetrics.dL} to -${portMetrics.dH}%</div></div>
-        ${portMetrics.rrRatio ? `<div><div class="al-stat-l">Return/Risk</div><div class="al-stat-v">${portMetrics.rrRatio}×</div></div>` : ''}
+        ${portE ? `<div><div class="al-stat-l">Volatility</div><div class="al-stat-v" style="color:#fcd34d">${(portE.vol*100).toFixed(1)}% a year</div></div>` : ''}
+        ${worstE && worstE.r < 0 ? `<div><div class="al-stat-l">Crash test</div><div class="al-stat-v" style="color:#fb923c">${(worstE.r*100).toFixed(0)}%</div><div style="font-size:0.58rem;color:rgba(255,255,255,0.3)">${(worstE.name||'').replace(/^\d{4} /,'')}</div></div>` : ''}
+        ${portE && portE.sharpe != null ? `<div><div class="al-stat-l">Sharpe</div><div class="al-stat-v">${portE.sharpe.toFixed(2)}</div></div>` : ''}
         <div><div class="al-stat-l">Target p.a.</div><div class="al-stat-v">${profile.targetRet || '—'}%</div></div>
       </div>
-      <div style="font-size:0.59rem;color:rgba(255,255,255,0.18);margin-top:0.5rem">Volatility & drawdown are indicative estimates based on fund risk classifications, with diversification adjustment. Actual figures may differ.</div>
+      <div style="font-size:0.59rem;color:rgba(255,255,255,0.18);margin-top:0.5rem">1Y/3Y/5Y are past returns. Volatility, crash test and Sharpe are calculated by the analytics engine from PRULink price history, as in Portfolio Analytics.</div>
     </div>`;
 
-  const projMid  = expRet != null && pmt && tenure ? fvCalc(expRet, tenure, pmt) : null;
   const projHtml = projLow && projHigh ? `
     <div style="margin-top:1rem;padding:0.85rem 1rem;background:rgba(184,151,90,0.07);border:1px solid rgba(184,151,90,0.2);border-radius:6px">
       <div style="font-size:0.6rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:rgba(184,151,90,0.7);margin-bottom:0.45rem">Projected Portfolio Value (S$${pmt}/mo · ${tenure} yrs)</div>
@@ -5864,8 +5854,8 @@ function renderAllocation(portfolio, score, tierObj, profile, expRet) {
         <div><div style="font-size:0.62rem;color:rgba(255,255,255,0.35);margin-bottom:2px">Expected</div><div style="font-size:1rem;font-weight:700;color:var(--accent)">${fmt(projMid)}</div></div>
         <div><div style="font-size:0.62rem;color:rgba(255,255,255,0.35);margin-bottom:2px">Optimistic</div><div style="font-size:1rem;font-weight:700;color:#6ee7b7">${fmt(projHigh)}</div></div>
       </div>
-      <div class="al-proj-chart">${alProjChart(tenure, pmt, expRet)}</div>
-      <div style="font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:0.5rem">Based on ${(expRet*100).toFixed(1)}% ±2% p.a. · Not guaranteed · Past performance not indicative of future results</div>
+      <div class="al-proj-chart">${alProjChart(mc.bands)}</div>
+      <div style="font-size:0.6rem;color:rgba(255,255,255,0.2);margin-top:0.5rem">2,000 simulated paths at ${(portE.expRet*100).toFixed(1)}% a year expected (long-run estimate) and ${(portE.vol*100).toFixed(1)}% volatility · Pessimistic and optimistic are the worst and best 10% of outcomes · Not guaranteed · Past performance is not a reliable indicator</div>
     </div>` : '';
 
   out.innerHTML = `
@@ -5876,7 +5866,7 @@ function renderAllocation(portfolio, score, tierObj, profile, expRet) {
         <span class="al-info-txt" style="margin-left:0.4rem">${GL[profile.goal]||profile.goal} &nbsp;·&nbsp; ${profile.horizon}-year horizon &nbsp;·&nbsp; Age ${profile.age}</span>
       </div>
       <div class="al-summary-stats">
-        <div><div class="al-stat-l">Est. Portfolio Return</div><div class="al-stat-v">${retStr}</div></div>
+        <div><div class="al-stat-l">Expected Return</div><div class="al-stat-v">${retStr}</div></div>
         ${port ? `<div><div class="al-stat-l">Portfolio Risk Score</div><div class="al-stat-v">${port.score} · ${port.band}</div><div style="font-size:0.6rem;color:rgba(255,255,255,0.35)">${hubFitText(tierObj.score, port)}</div></div>` : ''}
       </div>
       ${riskNotes.length ? `<div style="margin-top:0.6rem;font-size:0.68rem;color:#fcd34d;line-height:1.5">${riskNotes.join('<br>')}</div>` : ''}

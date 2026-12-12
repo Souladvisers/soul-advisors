@@ -352,8 +352,12 @@
   // opts: { start, monthly, years, ret, vol, target, sims, seed }
   function monteCarlo(opts) {
     const sims = opts.sims || 2000, years = Math.max(1, Math.round(opts.years || 10));
-    const mu = Math.log(1 + (opts.ret || 0)) / 12, s = (opts.vol || 0) / Math.sqrt(12);
-    const drift = mu - 0.5 * s * s;
+    // ret is a compound (geometric) yearly return: the long-run assumptions and funds'
+    // 3Y/5Y p.a. records are both compound rates. Log-returns drift at ln(1+ret), so the
+    // median path grows at ret a year. (Subtracting ½σ² as well would count the
+    // volatility drag twice and understate growth by about σ²/2, ~1.5% a year for equity.)
+    const s = (opts.vol || 0) / Math.sqrt(12);
+    const drift = Math.log(1 + (opts.ret || 0)) / 12;
     const r = rng(opts.seed || 42);
     const byYear = Array.from({ length: years + 1 }, () => new Float64Array(sims));
     let hit = 0; const finals = new Float64Array(sims);
