@@ -177,6 +177,21 @@
     return out;
   }
 
+  // How well a fund rewards its risk, after its fee, for choosing between funds of the same kind.
+  // Past returns are already after fees (bid-to-bid prices), so the fee comes off the long-run
+  // asset-class half only. Every fund is judged on the same 3-year window where it has one, so
+  // newer share classes aren't compared on kinder years than older funds. Volatility is floored
+  // at 2% so near-cash funds don't get runaway ratios.
+  function fundMerit(fund, history) {
+    const st = fundStats(fund, history);
+    const base = (CLASS_RETURN[st.assetClass] ?? 0.05) - st.fee;
+    const own = st.ret3y ?? st.ret5y;
+    const netRet = own == null ? base : clamp(0.5 * base + 0.5 * own, base - 0.02, base + 0.02);
+    const vol = Math.max(st.vol, 0.02);
+    return { netRet, vol, fee: st.fee, feeEstimated: st.feeEstimated, ratio: (netRet - RISK_FREE) / vol,
+      record: st.ret5y != null ? 5 : st.ret3y != null ? 3 : 0 };
+  }
+
   // Correlation of two funds over the dates both have prices
   function correlation(history, a, b) {
     if (a === b) return { rho: 1, n: 0 };
@@ -519,7 +534,7 @@
 
   const api = {
     TRADING_DAYS, RISK_FREE, CLASS_RETURN, BANDS, VOL_POINTS, SCENARIOS, QUESTIONS, CAPS,
-    fundStats, analysePortfolio, correlation, stressTest, monteCarlo, feeDrag,
+    fundStats, fundMerit, analysePortfolio, correlation, stressTest, monteCarlo, feeDrag,
     scoreQuestionnaire, quickProfile, bandIndex, BAND_MIX, bandMix, mixLadder, alignment, scoreFromVol, volFromScore, bandFor, seriesFor, maxDrawdown,
     isShariah, shortName, parsePct,
   };

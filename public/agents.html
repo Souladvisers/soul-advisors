@@ -5474,30 +5474,33 @@ function alMix(score, goal) {
   return m;
 }
 
+// Rank funds of the same kind: expected return after the fund's fee, per unit of risk
+// (a Sharpe-style ratio from the analytics engine), not raw past return. Funds without
+// a 3- or 5-year record rank lower. Returns are in ratio units (typically 0 to 0.5).
+const _meritCache = new Map();
+function alFundMerit(f) {
+  const SA = window.SoulAnalytics, hist = window._prulinkHist || null;
+  const key = f.name + (hist ? '|h' : '');
+  if (!_meritCache.has(key)) _meritCache.set(key, SA.fundMerit(f, hist));
+  return _meritCache.get(key);
+}
 function alFundScore(f, goal, preferDist, preferCcy) {
-  const p = f.performance;
-  let perf = p['3y'] ?? p['5y'] ?? p['1y'] ?? 0;
-  if (p['3y'] != null && p['5y'] != null) perf = (p['3y'] + p['5y']) / 2;
-  let s = perf * 100;
-
-  // Track-record quality: prefer funds with established history
-  if (p['3y'] == null) s -= 12;   // no 3Y history — penalise meaningfully
-  if (p['5y'] == null) s -= 4;    // no 5Y history — smaller penalty
-
-  // Return consistency: penalise large divergence between 1Y and 3Y (momentum vs. sustainability)
-  if (p['3y'] != null && p['1y'] != null) {
-    const gap = Math.abs((p['1y'] - p['3y']) * 100); // pp difference
-    s -= Math.min(10, gap * 0.6);
-  }
-
-  if (preferDist && f.isDistribution) s += 20;
-  if (!preferDist && !f.isDistribution) s += 5;
-  if (preferCcy && f.currency === preferCcy) s += 8;
-  if ((f.name||'').toLowerCase().includes('soft closed')) s -= 100;
-  if ((f.aum||0) > 200) s += 5;
-  if ((f.aum||0) > 100) s += 3;
+  const m = alFundMerit(f);
+  let s = m.ratio;
+  if (m.record === 0) s -= 0.15;        // no 3-year record
+  else if (m.record === 3) s -= 0.03;   // 3 years but no 5-year record
+  if (preferDist && f.isDistribution) s += 0.3;
+  if (!preferDist && !f.isDistribution) s += 0.05;
+  if (preferCcy && f.currency === preferCcy) s += 0.1;
+  // No currency chosen: lean to the SGD class, since a Singapore client spends in SGD
+  if (!preferCcy && f.currency === 'SGD') s += 0.05;
+  if ((f.name||'').toLowerCase().includes('soft closed')) s -= 10;
   return s;
 }
+// A fund the client already holds keeps its place unless another is better by more than this
+// (about 1 point of return a year at equity-like risk). The estimates are noisy, so small
+// differences are not worth a switch, the paperwork and a new offer-bid spread.
+const HELD_FUND_ALLOWANCE = 0.1;
 
 const BUCKET_LBL = {fixed:'Fixed Income', multi:'Multi-Asset', eq_dev:'Global Equity', eq_em:'Regional Equity', eq_spec:'Specialty Equity', cash:'Cash', property:'Property'};
 const BUCKET_REASON = {
@@ -5560,9 +5563,11 @@ function hubBuildPortfolio(tierObj, goal, opts) {
   const pool = tierObj.shariah ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
   const KEYS = ['cash', 'fixed', 'multi', 'eq_dev', 'eq_em', 'eq_spec'];
   const picks = {};
+  const held = opts.held || new Set();
+  const rank = f => alFundScore(f, goal, opts.preferDist, opts.preferCcy) + (held.has(f.name) ? HELD_FUND_ALLOWANCE : 0);
   KEYS.forEach(key => {
     picks[key] = pool.filter(f => fundBucket(f) === key)
-      .sort((a, b) => alFundScore(b, goal, opts.preferDist, opts.preferCcy) - alFundScore(a, goal, opts.preferDist, opts.preferCcy))
+      .map(f => ({ f, s: rank(f) })).sort((a, b) => b.s - a.s).map(x => x.f)
       // one share class per fund: two classes of the same fund add no diversification
       .filter((f, i, arr) => arr.findIndex(g => AI_SHORT(g.name) === AI_SHORT(f.name)) === i)
       .slice(0, 2);
@@ -6236,7 +6241,8 @@ function runRebalancer() {
   // ── Module 3: recommended allocation using tier-based targets ──
   const mix      = tierBucketMix(tierObj, goal);
   const fundPool = tierObj.shariah ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
-  const built = hubBuildPortfolio(tierObj, goal, { preferDist: goal === 'income', preferCcy: null });
+  const built = hubBuildPortfolio(tierObj, goal, { preferDist: goal === 'income', preferCcy: null,
+    held: new Set(holdings.map(h => h.fund?.name).filter(Boolean)) });
   const recPortfolio = built.items;
   tierObj.mix = built.mix;
   tierObj.atTop = built.atTop;
@@ -7501,7 +7507,8 @@ async function runRBAIAnalysis() {
   const tierObj  = clientTier(profile);
   const mix      = tierBucketMix(tierObj, goal);
   const fundPool = tierObj.shariah ? fAllFunds.filter(f => isFundShariah(f)) : fAllFunds;
-  const built = hubBuildPortfolio(tierObj, goal, { preferDist: goal === 'income', preferCcy: null });
+  const built = hubBuildPortfolio(tierObj, goal, { preferDist: goal === 'income', preferCcy: null,
+    held: new Set(holdings.map(h => h.fund?.name).filter(Boolean)) });
   const recPortfolio = built.items;
   tierObj.mix = built.mix;
   tierObj.atTop = built.atTop;
