@@ -296,11 +296,12 @@ function renderProfile() {
       <div style="margin-top:12px">
         <div class="kv"><span class="muted">Attitude to risk</span><b>${r.willingness ?? '–'}</b></div>
         <div class="kv"><span class="muted">Capacity for loss</span><b>${r.capacity ?? '–'}</b></div>
-        <div class="kv"><span class="muted">Profile set by</span><b>${r.overridden ? 'Adviser override' : r.limitedBy === 'capacity' ? 'Capacity (lower)' : r.limitedBy === 'willingness' ? 'Attitude (lower)' : 'Both equal'}</b></div>
+        <div class="kv"><span class="muted">Profile set by</span><b>${r.overridden ? 'Adviser override' : r.limitedBy === 'cap' ? 'A hard limit (below)' : r.limitedBy === 'capacity' ? 'Capacity (lower)' : r.limitedBy === 'willingness' ? 'Attitude (lower)' : 'Both equal'}</b></div>
         <div class="kv"><span class="muted">Suitable volatility</span><b>up to ${pct(A.volFromScore(r.score + 10), 0)} a year</b></div>
         <div class="kv"><span class="muted">Bad-year fall this profile can accept</span><b>about ${pct(maxLoss, 0)}</b></div>
       </div>
-      <div class="note">The profile is the lower of attitude and capacity, as MAS suitability expects: a client who is willing but cannot afford a loss is profiled on capacity.</div>`;
+      ${(r.caps || []).length ? `<div class="note" style="border-color:var(--warn,#d9a441)"><b>Limited by:</b> ${r.caps.map(c => esc(c.reason)).join(' ')}</div>` : ''}
+      <div class="note">The profile is the lower of attitude and capacity, as MAS suitability expects: a client who is willing but cannot afford a loss is profiled on capacity. A short time horizon, a thin cash buffer or a loss the family could not bear also caps it.</div>`;
   }
   $('profile-result').innerHTML = `<h2>Client risk profile</h2>${body}
     <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
@@ -760,7 +761,7 @@ function openReport() {
       <div><div class="v">${sgdK(main.mc.p50)}</div><div class="l">Middle projected value in ${r.plan.years} years</div></div>
     </div>
     <div class="sec"><h2>Your risk profile</h2>
-      <p>${cs == null ? 'A risk profile has not been completed.' : `Your answers give a risk score of <b>${cs}</b> (${r.client.band}). ${r.client.overridden ? 'Your adviser adjusted it: ' + esc(state.overrideReason || 'reason recorded separately') + '.' : r.client.limitedBy === 'capacity' ? 'It is set by your capacity for loss, which is lower than your attitude to risk.' : ''}`} ${matchTxt}</p>
+      <p>${cs == null ? 'A risk profile has not been completed.' : `Your answers give a risk score of <b>${cs}</b> (${r.client.band}). ${r.client.overridden ? 'Your adviser adjusted it: ' + esc(state.overrideReason || 'reason recorded separately') + '.' : r.client.limitedBy === 'cap' ? (r.client.caps || []).map(c => esc(c.reason)).join(' ') : r.client.limitedBy === 'capacity' ? 'It is set by your capacity for loss, which is lower than your attitude to risk.' : ''}`} ${matchTxt}</p>
       ${bandScale(markers, cs, { w: 620, light: true })}
     </div>
     <div class="sec"><h2>Current and proposed</h2><table><thead>${head}</thead><tbody>

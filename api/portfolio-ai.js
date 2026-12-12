@@ -62,17 +62,21 @@ module.exports = async function handler(req, res) {
   const pf = v => v != null ? (v * 100).toFixed(1) : '—';
   const strip = n => (n || '').replace(/PRULink |PruLink /g, '');
 
-  const header = 'Fund | CCY | Class | Risk | 1M% | 3M% | 1Y% | 3Ypa% | 5Ypa% | Dist | AUM_M';
+  const isShariahFund = f => /shariah|islamic|syariah|sukuk/i.test(f.name || '');
+  const wantShariah = shariah === 'yes' || shariah === true;
+  const pct1 = v => (v != null && isFinite(v)) ? (v * 100).toFixed(1) : '—';
+  const feeCol = f => f.managementFee ? String(f.managementFee).replace(/\s+/g, '')
+    : (f.feeEst != null ? '~' + pct1(f.feeEst) + '%' : '—');
+
+  // 1M/3M returns are left out on purpose: funds are chosen on their long-term record.
+  const header = 'Fund | CCY | Class | Region | Risk | Vol% | Fee | 1Y% | 3Ypa% | 5Ypa% | SincLaunch pa% | Dist | Shariah';
   const rows = funds.map(f => {
     const p = f.performance || {};
     return [
-      strip(f.name),
-      f.currency,
-      f.assetClass,
-      rn(f.risk),
-      pf(p['1m']), pf(p['3m']), pf(p['1y']), pf(p['3y']), pf(p['5y']),
-      f.isDistribution ? 'Y' : 'N',
-      f.aum || '—',
+      strip(f.name), f.currency, f.assetClass, f.region || '—', rn(f.risk),
+      pct1(f.volEst), feeCol(f),
+      pf(p['1y']), pf(p['3y']), pf(p['5y']), pf(p['si']),
+      f.isDistribution ? 'Y' : 'N', isShariahFund(f) ? 'Y' : 'N',
     ].join(' | ');
   });
 
@@ -95,172 +99,76 @@ module.exports = async function handler(req, res) {
     4: 'Tier 4 — Shariah-Compliant (Islamic screening applied across all risk levels)',
   };
   const clientTierStr = tierMap[tier] || tierMap[2];
-  const shariahLine = shariah === 'yes'
-    ? 'SHARIAH REQUIREMENT: YES — select ONLY Shariah/Islamic-screened funds from column (D).'
+  const shariahLine = wantShariah
+    ? 'SHARIAH REQUIREMENT: YES — use ONLY funds marked Y in the Shariah column.'
     : 'Shariah requirement: No.';
   const extProfile = [
-    monthly    ? `Monthly premium: S$${monthly}` : null,
-    tenure     ? `Policy tenure remaining: ${tenure} years` : null,
+    monthly    ? `Monthly premium: ${typeof monthly === 'number' ? 'S$' + monthly : monthly}` : null,
+    tenure     ? `Policy tenure remaining: ${tenure}${typeof tenure === 'number' ? ' years' : ''}` : null,
     income     ? `Monthly income: ${income}` : null,
     dependants ? `Dependants: ${dependants}` : null,
+    profile.context ? `Context: ${profile.context}` : null,
   ].filter(Boolean).join(' | ');
 
   // ── Prompt ───────────────────────────────────────────────────────────────
-  const prompt = `You are the world's top ILP portfolio strategist and quantitative analyst at SOUL Advisors, Prudential Singapore. Apply CFA-level rigour. Today is ${today}.
+  const prompt = `You are a senior ILP portfolio strategist at SOUL Advisors, Prudential Singapore, working with CFA-level discipline. Today is ${today}.
 
-## MODULE 1 — CLIENT PROFILE
+## CLIENT PROFILE
 Age: ${profile.age} | Goal: ${goalLabel} | Horizon: ${profile.horizon} years | Target: ${profile.targetRet}% p.a. | Risk Tolerance: ${profile.riskTol} | Currency preference: ${profile.ccy || 'No preference'}
 ${extProfile ? extProfile + '\n' : ''}Client Tier: ${clientTierStr}
-Investment Objective: ${goalLabel} | ILP Horizon: ${profile.horizon} years | ${shariahLine}
+${shariahLine}
 
-## MODULE 2 — FUND UNIVERSE (PRULink Sub-Funds, live as of ${priceDate || today})
-Classification: (A) Low risk = money market / short-duration bond | (B) Medium risk = balanced / multi-asset / sukuk | (C) High risk = equity / sector / EM / single country | (D) Shariah-screened funds
-(1M and 3M columns are LIVE market data — use them to identify current momentum)
+## FUND UNIVERSE (PRULink funds; prices and returns as of ${priceDate || today})
+Vol% = estimated yearly volatility (daily prices, calendar-year returns and long-run market norms). Fee = annual management charge (~ = estimate). Returns are after fund charges; 3Y, 5Y and since-launch are per year.
+Risk: 1 Lower, 2 Lower-to-Medium, 3 Medium-to-High, 4 Higher.
+Buckets: (A) low risk = money market / bond funds | (B) medium risk = balanced / multi-asset | (C) high risk = equity / sector / single country.
 
 ${header}
 ${rows.join('\n')}
 
-## MODULE 3 — PORTFOLIO CONSTRUCTION RULES
-Asset allocation targets by client tier:
-- Tier 1 Conservative: 60% low-risk (A), 30% medium-risk (B), 10% high-risk (C)
-- Tier 2 Balanced: 30% low-risk (A), 40% medium-risk (B), 30% high-risk (C)
-- Tier 3 Aggressive: 10% low-risk (A), 20% medium-risk (B), 70% high-risk (C)
-- Tier 4 Shariah: same tier split as base risk level, only funds from (D)
+## PORTFOLIO CONSTRUCTION RULES (MANDATORY)
+Allocation by client tier:
+- Tier 1 Conservative: 60% (A), 30% (B), 10% (C)
+- Tier 2 Balanced: 30% (A), 40% (B), 30% (C)
+- Tier 3 Aggressive: 10% (A), 20% (B), 70% (C)
+- Tier 4 Shariah: Shariah funds only, as close to the base tier's risk as the Shariah funds allow
+1. No single fund above 30% (unless there are too few eligible funds to make that possible)
+2. 3–6 funds
+3. No single region above 40%
+4. Bonds, multi-asset and equity all represented where the tier allows
+5. Prefer funds with a 3+ year track record
+6. Within each bucket, choose funds on their long-term record: 3Y and 5Y returns relative to Vol%, consistency, and a lower Fee. Do NOT pick or overweight a fund because of its recent short-term moves; for a ${profile.horizon}-year investor these are mostly noise.
+7. Copy each fund name exactly from the Fund column, including the share class in brackets. Pick the share class that fits the client (Distribution for income needs; SGD unless they prefer USD).
 
-Construction constraints (MANDATORY):
-1. No single fund > 30% of total allocation
-2. Select 3–6 funds only
-3. No single geographic region > 40%
-4. Equities + bonds + multi-asset all represented where available
-5. Prefer funds with 3+ year track record
-6. Tactically tilt toward sectors with positive 1M AND 3M momentum
-
-## MODULE 4 — QUANTITATIVE ANALYSIS (compute analytically from the portfolio you build)
-
-**Volatility reference table (σ p.a.):**
-- Risk 1 (Lower Risk): 4%
-- Risk 2 (Lower-to-Medium): 8%
-- Risk 3 (Medium): 13%
-- Risk 4 (Higher Risk): 22%
-Diversification adjustment: reduce total by 12% when holding 4+ funds (correlation benefit)
-
-**Risk-adjusted metrics (Singapore SGD risk-free rate = 3.5% p.a.):**
-- Portfolio expected return μ = weighted average of your selected funds' 3Ypa returns (use 1Ypa if 3Ypa unavailable)
-- Portfolio volatility σ_p = weighted average of fund σ values × (1 − diversification_adjustment)
-- Sharpe Ratio = (μ − 0.035) / σ_p [express to 2dp; typical range 0.3–1.5]
-- Sortino Ratio ≈ Sharpe × 1.35 [downside deviation ≈ σ × 0.74 for mixed portfolios]
-- Max Drawdown estimate = σ_p × 2.0 [% — typical historical relationship for multi-year horizons]
-- Calmar Ratio = μ / max_drawdown_estimate [annualised return divided by max DD]
-
-**Factor Exposure Scores (0–100 each; 100 = maximum tilt):**
-- Momentum: Average rank of your selected funds' (1M + 3M combined) vs all 63 funds, normalised 0–100
-- Quality: % of your selected funds with 5Y track record + AUM >500M. High quality = consistent performance, large AUM. Score 0–100
-- Value: Funds with positive 3Y but muted 1M performance = value tilt. Score inversely to recent momentum
-- Growth: Funds with accelerating 1M vs 3M annualised (1M × 12 > 3M × 4) score higher here
-- Defensive: (% of portfolio in Risk-1 and Risk-2 funds). 0 = fully growth-oriented, 100 = fully defensive
-
-**Macro Regime Classification (analyse ALL 63 funds' 1M/3M momentum patterns):**
-- If majority of equity funds show positive 1M → "Risk-On Bull"
-- If bonds outperforming equities on 1M basis → "Risk-Off Defensive"
-- If equities positive but slowing (1M < 3M annualised) → "Late Cycle"
-- If equities negative but recovering (3M negative, 1M turning positive) → "Early Recovery"
-- If inflation/commodity tilt is outperforming + bonds underperforming → "Stagflation Risk"
-- Otherwise → "Neutral"
-
-**Concentration Analysis:**
-- HHI (Herfindahl-Hirschman Index) = Σ(weight_i/100)² [0–1; >0.25 = concentrated; <0.15 = diversified]
-- Top holding % = largest single fund allocation
-- Geographic bias = dominant region across your selected funds
-- Asset class bias = dominant category
-
-**Per-Fund Conviction (include in each allocation item):**
-- "high": fund has positive 1M AND 3M AND 1Y, has 5Y+ track record, fits tier perfectly
-- "low": negative 1M momentum OR no 3Y track record OR niche single-country with high volatility
-- "medium": all other funds
-
-**Benchmark Positioning:**
-Compare portfolio vs a neutral 60/40 blended benchmark (60% global equity, 40% global bonds):
-- Equity bias: "overweight" / "neutral" / "underweight" vs 60% equity target
-- Duration bias: "long" (heavy bond allocation) / "neutral" / "short" (equity-heavy)
-- Expected alpha vs benchmark (estimate based on return differential vs typical 60/40 ~6% return)
-- One-line narrative on how the portfolio differs from a vanilla 60/40
-
-**Rebalancing Signal:**
-Based on the portfolio's fresh construction:
-- Urgency: "low" (freshly built, check in 12 months), "medium" (some drift expected, check in 6 months), "high" (tactical tilt needs active monitoring)
-- Trigger condition: specific threshold or time trigger
-- Advisor note on what to watch
-
-## YOUR TASK
-
-STEP 1 — READ THE MARKET from 1M and 3M columns across ALL 63 funds.
-STEP 2 — BUILD THE PORTFOLIO using Module 3 rules for Tier ${tier || 2}.
-STEP 3 — COMPUTE all quantitative metrics from Module 4.
-STEP 4 — Return the JSON below, fully populated.
+Do not calculate Sharpe ratios, volatility, drawdowns, factor scores or any other statistics: the app calculates them from price data.
 
 Respond ONLY with a single valid JSON object (no markdown, no code fences):
 {
-  "marketSummary": "3-4 sentences: specific observations on which regions/classes are moving and why it matters for this client",
+  "marketSummary": "3-4 sentences on the long-term case for this mix for this client: what each part of the portfolio is there to do. No short-term market calls.",
   "signals": [
-    { "label": "short label", "detail": "one sentence", "direction": "bullish" },
-    { "label": "...", "detail": "...", "direction": "bearish" },
-    { "label": "...", "detail": "...", "direction": "neutral" }
+    { "label": "short label, e.g. Fee-efficient core", "detail": "one sentence", "direction": "bullish | bearish | neutral" }
   ],
   "riskScore": 3,
   "riskLabel": "Moderate",
   "allocation": [
     {
-      "name": "exact fund name as in Fund column",
+      "name": "exact fund name from the Fund column",
       "pct": 25,
       "bucket": "fixed | multi | eq_dev | eq_em | eq_spec",
-      "reason": "1-2 sentences linking live momentum AND client goal",
-      "conviction": "high | medium | low"
+      "reason": "1-2 sentences linking the fund's long-term record, risk and fee to the client's goal",
+      "conviction": "high (5Y+ record, strong 3Y/5Y return for its Vol% versus similar funds) | medium | low (under 3Y record, or niche high-Vol% single country)"
     }
   ],
   "risks": [
-    "Specific risk 1 relevant to this portfolio and macro environment",
+    "Specific risk 1 relevant to this portfolio",
     "Specific risk 2",
     "Specific risk 3"
   ],
   "advisorNote": "One sentence the advisor can use to open the client conversation",
-  "quantAnalysis": {
-    "expectedReturn": 7.8,
-    "expectedVolatility": 11.2,
-    "sharpeRatio": 0.92,
-    "sortinoRatio": 1.24,
-    "maxDrawdownEst": 22.4,
-    "calmarRatio": 0.35
-  },
-  "factorExposure": {
-    "momentum": 68,
-    "quality": 72,
-    "value": 35,
-    "growth": 55,
-    "defensive": 40
-  },
-  "macroRegime": {
-    "label": "Risk-On Bull",
-    "description": "2-3 sentences synthesising the macro regime from fund momentum data",
-    "implication": "One sentence on tactical positioning implication"
-  },
-  "concentrationAnalysis": {
-    "hhi": 0.14,
-    "topHoldingPct": 28,
-    "geoBias": "Asia Pacific",
-    "assetBias": "Multi-Asset / Equity",
-    "diversificationRating": "Well Diversified"
-  },
   "rebalancingSignal": {
-    "urgency": "low",
-    "trigger": "Annual review or if any fund drifts >7% from target weight",
-    "note": "Portfolio is freshly constructed — no immediate rebalancing required"
-  },
-  "benchmarkPositioning": {
-    "alphaExpectation": "+1.8% p.a.",
-    "equityBias": "overweight",
-    "durationBias": "short",
-    "vsBlendLabel": "Growth-tilted vs 60/40 Blended Benchmark",
-    "narrative": "One sentence on how this portfolio compares to a neutral 60/40 allocation"
+    "urgency": "low | medium | high",
+    "trigger": "e.g. Annual review, or if any fund drifts more than 5 points from target",
+    "note": "What the advisor should watch"
   }
 }`;
 
@@ -305,14 +213,27 @@ Respond ONLY with a single valid JSON object (no markdown, no code fences):
       return res.status(502).json({ error: 'AI returned unexpected format. Please try again.' });
     }
 
-    // Normalise allocation to 100%
-    const alloc = result.allocation || [];
-    const total = alloc.reduce((s, x) => s + (Number(x.pct) || 0), 0);
-    if (total > 0 && Math.abs(total - 100) > 1) {
-      alloc.forEach(x => { x.pct = Math.round((Number(x.pct) / total) * 100); });
-      const diff = 100 - alloc.reduce((s, x) => s + x.pct, 0);
-      if (diff) alloc.sort((a, b) => b.pct - a.pct)[0].pct += diff;
+    // Map every pick to a real fund (exact name), enforce Shariah and the 30% cap
+    const norm = n => String(n || '').toLowerCase().replace(/prulink\s+/g, '').replace(/[^a-z0-9]+/g, '');
+    const byNorm = new Map(funds.map(f => [norm(f.name), f]));
+    const notes = [];
+    let alloc = [];
+    for (const a of (result.allocation || [])) {
+      const f = byNorm.get(norm(a.name));
+      const pct = Number(a.pct) || 0;
+      if (!f) { notes.push(`Removed "${a.name}": not an exact PRULink fund name.`); continue; }
+      if (wantShariah && !isShariahFund(f)) { notes.push(`Removed ${strip(f.name)}: not Shariah-compliant.`); continue; }
+      if (pct <= 0) continue;
+      const dup = alloc.find(x => x.name === f.name);
+      if (dup) dup.pct += pct; else alloc.push({ ...a, name: f.name, pct });
     }
+    if (!alloc.length) {
+      return res.status(502).json({ error: 'The AI did not return any valid funds for this profile. Please try again.' });
+    }
+    const before = alloc.map(x => x.pct);
+    alloc = capWeights(alloc, 30);
+    if (alloc.some((x, i) => x.pct < before[i] - 1 && before[i] > 30)) notes.push('Weights above 30% were capped and the rest spread across the other funds.');
+    if (alloc.length * 30 < 100) notes.push(`Only ${alloc.length} eligible fund${alloc.length > 1 ? 's' : ''}, so the 30% limit per fund cannot apply.`);
 
     return res.status(200).json({
       success:               true,
@@ -323,12 +244,8 @@ Respond ONLY with a single valid JSON object (no markdown, no code fences):
       allocation:            alloc,
       risks:                 result.risks                || [],
       advisorNote:           result.advisorNote          || '',
-      quantAnalysis:         result.quantAnalysis        || null,
-      factorExposure:        result.factorExposure       || null,
-      macroRegime:           result.macroRegime          || null,
-      concentrationAnalysis: result.concentrationAnalysis || null,
       rebalancingSignal:     result.rebalancingSignal    || null,
-      benchmarkPositioning:  result.benchmarkPositioning || null,
+      validationNotes:       notes,
       tokensUsed: (data.usage?.input_tokens || 0) + (data.usage?.output_tokens || 0),
     });
 
@@ -337,3 +254,27 @@ Respond ONLY with a single valid JSON object (no markdown, no code fences):
     return res.status(500).json({ error: e.message || 'AI analysis failed. Please try again.' });
   }
 };
+
+// Scale weights to 100 and cap each at `cap` (when enough funds), rounding to whole percents
+function capWeights(items, cap) {
+  const tot = items.reduce((s, x) => s + x.pct, 0);
+  const w = items.map(x => x.pct / tot * 100);
+  if (items.length * cap >= 100) {
+    for (let it = 0; it < 20; it++) {
+      const over = w.map((v, i) => v > cap + 1e-9 ? i : -1).filter(i => i >= 0);
+      if (!over.length) break;
+      let excess = 0;
+      over.forEach(i => { excess += w[i] - cap; w[i] = cap; });
+      const free = w.map((v, i) => v < cap - 1e-9 ? i : -1).filter(i => i >= 0);
+      const ft = free.reduce((s, i) => s + w[i], 0);
+      free.forEach(i => { w[i] += ft ? excess * w[i] / ft : excess / free.length; });
+    }
+  }
+  const fl = w.map(Math.floor);
+  let rem = 100 - fl.reduce((s, v) => s + v, 0);
+  w.map((v, i) => [v - fl[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => {
+    if (rem > 0 && (fl[i] < cap || items.length * cap < 100)) { fl[i]++; rem--; }
+  });
+  return items.map((x, i) => ({ ...x, pct: fl[i] }));
+}
+module.exports.capWeights = capWeights;

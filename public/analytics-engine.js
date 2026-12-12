@@ -349,7 +349,7 @@
     const pct = (arr, p) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
     const bands = byYear.map((arr, y) => ({ y, p10: pct(arr, 0.10), p50: pct(arr, 0.50), p90: pct(arr, 0.90) }));
     const invested = (opts.start || 0) + (opts.monthly || 0) * 12 * years;
-    return { bands, invested, prob: opts.target ? hit / sims : null, sims, p10: bands[years].p10, p50: bands[years].p50, p90: bands[years].p90 };
+    return { bands, invested, prob: opts.target ? hit / sims : null, sims, p10: bands[years].p10, p25: pct(finals, 0.25), p50: bands[years].p50, p75: pct(finals, 0.75), p90: bands[years].p90 };
   }
 
   // ───────── fees ─────────
@@ -390,6 +390,15 @@
       options: ['No, it would cause hardship', 'With difficulty', 'Yes, with some adjustment', 'Yes, easily'] },
   ];
 
+  // Answers that cap the risk profile (score ceiling): 40 = top of Conservative, 60 = top of Balanced
+  const CAPS = [
+    { q: 'q6', answer: 0, max: 40, reason: 'The money is needed within 3 years, so the profile is capped at Conservative.' },
+    { q: 'q6', answer: 1, max: 60, reason: 'The money is needed within 3 to 7 years, so the profile is capped at Balanced.' },
+    { q: 'q10', answer: 0, max: 40, reason: 'Losing a third would cause the family hardship, so the profile is capped at Conservative.' },
+    { q: 'q10', answer: 1, max: 60, reason: 'The family would cope with a large loss only with difficulty, so the profile is capped at Balanced.' },
+    { q: 'q7', answer: 0, max: 60, reason: 'Under 3 months of expenses are held in cash, so the profile is capped at Balanced until a cash buffer is in place.' },
+  ];
+
   function scoreQuestionnaire(answers) {
     const part = p => {
       const qs = QUESTIONS.filter(q => q.part === p);
@@ -399,9 +408,15 @@
       return Math.round(5 + raw / (qs.length * 3) * 90); // 5..95
     };
     const willingness = part('willingness'), capacity = part('capacity');
-    if (willingness == null || capacity == null) return { willingness, capacity, score: null };
-    const score = Math.min(willingness, capacity);
-    return { willingness, capacity, score, band: bandFor(score), limitedBy: capacity < willingness ? 'capacity' : (willingness < capacity ? 'willingness' : 'both') };
+    if (willingness == null || capacity == null) return { willingness, capacity, score: null, caps: [] };
+    // Hard limits: some answers cap the profile however good the other answers are
+    const caps = CAPS.filter(c => answers[c.q] === c.answer);
+    const capMax = caps.length ? Math.min(...caps.map(c => c.max)) : 99;
+    const base = Math.min(willingness, capacity);
+    const score = Math.min(base, capMax);
+    const limitedBy = capMax < base ? 'cap'
+      : capacity < willingness ? 'capacity' : (willingness < capacity ? 'willingness' : 'both');
+    return { willingness, capacity, score, band: bandFor(score), limitedBy, caps: caps.filter(c => c.max < base) };
   }
   // Comfortable range for a client score: ±10 points
   function alignment(clientScore, portfolioScore) {
@@ -412,7 +427,7 @@
   }
 
   const api = {
-    TRADING_DAYS, RISK_FREE, CLASS_RETURN, BANDS, SCENARIOS, QUESTIONS,
+    TRADING_DAYS, RISK_FREE, CLASS_RETURN, BANDS, SCENARIOS, QUESTIONS, CAPS,
     fundStats, analysePortfolio, correlation, stressTest, monteCarlo, feeDrag,
     scoreQuestionnaire, alignment, scoreFromVol, volFromScore, bandFor, seriesFor, maxDrawdown,
     isShariah, shortName, parsePct,

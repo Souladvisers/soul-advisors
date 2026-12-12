@@ -4129,6 +4129,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
 
 </div><!-- /app -->
 
+<script src="/analytics-engine.js"></script>
 <script>
 'use strict';
 
@@ -5392,6 +5393,8 @@ async function loadFunds() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     fAllFunds = data.funds;
+    // Daily price history for the analytics engine (risk, correlations, stress tests)
+    fetch('/prulink-history.json').then(r => r.ok ? r.json() : null).then(h => { window._prulinkHist = h; }).catch(() => {});
     fFiltered = [...fAllFunds].sort((a,b) => (b.performance['1y']??-999) - (a.performance['1y']??-999));
     fPopulateFilters(fAllFunds);
     fRenderKPIs(data.meta, fAllFunds);
@@ -6004,6 +6007,42 @@ function rbCountContribs(startDate, freq) {
   const months = (today.getFullYear() - start.getFullYear()) * 12 + (today.getMonth() - start.getMonth());
   return Math.max(1, Math.floor(months / RB_FREQ_MONTHS[freq]) + 1);
 }
+// Dates and amounts of every payment made so far (lump sum and regular premiums)
+function rbCashFlows() {
+  const type = document.querySelector('.rb-type-btn.active')?.dataset.val || 'single';
+  const startDate = document.getElementById('rb-startdate').value;
+  const start = new Date(startDate);
+  if (isNaN(start)) return [];
+  if (type === 'single') {
+    return [{ d: start, amt: parseFloat(document.getElementById('rb-single-amt').value) || 0 }];
+  }
+  const amt  = parseFloat(document.getElementById('rb-dca-amt').value) || 0;
+  const freq = document.getElementById('rb-dca-freq').value;
+  const lump = parseFloat(document.getElementById('rb-dca-lump').value) || 0;
+  const step = RB_FREQ_MONTHS[freq] || 1;
+  const flows = lump ? [{ d: start, amt: lump }] : [];
+  const n = rbCountContribs(startDate, freq);
+  for (let k = 0; k < n; k++) {
+    const d = new Date(start); d.setMonth(d.getMonth() + k * step);
+    flows.push({ d, amt });
+  }
+  return flows.filter(f => f.amt > 0);
+}
+// Money-weighted annual return (XIRR): the yearly rate at which every payment, from the
+// date it was paid, grows to today's value. For a single premium this equals the CAGR.
+function rbAnnualReturn(currentValue, flows, today) {
+  flows = flows || rbCashFlows();
+  today = today || new Date();
+  const invested = flows.reduce((s, f) => s + f.amt, 0);
+  if (!invested || !(currentValue > 0)) return null;
+  const yrs = f => Math.max(0, (today - f.d) / (1000 * 60 * 60 * 24 * 365.25));
+  if (Math.max(...flows.map(yrs)) < 1 / 12) return null;
+  const fv = r => flows.reduce((s, f) => s + f.amt * Math.pow(1 + r, yrs(f)), 0);
+  let lo = -0.99, hi = 10;
+  if (fv(lo) > currentValue || fv(hi) < currentValue) return null;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (fv(mid) > currentValue) hi = mid; else lo = mid; }
+  return (lo + hi) / 2;
+}
 function rbCalcInvested() {
   const type    = document.querySelector('.rb-type-btn.active')?.dataset.val || 'single';
   const startDate = document.getElementById('rb-startdate').value;
@@ -6183,8 +6222,7 @@ function runRebalancer() {
   const years    = (today - start) / (1000*60*60*24*365.25);
   const absGain  = totalCurrentValue - totalInvested;
   const pctGain  = totalInvested > 0 ? absGain / totalInvested : 0;
-  const cagr     = totalInvested > 0 && years > 0
-    ? Math.pow(totalCurrentValue / totalInvested, 1/years) - 1 : null;
+  const cagr     = rbAnnualReturn(totalCurrentValue);
 
   // ── Module 1: client tier ──────────────
   const profile  = { age, goal, horizon, targetRet, riskTol, monthly, tenure, income, dependants, shariah };
@@ -6309,7 +6347,7 @@ function renderRebalancerResults({ totalInvested, totalCurrentValue, absGain, pc
     <div class="rb-kpi"><div class="rb-kpi-l">Total Invested</div><div class="rb-kpi-v">${fmtSGD(totalInvested)}</div><div class="rb-kpi-sub">${years.toFixed(1)} years</div></div>
     <div class="rb-kpi"><div class="rb-kpi-l">Current Value</div><div class="rb-kpi-v">${fmtSGD(totalCurrentValue)}</div><div class="rb-kpi-sub">as of today</div></div>
     <div class="rb-kpi"><div class="rb-kpi-l">Gain / Loss</div><div class="rb-kpi-v ${absGain>=0?'pos':'neg'}">${absGain>=0?'+':'-'}${fmtSGD(absGain)}</div><div class="rb-kpi-sub">${fmtPct(pctGain)} total</div></div>
-    <div class="rb-kpi"><div class="rb-kpi-l">CAGR</div><div class="rb-kpi-v ${(cagr||0)>=0?'pos':'neg'}">${cagr!=null?fmtPct(cagr):'—'}</div><div class="rb-kpi-sub">annualised</div></div>
+    <div class="rb-kpi"><div class="rb-kpi-l">Annual return</div><div class="rb-kpi-v ${(cagr||0)>=0?'pos':'neg'}">${cagr!=null?fmtPct(cagr):'—'}</div><div class="rb-kpi-sub">money-weighted, per year</div></div>
     <div class="rb-kpi"><div class="rb-kpi-l">Risk Profile</div><div class="rb-kpi-v" style="font-size:0.88rem;line-height:1.3">${SL[score]||'Moderate'}</div><div class="rb-kpi-sub"><span class="al-tier-badge t${tier}" style="font-size:0.56rem;padding:1px 6px;margin-left:0">${TIER_LABEL[tier]||''}</span></div></div>
   </div>`;
 
@@ -6393,6 +6431,16 @@ const AI_SHORT = n => cleanName(n)
   .replace(/ \((?:SGD|USD)\)$/i,'')
   .trim();
 
+// Funds sent to the AI, with each fund's volatility and fee from the analytics engine
+function aiFundsPayload() {
+  const SA = window.SoulAnalytics;
+  if (!SA) return fAllFunds;
+  return fAllFunds.map(f => {
+    const st = SA.fundStats(f, window._prulinkHist || null);
+    return { ...f, volEst: st.vol, feeEst: st.fee };
+  });
+}
+
 async function runAIAnalysis() {
   const age       = parseInt(document.getElementById('al-age').value);
   const goal      = document.getElementById('al-goal').value;
@@ -6430,8 +6478,8 @@ async function runAIAnalysis() {
   loader.id = 'ai-loader';
   loader.innerHTML = `<div class="al-loading" style="padding:1.25rem 1rem;border:1px solid rgba(184,151,90,0.15);border-radius:6px;background:rgba(184,151,90,0.04);margin-bottom:1.25rem">
     <div class="al-loading-dots"><div class="al-loading-dot"></div><div class="al-loading-dot"></div><div class="al-loading-dot"></div></div>
-    <div class="al-loading-msg">✦ Reading current market conditions…</div>
-    <div class="al-loading-sub">Comparing fund momentum · Building market-aware allocation</div>
+    <div class="al-loading-msg">✦ Comparing long-term fund records…</div>
+    <div class="al-loading-sub">Risk, fees and track record · Building your allocation</div>
   </div>`;
   out.prepend(loader);
 
@@ -6448,7 +6496,7 @@ async function runAIAnalysis() {
           tier: clientTier({ age, goal, horizon, targetRet, riskTol, shariah }).tier,
           tierLabel: TIER_LABEL[clientTier({ age, goal, horizon, targetRet, riskTol, shariah }).tier],
         },
-        funds:   fAllFunds,
+        funds:   aiFundsPayload(),
         priceDate: meta.priceDate || '',
       }),
     });
@@ -6986,7 +7034,7 @@ function openClientReport(ai, profile, enrich, qa, mcResult) {
   var quantHtml='';
   if (qa&&qa.sharpeRatio!=null){
     var ratC=function(v){return parseFloat(v)>=1?'#16a34a':parseFloat(v)>=0.5?'#ca8a04':'#dc2626';};
-    quantHtml='<div class="rp-quant-row"><div><div class="rp-qlbl">Sharpe</div><div class="rp-qval" style="color:'+ratC(qa.sharpeRatio)+'">'+parseFloat(qa.sharpeRatio).toFixed(2)+'</div></div><div><div class="rp-qlbl">Sortino</div><div class="rp-qval" style="color:'+ratC(qa.sortinoRatio)+'">'+parseFloat(qa.sortinoRatio).toFixed(2)+'</div></div><div><div class="rp-qlbl">Exp. Return</div><div class="rp-qval" style="color:#16a34a">'+parseFloat(qa.expectedReturn).toFixed(1)+'%</div></div><div><div class="rp-qlbl">Volatility</div><div class="rp-qval" style="color:#ca8a04">'+parseFloat(qa.expectedVolatility).toFixed(1)+'%</div></div><div><div class="rp-qlbl">Max DD</div><div class="rp-qval" style="color:#dc2626">-'+parseFloat(qa.maxDrawdownEst).toFixed(1)+'%</div></div><div><div class="rp-qlbl">Calmar</div><div class="rp-qval" style="color:'+ratC(qa.calmarRatio)+'">'+parseFloat(qa.calmarRatio).toFixed(2)+'</div></div></div>';
+    quantHtml='<div class="rp-quant-row"><div><div class="rp-qlbl">Sharpe</div><div class="rp-qval" style="color:'+ratC(qa.sharpeRatio)+'">'+parseFloat(qa.sharpeRatio).toFixed(2)+'</div></div><div><div class="rp-qlbl">Sortino</div><div class="rp-qval" style="color:'+ratC(qa.sortinoRatio)+'">'+(qa.sortinoRatio!=null?parseFloat(qa.sortinoRatio).toFixed(2):'—')+'</div></div><div><div class="rp-qlbl">Exp. Return</div><div class="rp-qval" style="color:#16a34a">'+parseFloat(qa.expectedReturn).toFixed(1)+'%</div></div><div><div class="rp-qlbl">Volatility</div><div class="rp-qval" style="color:#ca8a04">'+parseFloat(qa.expectedVolatility).toFixed(1)+'%</div></div><div><div class="rp-qlbl">Crash test</div><div class="rp-qval" style="color:#dc2626">'+(qa.maxDrawdownEst!=null?'-'+parseFloat(qa.maxDrawdownEst).toFixed(1)+'%':'—')+'</div></div><div><div class="rp-qlbl">Calmar</div><div class="rp-qval" style="color:'+ratC(qa.calmarRatio)+'">'+(qa.calmarRatio!=null?parseFloat(qa.calmarRatio).toFixed(2):'—')+'</div></div></div>';
   }
 
   var riskBarHtml=[1,2,3,4,5].map(function(i){return '<div class="rp-risk-seg" style="background:'+(i<=sc?RC[sc]:'#e5e7eb')+'"></div>';}).join('');
@@ -7028,16 +7076,52 @@ function renderAIResult(ai, profile, container) {
   const col = SC[sc] || '#fcd34d';
 
   // Match AI fund names → actual fund objects for extra detail
+  // Exact match only (share class included): a near-miss must not borrow another fund's data
+  const aiNorm = n => String(n || '').toLowerCase().replace(/prulink\s+/g, '').replace(/[^a-z0-9]+/g, '');
   const enrich = (ai.allocation || []).map(a => {
-    const aName = (a.name || '').toLowerCase();
-    const match = fAllFunds.find(f => {
-      const fn = AI_SHORT(f.name).toLowerCase();
-      return fn === aName
-        || fn.replace(/[^a-z0-9]/g,'').includes(aName.replace(/[^a-z0-9]/g,'').substring(0,12))
-        || aName.replace(/[^a-z0-9]/g,'').includes(fn.replace(/[^a-z0-9]/g,'').substring(0,12));
-    });
+    const match = fAllFunds.find(f => aiNorm(f.name) === aiNorm(a.name));
     return { ...a, fd: match };
   });
+
+  // ── Portfolio analytics, calculated from PRULink price data (never by the AI) ──
+  const SA = window.SoulAnalytics;
+  const aiByName = Object.fromEntries(fAllFunds.map(f => [f.name, f]));
+  const aiHold = enrich.filter(x => x.fd && x.pct > 0).map(x => ({ name: x.fd.name, value: x.pct }));
+  const aiPort = SA && aiHold.length ? SA.analysePortfolio(aiHold, aiByName, window._prulinkHist || null) : null;
+  const aiStress = aiPort ? SA.stressTest(aiPort, aiByName) : [];
+  const aiWorst = aiStress.length ? aiStress.reduce((a, b) => (b.r < a.r ? b : a)) : null;
+  let aiSortino = null;
+  if (aiPort && aiPort.path.length >= 60) {
+    const rs = [];
+    for (let i = 1; i < aiPort.path.length; i++) rs.push(Math.log(aiPort.path[i].p / aiPort.path[i - 1].p));
+    const down = Math.sqrt(rs.reduce((s, r) => s + Math.min(0, r) ** 2, 0) / rs.length * 252);
+    if (down > 0.001) aiSortino = (aiPort.expRet - SA.RISK_FREE) / down;
+  }
+  ai.quantAnalysis = aiPort ? {
+    expectedReturn: aiPort.expRet * 100, expectedVolatility: aiPort.vol * 100,
+    sharpeRatio: aiPort.sharpe, sortinoRatio: aiSortino,
+    maxDrawdownEst: aiWorst && aiWorst.r < 0 ? -aiWorst.r * 100 : null,
+    calmarRatio: aiWorst && aiWorst.r < 0 ? aiPort.expRet / -aiWorst.r : null,
+    crashName: aiWorst ? aiWorst.name : '', riskScore: aiPort.score, riskBand: aiPort.band,
+  } : null;
+  ai.factorExposure = null;   // no fund holdings data to measure factors honestly
+  ai.macroRegime = null;
+  ai.benchmarkPositioning = null;
+  ai.concentrationAnalysis = null;
+  if (aiPort) {
+    const cw = k => (aiPort.byClass.find(x => x.k === k) || {}).w || 0;
+    const eqShare = cw('Equity') + cw('Real Estate') + 0.6 * cw('Multi-Asset');
+    ai.benchmarkPositioning = {
+      equityBias: eqShare > 0.7 ? 'overweight' : eqShare < 0.5 ? 'underweight' : 'neutral',
+      vsBlendLabel: `About ${Math.round(eqShare * 100)}% in shares vs 60% in a 60/40 mix`,
+      narrative: 'Share of equity counts multi-asset funds as about 60% shares.',
+    };
+    const ws = aiPort.items.map(x => x.w), hhi = ws.reduce((s, v) => s + v * v, 0);
+    ai.concentrationAnalysis = {
+      hhi, topHoldingPct: Math.round(Math.max(...ws) * 100), geoBias: aiPort.byRegion[0] ? aiPort.byRegion[0].k : '',
+      diversificationRating: hhi > 0.25 ? 'Concentrated' : hhi < 0.15 ? 'Well diversified' : 'Moderately diversified',
+    };
+  }
 
   const sigHtml = (ai.signals || []).map(s => {
     const dir = (s.direction||'neutral').toLowerCase();
@@ -7187,7 +7271,7 @@ function renderAIResult(ai, profile, container) {
   const ratioCol = v => !v ? 'rgba(255,255,255,0.5)' : parseFloat(v) >= 1.0 ? '#6ee7b7' : parseFloat(v) >= 0.5 ? '#fcd34d' : '#fb923c';
   const quantHtml = qa.sharpeRatio != null ? `
     <div class="ai-quant">
-      <div class="ai-quant-title">✦ Quantitative Portfolio Analytics</div>
+      <div class="ai-quant-title">✦ Portfolio Analytics · calculated from PRULink price data · Risk score ${qa.riskScore ?? '—'} (${qa.riskBand || '—'})</div>
       <div>
         <div class="ai-quant-label">Sharpe Ratio</div>
         <div class="ai-quant-value" style="color:${ratioCol(qa.sharpeRatio)}">${fmtR2(qa.sharpeRatio)}</div>
@@ -7201,12 +7285,12 @@ function renderAIResult(ai, profile, container) {
       <div>
         <div class="ai-quant-label">Calmar Ratio</div>
         <div class="ai-quant-value" style="color:${ratioCol(qa.calmarRatio)}">${fmtR2(qa.calmarRatio)}</div>
-        <div class="ai-quant-sub">Return ÷ max DD</div>
+        <div class="ai-quant-sub">Return ÷ crash loss</div>
       </div>
       <div>
         <div class="ai-quant-label">Max Drawdown</div>
         <div class="ai-quant-value" style="color:#fb923c">~-${fmtP1(qa.maxDrawdownEst)}</div>
-        <div class="ai-quant-sub">Historical est.</div>
+        <div class="ai-quant-sub">${qa.crashName ? 'In a repeat of ' + qa.crashName.replace(/^\d{4} /, '') : 'Worst stress test'}</div>
       </div>
       <div>
         <div class="ai-quant-label">Exp. Return</div>
@@ -7249,7 +7333,10 @@ function renderAIResult(ai, profile, container) {
   const mcYrs = parseInt(profile.tenure)    || 0;
   const mcRet = qa.expectedReturn    != null ? parseFloat(qa.expectedReturn) / 100    : (aiExpRet || 0.07);
   const mcVol = qa.expectedVolatility != null ? parseFloat(qa.expectedVolatility) / 100 : 0.12;
-  const mcResult = (mcPmt && mcYrs) ? monteCarloFV(mcPmt, mcYrs, mcRet, mcVol, 1500) : null;
+  const mcResult = (mcPmt && mcYrs)
+    ? (SA ? SA.monteCarlo({ start: 0, monthly: mcPmt, years: mcYrs, ret: mcRet, vol: mcVol, sims: 2000, seed: 7 })
+          : monteCarloFV(mcPmt, mcYrs, mcRet, mcVol, 1500))
+    : null;
   const mcFmt = v => v ? 'S$' + Math.round(v).toLocaleString() : '—';
   const mcScenarios = mcResult ? [
     { label: 'P10', val: mcResult.p10, color: '#f87171', bg: 'rgba(127,29,29,0.3)' },
@@ -7261,7 +7348,7 @@ function renderAIResult(ai, profile, container) {
   const mcMax = mcResult ? mcResult.p90 : 1;
   const mcHtml = mcResult ? `
     <div class="ai-mc">
-      <div class="ai-mc-title">Monte Carlo Projections · S$${mcPmt}/mo · ${mcYrs} yrs · 1,500 simulations</div>
+      <div class="ai-mc-title">Monte Carlo Projections · S$${mcPmt}/mo · ${mcYrs} yrs · 2,000 simulations</div>
       ${mcScenarios.map(s => `
         <div class="ai-mc-row">
           <div class="ai-mc-pct-label">${s.label}</div>
@@ -7341,7 +7428,10 @@ function renderAIResult(ai, profile, container) {
         <span class="ai-badge" style="margin-left:auto;font-size:0.59rem">✦ AI-Enhanced · claude-opus-4-5</span>
       </div>
 
-      <!-- Quant Dashboard (Sharpe / Sortino / Calmar / MaxDD / ExpReturn / Vol) -->
+      ${(ai.validationNotes || []).length ? `<div style="margin-top:0.6rem;padding:0.55rem 0.8rem;font-size:0.68rem;color:#fcd34d;background:rgba(252,211,77,0.06);border:1px solid rgba(252,211,77,0.2);border-radius:5px"><strong>Checked against the rules:</strong> ${ai.validationNotes.join(' ')}</div>` : ''}
+      ${enrich.some(x => !x.fd) ? `<div style="margin-top:0.6rem;padding:0.55rem 0.8rem;font-size:0.68rem;color:#fca5a5;border:1px solid rgba(252,165,165,0.25);border-radius:5px">Could not match ${enrich.filter(x => !x.fd).map(x => x.name).join(', ')} to a PRULink fund, so it is left out of the analytics.</div>` : ''}
+
+      <!-- Portfolio analytics (calculated in code) -->
       ${quantHtml || aiMetricsHtml}
       ${concHtml}
 
@@ -7376,7 +7466,7 @@ function renderAIResult(ai, profile, container) {
     <!-- Disclaimer -->
     <div class="al-disclaimer" style="margin-top:1.25rem">
       <strong>⚠ For Advisor Reference Only — Not Client-Facing Financial Advice</strong>
-      This AI-generated allocation combines live PRULink fund performance data with quantitative analysis by Claude Opus. All ratios (Sharpe, Sortino, Calmar) are estimates using indicative volatility assumptions — not certified performance figures. Monte Carlo projections use a log-normal return model and are illustrative only. This does not constitute a formal suitability assessment. Review against Prudential Singapore's suitability requirements, the client's completed Fact Find, and applicable prospectuses. The advisor remains solely responsible for any client recommendation.
+      The AI chooses the funds and writes the commentary. Every figure (expected return, volatility, Sharpe, Sortino, crash test, concentration and projections) is calculated by the SOUL analytics engine from PRULink price history and long-run assumptions, the same engine as Portfolio Analytics. These are estimates, not guarantees. Monte Carlo projections use a log-normal return model and are illustrative only. This does not constitute a formal suitability assessment. Review against Prudential Singapore's suitability requirements, the client's completed Fact Find, and applicable prospectuses. The advisor remains solely responsible for any client recommendation.
     </div>
     <div style="display:flex;gap:0.6rem;justify-content:flex-end;margin-top:0.75rem">
       <button class="btn-report" onclick="if(window._lastAIReport){openClientReport(window._lastAIReport.ai,window._lastAIReport.profile,window._lastAIReport.enrich,window._lastAIReport.qa,window._lastAIReport.mcResult)}">📋 Client One-Page Plan</button>
@@ -7421,8 +7511,7 @@ async function runRBAIAnalysis() {
   const years    = (today - start) / (1000*60*60*24*365.25);
   const absGain  = totalCurrentValue - totalInvested;
   const pctGain  = totalInvested > 0 ? absGain / totalInvested : 0;
-  const cagr     = totalInvested > 0 && years > 0
-    ? Math.pow(totalCurrentValue / totalInvested, 1/years) - 1 : null;
+  const cagr     = rbAnnualReturn(totalCurrentValue);
 
   // Rebuild recommended portfolio & trades using tier-based logic (same as runRebalancer)
   const profile  = { age, goal, horizon, targetRet, riskTol, monthly, tenure, income, dependants, shariah };
@@ -9853,7 +9942,7 @@ async function spAI() {
   out.innerHTML = `<div class="al-loading" style="padding:1.25rem 1rem;border:1px solid rgba(127,196,232,0.15);border-radius:8px;background:rgba(127,196,232,0.04);margin-bottom:1rem">
     <div class="al-loading-dots"><div class="al-loading-dot"></div><div class="al-loading-dot"></div><div class="al-loading-dot"></div></div>
     <div class="al-loading-msg">✦ Building single premium strategy…</div>
-    <div class="al-loading-sub">Reviewing fund momentum · Matching goal: ${goal} · ${risk} profile</div>
+    <div class="al-loading-sub">Reviewing long-term fund records · Matching goal: ${goal} · ${risk} profile</div>
   </div>`;
 
   const goalLabels = { retirement:'Retirement Planning', growth:'Wealth Accumulation', education:'Education Fund', preservation:'Capital Preservation', legacy:'Legacy / Estate Planning' };
@@ -9878,7 +9967,7 @@ async function spAI() {
           tierLabel: risk === 'conservative' ? 'Capital preservation · low volatility' : risk === 'moderate' ? 'Moderate growth + income' : 'Maximum growth · high loss tolerance',
           context: 'Single premium ILP investment. Goal: ' + (goalLabels[goal]||goal) + '. Lump sum: S$' + amount.toLocaleString() + '. Horizon: ' + horizon + ' years. Shariah: ' + (shariah?'Yes':'No') + '. Please recommend a specific PRULink fund allocation suited to this profile, comment on current market conditions and how they affect the recommended mix, and flag any risks specific to a single premium structure (concentration, timing, lock-in).',
         },
-        funds: fAllFunds,
+        funds: aiFundsPayload(),
         priceDate: meta.priceDate || '',
       }),
     });
