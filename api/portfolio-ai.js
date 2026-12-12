@@ -24,12 +24,14 @@ module.exports = async function handler(req, res) {
       const apiRes = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 5000, messages: [{ role: 'user', content: prompt }] }),
+        // Haiku 5.5 thinks by default too, so leave room for that as well as the JSON
+        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 16000, messages: [{ role: 'user', content: prompt }] }),
       });
       if (!apiRes.ok) { const e = await apiRes.json().catch(()=>({})); return res.status(502).json({ error: `AI error ${apiRes.status}: ${e?.error?.message||'Unknown'}` }); }
       const data = await apiRes.json();
-      const textBlock = (data.content || []).find(b => b.type === 'text');
-      let raw = (textBlock?.text || '').trim().replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+      const got = claudeText(data);
+      if (got.error) return res.status(502).json({ error: got.error });
+      let raw = got.text.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
       let extracted;
       try { extracted = JSON.parse(raw); } catch(_) { const m = raw.match(/\{[\s\S]+\}/); if (!m) return res.status(502).json({ error: 'AI returned unexpected format. Please try again.' }); extracted = JSON.parse(m[0]); }
       return res.json({ data: extracted });
@@ -177,16 +179,8 @@ Respond ONLY with a single valid JSON object (no markdown, no code fences):
   try {
     const apiRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: {
-        'x-api-key': KEY,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'claude-opus-4-5',
-        max_tokens: 4000,
-        messages: [{ role: 'user', content: prompt }],
-      }),
+      headers: CLAUDE_HEADERS(KEY),
+      body: claudeBody('claude-opus-5-5', prompt, 16000),
     });
 
     if (!apiRes.ok) {
@@ -198,7 +192,9 @@ Respond ONLY with a single valid JSON object (no markdown, no code fences):
     }
 
     const data    = await apiRes.json();
-    const rawText = (data.content?.[0]?.text || '').trim();
+    const got     = claudeText(data);
+    if (got.error) return res.status(502).json({ error: got.error });
+    const rawText = got.text;
 
     const jsonStr = rawText
       .replace(/^```json\s*/i, '')
@@ -281,3 +277,32 @@ function capWeights(items, cap) {
 module.exports.capWeights = capWeights;
 
 function wantShariahEarly(v) { return v === 'yes' || v === true; }
+
+// Claude Opus 5.5 / Sonnet 5.5 always think before answering: the reply can start with
+// thinking blocks (empty text), and thinking counts toward max_tokens. So: room for both,
+// read the reply by block type, and handle a safety decline (stop_reason "refusal").
+// fallbacks "default" lets Anthropic retry a declined request on the model it recommends.
+function claudeBody(model, prompt, maxTokens) {
+  return JSON.stringify({
+    model,
+    max_tokens: maxTokens,
+    output_config: { effort: 'medium' },
+    fallbacks: 'default',
+    messages: [{ role: 'user', content: prompt }],
+  });
+}
+const CLAUDE_HEADERS = key => ({
+  'x-api-key': key,
+  'anthropic-version': '2023-06-01',
+  'anthropic-beta': 'server-side-fallback-2026-07-01',
+  'content-type': 'application/json',
+});
+// Returns { text } or { error } (a message for the adviser)
+function claudeText(data) {
+  if (data.stop_reason === 'refusal') return { error: 'The AI declined this request. Please adjust the inputs and try again.' };
+  const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  if (data.stop_reason === 'max_tokens') return { error: 'The AI response was cut off. Please try again.' };
+  if (!text) return { error: 'The AI returned an empty response. Please try again.' };
+  return { text };
+}
+module.exports.claudeText = claudeText;

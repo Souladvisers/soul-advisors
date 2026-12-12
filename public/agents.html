@@ -7407,7 +7407,7 @@ function renderAIResult(ai, profile, container) {
       <div class="al-profile-row">
         <span class="al-risk-pill" style="background:${col}22;color:${col};border:1px solid ${col}44">${ai.riskLabel||'Moderate'}</span>
         <span class="al-info-txt">${GL[profile.goal]||profile.goal} · ${profile.horizon}-year horizon · Age ${profile.age}</span>
-        <span class="ai-badge" style="margin-left:auto;font-size:0.59rem">✦ AI-Enhanced · claude-opus-4-5</span>
+        <span class="ai-badge" style="margin-left:auto;font-size:0.59rem">✦ AI-Enhanced · Claude Opus 5.5</span>
       </div>
 
       ${(ai.validationNotes || []).length ? `<div style="margin-top:0.6rem;padding:0.55rem 0.8rem;font-size:0.68rem;color:#fcd34d;background:rgba(252,211,77,0.06);border:1px solid rgba(252,211,77,0.2);border-radius:5px"><strong>Checked against the rules:</strong> ${ai.validationNotes.join(' ')}</div>` : ''}
