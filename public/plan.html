@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Target Planner — SOUL Advisors</title>
-<meta name="description" content="Target planner — turns each consultant's annual goal and YTD production into a weekly activity plan, SOUL Advisors.">
+<meta name="description" content="Target planner — turns each consultant's annual goal and YTD production into a weekly activity plan, with a team view and a plan builder, SOUL Advisors.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
 
@@ -117,6 +117,66 @@ nav {
 .form-msg.error { display: block; background: var(--red-bg); color: var(--red-tx); }
 .form-msg.success { display: block; background: var(--green-bg); color: var(--green-tx); }
 
+/* ── team strip ── */
+.team-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1.75rem; }
+.ts-cell { background: white; padding: 1rem 1.1rem; }
+.ts-val { font-family: 'Lora', serif; font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ts-lbl { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.ts-sub { font-size: 0.72rem; color: var(--mid); margin-top: 2px; }
+
+/* ── card extras ── */
+.progress-track { position: relative; }
+.pace-marker { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--dark); opacity: .55; }
+.plan-forecast { font-size: 0.76rem; color: var(--mid); background: var(--cream); border-left: 3px solid var(--accent); padding: 0.5rem 0.75rem; margin-bottom: 0.9rem; }
+.plan-forecast b { color: var(--dark); }
+.spark { display: block; width: 100%; height: 46px; margin: -0.25rem 0 0.8rem; }
+.week-act { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.7rem; }
+.wa { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.45rem 0.6rem; font-size: 0.72rem; }
+.wa-top { display: flex; justify-content: space-between; color: var(--muted); }
+.wa-bar { height: 5px; background: var(--cream); border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.wa-bar i { display: block; height: 100%; background: var(--accent); }
+.plan-card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 0.8rem; font-size: 0.68rem; color: var(--muted); }
+.link-btn { background: none; border: none; color: var(--accent-dark); font: inherit; font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0; }
+.link-btn:hover { text-decoration: underline; }
+.stale-note { font-size: 0.76rem; background: var(--amber-bg); color: var(--amber-tx); padding: 0.55rem 0.75rem; border-radius: var(--radius); margin-bottom: 0.8rem; }
+
+/* ── plan builder ── */
+.builder { background: white; border: 1px solid var(--border); border-radius: var(--radius); margin-top: 2.5rem; display: grid; grid-template-columns: 340px 1fr; }
+.b-in { padding: 1.4rem; border-right: 1px solid var(--border); background: #FDFCF9; }
+.b-out { padding: 1.4rem 1.6rem; min-width: 0; }
+.b-group { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-dark); margin: 1.1rem 0 0.6rem; }
+.b-group:first-child { margin-top: 0; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 1rem; }
+.seg button { flex: 1; background: none; border: none; padding: 0.5rem; font: inherit; font-size: 0.76rem; cursor: pointer; color: var(--mid); }
+.seg button.on { background: var(--accent); color: white; font-weight: 600; }
+.field .hint { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+.b-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 1.4rem; }
+.b-kpi { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 0.85rem; }
+.b-kpi.hl { background: var(--dark); color: white; border-color: var(--dark); }
+.b-kpi.hl .ts-lbl { color: var(--accent-light); }
+.funnel { display: flex; flex-direction: column; gap: 6px; margin-bottom: 1.4rem; }
+.f-row { display: grid; grid-template-columns: 120px 1fr 150px; align-items: center; gap: 0.75rem; font-size: 0.8rem; }
+.f-bar { height: 26px; background: linear-gradient(90deg, var(--accent), var(--accent-light)); border-radius: 3px; min-width: 4px; }
+.f-num { font-variant-numeric: tabular-nums; text-align: right; }
+.f-num b { font-size: 0.95rem; }
+.f-rate { font-size: 0.68rem; color: var(--muted); padding-left: 132px; margin: -3px 0 1px; }
+.b-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+.b-table th { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; text-align: right; padding: 0 0.5rem 0.4rem; border-bottom: 1px solid var(--border); }
+.b-table th:first-child, .b-table td:first-child { text-align: left; }
+.b-table td { text-align: right; padding: 0.4rem 0.5rem; border-bottom: 1px solid rgba(184,151,90,0.1); }
+.b-table tr.q td { background: var(--cream); font-weight: 600; }
+.b-table tr.past td { color: var(--muted); }
+.cum { display: inline-block; height: 6px; background: var(--accent-light); border-radius: 3px; vertical-align: middle; margin-right: 6px; }
+.levers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1.4rem; }
+.lever { background: var(--cream); border-radius: var(--radius); padding: 0.75rem 0.9rem; font-size: 0.76rem; color: var(--mid); }
+.lever b { display: block; color: var(--dark); font-size: 0.95rem; }
+.b-note { font-size: 0.7rem; color: var(--muted); margin-top: 1rem; }
+@media (max-width: 900px) {
+  .builder { grid-template-columns: 1fr; } .b-in { border-right: none; border-bottom: 1px solid var(--border); }
+  .b-kpis, .team-strip { grid-template-columns: 1fr 1fr; } .levers { grid-template-columns: 1fr; }
+  .f-row { grid-template-columns: 90px 1fr 110px; } .f-rate { padding-left: 102px; }
+}
+
 @media (max-width: 768px) {
   nav { padding: 0 1rem; height: auto; flex-wrap: wrap; padding-top: 0.5rem; padding-bottom: 0.5rem; }
   .page-hero { padding: 130px 1rem 40px; }
@@ -149,12 +209,43 @@ nav {
 </div>
 
 <div class="page-body">
+  <div id="teamStrip"></div>
   <div class="section-head">
     <div class="section-title">Consultant Plans</div>
     <div class="section-count" id="sectionCount"></div>
   </div>
   <div class="plan-grid" id="planGrid">
     <div class="empty-state">Loading…</div>
+  </div>
+
+  <!-- PLAN BUILDER -->
+  <div class="section-head" style="margin-top:2.5rem;margin-bottom:0" id="builderHead">
+    <div class="section-title">Plan Builder</div>
+    <div class="section-count" style="font-size:.78rem;color:var(--muted)">Work back from a target to the activity it takes. Nothing here is saved to the server.</div>
+  </div>
+  <div class="builder" id="builder">
+    <div class="b-in">
+      <div class="seg" id="bPeriod">
+        <button type="button" data-p="rest">Rest of <span class="yr-now"></span></button>
+        <button type="button" data-p="next">Full year <span class="yr-next"></span></button>
+      </div>
+      <div class="b-group">Target</div>
+      <div class="field"><label for="bTarget">Annual target (S$ premium)</label><input type="number" id="bTarget" min="0" step="1000"></div>
+      <div class="field" id="bYtdField"><label for="bYtd">Done so far this year (S$)</label><input type="number" id="bYtd" min="0" step="100"></div>
+      <div class="b-group">Your numbers</div>
+      <div class="field"><label for="bCase">Average case size (S$ premium)</label><input type="number" id="bCase" min="1" step="100"><div class="hint">Your YTD production ÷ cases closed</div></div>
+      <div class="field-row">
+        <div class="field"><label for="bOpenToClose">Openings → closing meeting %</label><input type="number" id="bOpenToClose" min="1" max="100" step="5"></div>
+        <div class="field"><label for="bCloseRate">Closing meetings → case %</label><input type="number" id="bCloseRate" min="1" max="100" step="5"></div>
+      </div>
+      <div class="b-group">Time</div>
+      <div class="field-row">
+        <div class="field"><label for="bLeave">Weeks off</label><input type="number" id="bLeave" min="0" max="20" step="1"><div class="hint">Leave, holidays, courses</div></div>
+        <div class="field"><label for="bDays">Working days a week</label><input type="number" id="bDays" min="1" max="7" step="1"></div>
+      </div>
+      <button type="button" class="link-btn" id="bReset" style="margin-top:.4rem">Reset to defaults</button>
+    </div>
+    <div class="b-out" id="bOut"></div>
   </div>
 </div>
 
@@ -274,7 +365,71 @@ function computePlan(t, ym) {
   const casesNeeded = avgCaseSize ? remaining / avgCaseSize : null;
   const casesPerWeek = casesNeeded !== null ? casesNeeded / ym.weeksRemaining : null;
 
-  return { remaining, progressPct, pace, paceLabel, premiumPerWeek, casesPerWeek, avgCaseSize };
+  // Year-end forecast at the current run rate, and how much faster the rest of the year must go
+  const runRate = ym.dayOfYear > 0 ? t.ytdProduction / ym.dayOfYear : 0;
+  const forecast = runRate * ym.daysInYear;
+  const neededRate = remaining / ym.daysRemaining;
+  const paceMultiple = runRate > 0 ? neededRate / runRate : null;
+  const expectedPct = Math.min(100, (ym.dayOfYear / ym.daysInYear) * 100);
+
+  return { remaining, progressPct, pace, paceLabel, premiumPerWeek, casesPerWeek, avgCaseSize, forecast, paceMultiple, expectedPct, expectedYtd };
+}
+
+function renderTeam(targets, ym) {
+  const set = targets.filter(t => t.annualTarget > 0 && !isStale(t));
+  const el = document.getElementById('teamStrip');
+  if (!set.length) { el.innerHTML = ''; return; }
+  const tgt = set.reduce((s, t) => s + t.annualTarget, 0), ytd = set.reduce((s, t) => s + Math.min(t.ytdProduction, t.annualTarget * 10), 0);
+  const plans = set.map(t => computePlan(t, ym));
+  const count = k => plans.filter(p => p.pace === k).length;
+  const expected = tgt * ym.dayOfYear / ym.daysInYear;
+  const forecast = plans.reduce((s, p) => s + p.forecast, 0);
+  el.innerHTML = `<div class="team-strip">
+    <div class="ts-cell"><div class="ts-lbl">Team target</div><div class="ts-val">${kTxt(tgt)}</div><div class="ts-sub">${set.length} consultant${set.length === 1 ? '' : 's'} with a target</div></div>
+    <div class="ts-cell"><div class="ts-lbl">Team YTD</div><div class="ts-val">${kTxt(ytd)}</div><div class="ts-sub">${pctTxt(ytd / tgt)} of target · ${pctTxt(expected / tgt)} expected by today</div></div>
+    <div class="ts-cell"><div class="ts-lbl">Year-end forecast</div><div class="ts-val">${kTxt(forecast)}</div><div class="ts-sub">At each consultant's pace so far (${pctTxt(forecast / tgt)})</div></div>
+    <div class="ts-cell"><div class="ts-lbl">Still to write</div><div class="ts-val">${kTxt(Math.max(0, tgt - ytd))}</div><div class="ts-sub">${fmtMoney(Math.max(0, tgt - ytd) / ym.weeksRemaining)} a week as a team</div></div>
+    <div class="ts-cell"><div class="ts-lbl">Pace</div><div class="ts-val" style="font-size:1rem;line-height:1.9">
+      <span class="pace-pill pace-ahead">${count('ahead') + count('done')} ahead</span> <span class="pace-pill pace-onpace">${count('onpace')} on</span> <span class="pace-pill pace-behind">${count('behind')} behind</span></div></div>
+  </div>`;
+}
+
+const pctTxt = x => (x * 100).toFixed(0) + '%';
+const kTxt = n => n >= 1e6 ? 'S$' + (n / 1e6).toFixed(2) + 'm' : n >= 1e4 ? 'S$' + Math.round(n / 1e3) + 'k' : fmtMoney(n);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Figures entered in an earlier year are not this year's YTD
+function isStale(t) { return !!t.updatedAt && new Date(t.updatedAt).getFullYear() < new Date().getFullYear(); }
+
+// Monday-start week containing today
+function weekBounds() {
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const sun = new Date(mon); sun.setDate(mon.getDate() + 6);
+  const iso = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  return { from: iso(mon), to: iso(sun) };
+}
+function weekActivity(subdomain, appointments) {
+  const w = weekBounds();
+  const mine = appointments.filter(a => a.subdomain === subdomain && a.date >= w.from && a.date <= w.to);
+  return { openings: mine.filter(a => a.type === 'Opening').length, closings: mine.filter(a => a.type === 'Closing').length };
+}
+
+// Production history this year as a small line against the straight-line pace
+function sparkline(t, ym) {
+  const yr = String(ym.year);
+  const pts = (t.history || []).filter(h => h.timestamp && h.timestamp.startsWith(yr))
+    .map(h => ({ d: (new Date(h.timestamp) - new Date(ym.year, 0, 1)) / 86400000, v: +h.ytdProduction || 0 }));
+  if (pts.length < 2) return '';
+  pts.unshift({ d: 0, v: 0 });
+  const W = 300, H = 46, max = Math.max(t.annualTarget, ...pts.map(p => p.v)) * 1.05;
+  const X = d => (d / ym.daysInYear) * W, Y = v => H - 2 - (v / max) * (H - 6);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p.d).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join(' ');
+  const last = pts[pts.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Production so far this year against the pace line">
+    <line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(t.annualTarget)}" stroke="#8A8278" stroke-dasharray="3 3" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <path d="${line}" fill="none" stroke="#B8975A" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(last.d)}" cy="${Y(last.v)}" r="2.5" fill="#8A6E3A"/></svg>`;
 }
 
 function conversionFor(subdomain, appointments) {
@@ -308,6 +463,8 @@ function renderPlans(targets, appointments) {
   document.getElementById('yearProgress').innerHTML =
     `Day <b>${ym.dayOfYear}</b> of ${ym.daysInYear} this year · <b>${ym.daysRemaining}</b> days left to hit your target`;
   document.getElementById('sectionCount').textContent = targets.length + ' consultant' + (targets.length === 1 ? '' : 's');
+  renderTeam(targets, ym);
+  LAST = { targets, appointments };
 
   if (!targets.length) {
     planGrid.innerHTML = '<div class="empty-state">No consultants yet.</div>';
@@ -325,9 +482,31 @@ function renderPlans(targets, appointments) {
         </div>`;
     }
 
+    if (isStale(t)) {
+      return `
+        <div class="plan-card">
+          <div class="plan-card-head">
+            <div class="plan-agent"><span class="plan-dot" style="background:${t.accent || '#B8975A'}"></span>${esc(t.name)}</div>
+          </div>
+          <div class="stale-note">Figures last updated in ${new Date(t.updatedAt).getFullYear()}. Set a ${ym.year} target and year-to-date figures to see this year's plan.</div>
+          <div class="plan-box-line" style="font-size:.78rem"><span>Last year's target</span><b>${fmtMoney(t.annualTarget)}</b></div>
+          <div class="plan-box-line" style="font-size:.78rem"><span>Last year's production</span><b>${fmtMoney(t.ytdProduction)}</b></div>
+          <div class="plan-card-foot"><span></span><button class="link-btn" data-plan="${esc(t.subdomain)}">Plan this year →</button></div>
+        </div>`;
+    }
+
     const plan = computePlan(t, ym);
     const conv = conversionFor(t.subdomain, appointments);
     const openingsPerWeek = (conv && plan.casesPerWeek !== null) ? plan.casesPerWeek / conv : null;
+    const wk = weekActivity(t.subdomain, appointments);
+    const closingsPerWeek = plan.casesPerWeek;   // one closing meeting per case at best
+    const forecastTxt = plan.remaining <= 0
+      ? `Target reached. At this pace the year ends near <b>${fmtMoney(plan.forecast)}</b>.`
+      : plan.paceMultiple == null
+        ? `No production yet this year: <b>${fmtMoney(plan.premiumPerWeek)}</b> a week from now on hits the target.`
+        : `At this pace the year ends near <b>${fmtMoney(plan.forecast)}</b> (${pctTxt(plan.forecast / t.annualTarget)} of target). ` +
+          (plan.paceMultiple <= 1 ? 'Keep this pace and the target is met.' : `The rest of the year needs <b>${plan.paceMultiple.toFixed(1)}×</b> the pace so far.`);
+    const bar = (have, need) => need ? `<div class="wa-bar"><i style="width:${Math.min(100, have / need * 100)}%"></i></div>` : '';
 
     return `
       <div class="plan-card">
@@ -335,13 +514,17 @@ function renderPlans(targets, appointments) {
           <div class="plan-agent"><span class="plan-dot" style="background:${t.accent || '#B8975A'}"></span>${t.name}</div>
           <span class="pace-pill pace-${plan.pace}">${plan.paceLabel}</span>
         </div>
-        <div class="progress-track"><div class="progress-fill" style="width:${plan.progressPct}%"></div></div>
+        <div class="progress-track" title="Line: where the straight-line pace puts you today"><div class="progress-fill" style="width:${plan.progressPct}%"></div><span class="pace-marker" style="left:${plan.expectedPct}%"></span></div>
         <div class="progress-label"><span>${fmtMoney(t.ytdProduction)} YTD</span><span><b>${plan.progressPct.toFixed(0)}%</b> of ${fmtMoney(t.annualTarget)}</span></div>
 
         <div class="plan-stats">
           <div><div class="plan-stat-label">Remaining</div><div class="plan-stat-val">${fmtMoney(plan.remaining)}</div></div>
           <div><div class="plan-stat-label">YTD Cases / Clients</div><div class="plan-stat-val">${t.ytdCases} / ${t.ytdClients}</div></div>
+          <div><div class="plan-stat-label">Expected by today</div><div class="plan-stat-val">${fmtMoney(plan.expectedYtd)}</div></div>
+          <div><div class="plan-stat-label">Average case</div><div class="plan-stat-val">${plan.avgCaseSize ? fmtMoney(plan.avgCaseSize) : '–'}</div></div>
         </div>
+        ${sparkline(t, ym)}
+        <div class="plan-forecast">${forecastTxt}</div>
 
         ${plan.remaining <= 0 ? `
           <div class="plan-box"><div class="plan-box-title">Target Reached</div><div class="plan-box-line">Keep the momentum going for next tier.</div></div>
@@ -353,8 +536,14 @@ function renderPlans(targets, appointments) {
             ${openingsPerWeek !== null ? `<div class="plan-box-line"><span>Openings needed (your conv. rate)</span><b>${openingsPerWeek.toFixed(1)}/wk</b></div>` : `<div class="plan-box-line"><span>Openings needed</span><b>Log Opening/Closing appts for this</b></div>`}
           </div>
         `}
+        ${plan.remaining > 0 ? `<div class="week-act">
+          <div class="wa"><div class="wa-top"><span>Openings this week</span><b style="color:var(--dark)">${wk.openings}${openingsPerWeek ? ' / ' + Math.ceil(openingsPerWeek) : ''}</b></div>${bar(wk.openings, openingsPerWeek && Math.ceil(openingsPerWeek))}</div>
+          <div class="wa"><div class="wa-top"><span>Closings this week</span><b style="color:var(--dark)">${wk.closings}${closingsPerWeek ? ' / ' + Math.ceil(closingsPerWeek) : ''}</b></div>${bar(wk.closings, closingsPerWeek && Math.ceil(closingsPerWeek))}</div>
+        </div>` : ''}
+        <div class="plan-card-foot"><span>${t.updatedAt ? 'Updated ' + new Date(t.updatedAt).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' }) : ''}</span><button class="link-btn" data-plan="${esc(t.subdomain)}">Open in Plan Builder →</button></div>
       </div>`;
   }).join('');
+  planGrid.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => planFromConsultant(b.dataset.plan)));
 }
 
 document.getElementById('openSetBtn').addEventListener('click', () => {
@@ -449,6 +638,129 @@ document.getElementById('coachLoginForm').addEventListener('submit', async (e) =
     submitBtn.textContent = 'Unlock';
   }
 });
+
+// ───────── Plan Builder ─────────
+let LAST = { targets: [], appointments: [] };
+const B_KEY = 'soul-plan-builder';
+const B_DEFAULT = () => ({ period: new Date().getMonth() >= 10 ? 'next' : 'rest', target: 120000, ytd: 0, caseSize: 3000, openToClose: 60, closeRate: 50, leave: 4, leaveRest: 0, days: 5 });
+let B = Object.assign(B_DEFAULT(), JSON.parse(localStorage.getItem(B_KEY) || '{}'));
+const bIds = { target: 'bTarget', ytd: 'bYtd', caseSize: 'bCase', openToClose: 'bOpenToClose', closeRate: 'bCloseRate', leave: 'bLeave', days: 'bDays' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const leaveKey = () => B.period === 'rest' ? 'leaveRest' : 'leave';
+function bSync() {
+  Object.entries(bIds).forEach(([k, id]) => { document.getElementById(id).value = k === 'leave' ? B[leaveKey()] : B[k]; });
+  document.querySelector('label[for="bLeave"]').textContent = B.period === 'rest' ? 'Weeks off before 31 Dec' : 'Weeks off in the year';
+  document.querySelectorAll('#bPeriod button').forEach(b => b.classList.toggle('on', b.dataset.p === B.period));
+  document.getElementById('bYtdField').style.display = B.period === 'rest' ? '' : 'none';
+}
+
+function bCompute() {
+  const now = new Date(), yr = now.getFullYear();
+  const rest = B.period === 'rest';
+  const start = rest ? new Date(yr, now.getMonth(), now.getDate()) : new Date(yr + 1, 0, 1);
+  const end = rest ? new Date(yr, 11, 31) : new Date(yr + 1, 11, 31);
+  const calWeeks = ((end - start) / 86400000 + 1) / 7;
+  // weeks off can't take more than 90% of the time left
+  const weeks = Math.max(calWeeks * 0.1, calWeeks - (rest ? (B.leaveRest || 0) : B.leave));
+  const premium = Math.max(0, B.target - (rest ? B.ytd : 0));
+  const cases = premium / Math.max(1, B.caseSize);
+  const closings = cases / (B.closeRate / 100);
+  const openings = closings / (B.openToClose / 100);
+  const perWeek = { premium: premium / weeks, cases: cases / weeks, closings: closings / weeks, openings: openings / weeks };
+  const perDay = (openings + closings) / weeks / Math.max(1, B.days);
+
+  // Month by month: premium spread by working time in each month
+  const rows = [];
+  for (let m = 0; m < 12; m++) {
+    const y = rest ? yr : yr + 1;
+    const ms = new Date(y, m, 1), me = new Date(y, m + 1, 0);
+    const s = ms < start ? start : ms;
+    const days = me < start ? 0 : (me - s) / 86400000 + 1;
+    rows.push({ m, y, days });
+  }
+  const totalDays = rows.reduce((t, r) => t + r.days, 0) || 1;
+  let cum = rest ? B.ytd : 0;
+  rows.forEach(r => { r.premium = premium * r.days / totalDays; cum += r.premium; r.cum = cum; r.cases = r.premium / Math.max(1, B.caseSize); r.openings = r.cases / (B.closeRate / 100) / (B.openToClose / 100); });
+  return { rest, yr: rest ? yr : yr + 1, weeks, premium, cases, closings, openings, perWeek, perDay, rows };
+}
+
+function bRender() {
+  const r = bCompute(), out = document.getElementById('bOut');
+  if (r.premium <= 0) { out.innerHTML = `<div class="empty-state">The target is already met for ${r.yr}. Raise the target to plan the next tier.</div>`; return; }
+  const maxF = r.openings;
+  const fRow = (lbl, n, wk, unit) => `<div class="f-row"><span>${lbl}</span><div class="f-bar" style="width:${Math.max(2, n / maxF * 100)}%"></div><span class="f-num"><b>${Math.ceil(n)}</b> · ${wk.toFixed(1)}${unit}</span></div>`;
+  // Levers: what a 10% better number saves in openings per week
+  const base = r.perWeek.openings;
+  const lever = (lbl, f) => { const o = f(); return base - o < 0.05 ? '' : `<div class="lever"><b>−${(base - o).toFixed(1)} openings/wk</b>${lbl}</div>`; };
+  const ow = (cs, cr, oc) => (r.premium / cs) / (cr / 100) / (oc / 100) / r.weeks;
+  const qRow = q => { const rs = r.rows.slice(q * 3, q * 3 + 3); const p = rs.reduce((t, x) => t + x.premium, 0); return `<tr class="q"><td>Q${q + 1}</td><td>${fmtMoney(p)}</td><td>${rs.reduce((t, x) => t + x.cases, 0).toFixed(1)}</td><td>${Math.ceil(rs.reduce((t, x) => t + x.openings, 0))}</td><td>${fmtMoney(rs[2].cum)}</td></tr>`; };
+  const target = B.target;
+  out.innerHTML = `
+    <div class="b-kpis">
+      <div class="b-kpi hl"><div class="ts-lbl">Premium a week</div><div class="ts-val">${fmtMoney(r.perWeek.premium)}</div><div class="ts-sub" style="color:rgba(255,255,255,.6)">${fmtMoney(r.premium)} over ${r.weeks.toFixed(1)} working weeks</div></div>
+      <div class="b-kpi"><div class="ts-lbl">Cases a week</div><div class="ts-val">${r.perWeek.cases.toFixed(1)}</div><div class="ts-sub">${Math.ceil(r.cases)} cases in all</div></div>
+      <div class="b-kpi"><div class="ts-lbl">Openings a week</div><div class="ts-val">${r.perWeek.openings.toFixed(1)}</div><div class="ts-sub">New first meetings</div></div>
+      <div class="b-kpi"><div class="ts-lbl">Meetings a day</div><div class="ts-val">${r.perDay.toFixed(1)}</div><div class="ts-sub">Openings + closings, ${B.days}-day week</div></div>
+    </div>
+
+    <div class="plan-box-title" style="margin-bottom:.6rem">Activity funnel ${r.rest ? 'for the rest of ' + r.yr : 'for ' + r.yr} · total · per week</div>
+    <div class="funnel">
+      ${fRow('Openings', r.openings, r.perWeek.openings, '/wk')}
+      <div class="f-rate">${B.openToClose}% go on to a closing meeting</div>
+      ${fRow('Closing meetings', r.closings, r.perWeek.closings, '/wk')}
+      <div class="f-rate">${B.closeRate}% close</div>
+      ${fRow('Cases', r.cases, r.perWeek.cases, '/wk')}
+      <div class="f-rate">at ${fmtMoney(B.caseSize)} average premium</div>
+    </div>
+
+    <div class="plan-box-title" style="margin-bottom:.4rem">Month by month</div>
+    <table class="b-table"><thead><tr><th>Month</th><th>Premium</th><th>Cases</th><th>Openings</th><th>Running total</th></tr></thead><tbody>
+      ${(() => { const past = r.rows.filter(x => x.days === 0); return past.length ? `<tr class="past"><td>${MONTHS[0]}${past.length > 1 ? '–' + MONTHS[past.length - 1] : ''} ${r.yr}</td><td colspan="3" style="text-align:right">done so far</td><td>${fmtMoney(r.rest ? B.ytd : 0)}</td></tr>` : ''; })()}
+      ${[0, 1, 2, 3].map(q => r.rows.slice(q * 3, q * 3 + 3).filter(x => x.days > 0).map(x => `<tr><td>${MONTHS[x.m]} ${x.y}</td><td>${fmtMoney(x.premium)}</td><td>${x.cases.toFixed(1)}</td><td>${Math.ceil(x.openings)}</td><td><span class="cum" style="width:${Math.min(60, x.cum / target * 60)}px"></span>${fmtMoney(x.cum)}</td></tr>`).join('')
+        + (r.rows.slice(q * 3, q * 3 + 3).some(x => x.days) ? qRow(q) : '')).join('')}
+    </tbody></table>
+
+    <div class="plan-box-title" style="margin:1.4rem 0 0">What moves the number most</div>
+    <div class="levers">
+      ${lever(`if the average case is 10% bigger (${fmtMoney(B.caseSize * 1.1)})`, () => ow(B.caseSize * 1.1, B.closeRate, B.openToClose))}
+      ${lever(`if ${Math.min(100, Math.round(B.closeRate * 1.1))}% of closing meetings close, not ${B.closeRate}%`, () => ow(B.caseSize, Math.min(100, B.closeRate * 1.1), B.openToClose))}
+      ${lever(`if ${Math.min(100, Math.round(B.openToClose * 1.1))}% of openings reach closing, not ${B.openToClose}%`, () => ow(B.caseSize, B.closeRate, Math.min(100, B.openToClose * 1.1)))}
+    </div>
+    <div class="b-note">Premium is spread evenly over the working days left in each month; weeks off are spread across the period. Ratios are your own: use your calendar's Opening and Closing counts and your cases closed. Figures are planning estimates, not a forecast.</div>`;
+}
+
+function planFromConsultant(sub) {
+  const t = LAST.targets.find(x => x.subdomain === sub); if (!t) return;
+  const stale = isStale(t);
+  const yr = new Date().getFullYear();
+  const mine = LAST.appointments.filter(a => a.subdomain === sub && a.date && a.date.startsWith(String(yr)));
+  const op = mine.filter(a => a.type === 'Opening').length, cl = mine.filter(a => a.type === 'Closing').length;
+  // late in the year, plan next year; with last year's figures, plan the year now under way
+  B.period = stale ? 'rest' : (new Date().getMonth() >= 10 ? 'next' : 'rest');
+  B.target = t.annualTarget || B.target;
+  B.ytd = stale ? 0 : (t.ytdProduction || 0);
+  if (t.ytdCases > 0 && t.ytdProduction > 0) B.caseSize = Math.round(t.ytdProduction / t.ytdCases / 100) * 100 || B.caseSize;
+  if (op >= 5 && cl > 0 && cl <= op) B.openToClose = Math.max(5, Math.min(100, Math.round(cl / op * 100 / 5) * 5));
+  // only when the calendar has at least as many closing meetings as cases; otherwise closings aren't all logged
+  if (cl >= 5 && t.ytdCases > 0 && t.ytdCases <= cl && !stale) B.closeRate = Math.max(5, Math.round(t.ytdCases / cl * 100 / 5) * 5);
+  bSave(); bSync(); bRender();
+  document.getElementById('builderHead').scrollIntoView({ behavior: 'smooth' });
+}
+function bSave() { try { localStorage.setItem(B_KEY, JSON.stringify(B)); } catch (e) {} }
+
+(function initBuilder() {
+  const yr = new Date().getFullYear();
+  document.querySelectorAll('.yr-now').forEach(e => e.textContent = yr);
+  document.querySelectorAll('.yr-next').forEach(e => e.textContent = yr + 1);
+  Object.entries(bIds).forEach(([k, id]) => document.getElementById(id).addEventListener('input', e => {
+    const v = parseFloat(e.target.value); if (isNaN(v)) return;
+    B[k === 'leave' ? leaveKey() : k] = v; bSave(); bRender();
+  }));
+  document.querySelectorAll('#bPeriod button').forEach(b => b.addEventListener('click', () => { B.period = b.dataset.p; bSave(); bSync(); bRender(); }));
+  document.getElementById('bReset').addEventListener('click', () => { B = B_DEFAULT(); bSave(); bSync(); bRender(); });
+  bSync(); bRender();
+})();
 
 loadPlans();
 </script>
