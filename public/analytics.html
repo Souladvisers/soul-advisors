@@ -451,7 +451,7 @@ function renderAnalysis() {
         <table class="cmp"><thead><tr><th></th>${r.cur ? '<th><span class="legend-dot" style="background:var(--cur)"></span>Current</th>' : ''}${r.pro ? '<th><span class="legend-dot" style="background:var(--pro)"></span>Proposed</th>' : ''}</tr></thead><tbody>
           ${row('Value', p => sgd(p.total))}
           ${row('Risk score', p => p.score + ' · ' + p.band)}
-          ${row('Expected return', p => pct(p.expRet), null, 'Long-run assumption per year after fund charges: half the asset-class assumption less the fund\'s fee, half the fund\'s own 5-year (or 3-year) record.')}
+          ${row('Expected return', p => pct(p.expRet), null, 'Long-run assumption per year after fund charges: half the asset-class assumption less the fund\'s fee, half the fund\'s own 5-year (or 3-year) record. Bond funds: the assumption less the fee only.')}
           ${row('Volatility', p => pct(p.vol), null, 'Typical yearly swing (one standard deviation), from daily prices and calendar-year returns, including how the funds move together.')}
           ${row('Largest fall, 2026 record', p => p.mdd == null ? '–' : pct(p.mdd), null, 'Biggest peak-to-trough drop of this mix over the daily price record.')}
           ${row('Return per unit of risk', p => p.sharpe == null ? '–' : p.sharpe.toFixed(2), null, 'Sharpe ratio: expected return above a 2.5% cash rate, divided by volatility.')}
@@ -798,7 +798,7 @@ function openReport() {
     <table><tbody>
       <tr><td>Price data</td><td style="text-align:left">Daily PRULink bid prices from ${fmtDate(HIST.meta.start)} to ${fmtDate(HIST.meta.end)} (${HIST.dates.length} pricing days), each fund's calendar-year returns since 2016, and a long-run volatility norm for its market (weights 35 / 25 / 40).</td></tr>
       <tr><td>Risk score</td><td style="text-align:left">From expected yearly volatility, 1 (cash-like) to 99 (25% a year or more). Bands: Defensive under 5%, Conservative 5–8.5%, Balanced 8.5–11%, Growth 11–16%, Aggressive above 16%, set so a 60/40 equity/bond mix is Balanced and a 100% global equity fund is Growth. Your profile is the lower of your attitude to risk and capacity for loss.</td></tr>
-      <tr><td>Expected returns</td><td style="text-align:left">Equity 7.0%, multi-asset 5.5%, fixed income 3.5%, real estate 6.0%, cash 2.5% a year before charges, less each fund's annual management fee, blended half-and-half with the fund's own 5-year (or 3-year) record (already after fees) and kept within 2 points of that.</td></tr>
+      <tr><td>Expected returns</td><td style="text-align:left">Equity 7.0%, multi-asset 5.5%, fixed income 3.5%, real estate 6.0%, cash 2.5% a year before charges, less each fund's annual management fee, blended half-and-half with the fund's own 5-year (or 3-year) record (already after fees) and kept within 2 points of that. Bond funds use the assumption less their fee alone: their recent record mostly reflects interest rates moving, not what they will earn from today's yields.</td></tr>
       <tr><td>Stress tests</td><td style="text-align:left">2018 and 2022 use each fund's actual return in that year where available. 2008, 2020 and the Asia slowdown apply the market fall for the fund's region, scaled by its volatility.</td></tr>
       <tr><td>Projections</td><td style="text-align:left">2,000 simulated paths with monthly compounding, using the expected return and volatility above. Fund prices are already net of fund charges; policy charges are not included.</td></tr>
     </tbody></table>

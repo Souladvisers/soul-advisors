@@ -169,8 +169,11 @@
 
     // Expected return after the fund's charges: half the long-run asset-class assumption less this
     // fund's fee, half the fund's own record (already after fees, from bid-to-bid prices), within ±2%
+    // Bond funds: the past record is left out. Their returns over the last few years mostly reflect
+    // interest rates rising or falling (2022 especially), which doesn't repeat; what a bond fund
+    // earns from here depends on today's yields, so the long-run bond assumption is used alone.
     const base = (CLASS_RETURN[out.assetClass] ?? 0.05) - out.fee;
-    const own = out.ret5y ?? out.ret3y;
+    const own = out.assetClass === 'Fixed Income' ? null : (out.ret5y ?? out.ret3y);
     out.expRet = own == null ? base : clamp(0.5 * base + 0.5 * own, base - 0.02, base + 0.02);
     out.sharpe = vol > 0.001 ? (out.expRet - RISK_FREE) / vol : null;
     const ic = parsePct(fund.initialCharge);
@@ -186,7 +189,7 @@
   function fundMerit(fund, history) {
     const st = fundStats(fund, history);
     const base = (CLASS_RETURN[st.assetClass] ?? 0.05) - st.fee;
-    const own = st.ret3y ?? st.ret5y;
+    const own = st.assetClass === 'Fixed Income' ? null : (st.ret3y ?? st.ret5y);   // as in fundStats
     const netRet = own == null ? base : clamp(0.5 * base + 0.5 * own, base - 0.02, base + 0.02);
     const vol = Math.max(st.vol, 0.02);
     return { netRet, vol, fee: st.fee, feeEstimated: st.feeEstimated, ratio: (netRet - RISK_FREE) / vol,
