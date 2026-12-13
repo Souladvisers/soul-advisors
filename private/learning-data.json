@@ -1,0 +1,16 @@
+{
+  "people": {
+    "dummy": {
+      "modules": {
+        "financial-planning": {
+          "read": [
+            "intro"
+          ],
+          "tests": [],
+          "lastAt": "2026-12-13T09:32:35.748Z"
+        }
+      },
+      "lastAt": "2026-12-13T09:32:35.748Z"
+    }
+  }
+}
