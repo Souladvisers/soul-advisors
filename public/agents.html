@@ -1775,6 +1775,7 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
 .viz-tip { display:none; position:absolute; top:28px; width:180px; background:#ffffff; border:1px solid rgba(11,11,11,.10); box-shadow:0 4px 14px rgba(27,45,79,.12); border-radius:8px; padding:.45rem .6rem; font-size:12px; line-height:1.45; pointer-events:none; z-index:2; }
 </style>
 <script src="/mdrt-coach.js" defer></script>
+<script src="/awards-coach.js" defer></script>
 <script src="/auth-client.js"></script>
 </head>
 <body>
@@ -1925,6 +1926,11 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
       <button class="ag-navitem" onclick="switchAgentTab('mdrt',this)">
         <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M5 5h14v5a7 7 0 0 1-14 0V5z"/><path d="M5 5H3a2 2 0 0 0-2 2v1a4 4 0 0 0 4 4h.5"/><path d="M19 5h2a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4h-.5"/></svg>
         MDRT Tracker
+      </button>
+
+      <button class="ag-navitem" onclick="switchAgentTab('awards',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.4 7 22l5-3 5 3-1.2-8.6"/></svg>
+        Awards Tracker
       </button>
 
       <button class="ag-navitem" onclick="switchAgentTab('elearning',this)">
@@ -3283,6 +3289,15 @@ body .ov-paper, body .ov-paper * { color:#1B2D4F !important; }
       </div><!-- /mdrt-calc -->
     </div>
   </div><!-- /p-mdrt -->
+
+  <!-- ══ AWARDS TRACKER ══ -->
+  <div class="ag-panel" id="p-awards">
+    <div class="mdrt-wrap">
+      <div class="alloc-form-title">🎖️ Awards Tracker</div>
+      <div class="alloc-form-sub" style="margin-bottom:1.2rem">Track each consultant from Quality Club to Multi-Million Dollar FC on Net RP and PRUcredit, and get a game plan for the next award and for next year.</div>
+      <div id="aw-root"></div>
+    </div>
+  </div><!-- /p-awards -->
 
   <div class="ag-panel" id="p-elearning">
 
