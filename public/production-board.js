@@ -152,6 +152,7 @@
             (per === 'ytd' ? '<td class="num-cell">' + money(r.mtd.api) + '</td><td class="num-cell">' + changeHtml(r.change && r.change.api) + '</td>' : '') +
             (state.isAdmin ? '<td class="pb-link">' + esc(memberName(r.sub) || '—') + '</td>' : '') + '</tr>';
         }).join('') + '</tbody><tfoot><tr><td></td><td>Team</td>' + teamFoot(p, per) + (per === 'ytd' ? '<td class="num-cell">' + money(p.team.mtdApi) + '</td><td></td>' : '') + (state.isAdmin ? '<td></td>' : '') + '</tr></tfoot></table></div>';
+      if (state.isAdmin && p.hidden && p.hidden.length) html += '<div class="pb-fine">Not on the board (no site account linked): ' + p.hidden.map(esc).join(', ') + '. Add them as members, then link them in Upload report.</div>';
       if (state.isAdmin) html += '<label class="pb-check"><input type="checkbox" id="pbShowTeam"' + (p.showTeam ? ' checked' : '') + '> Consultants can see the whole table (untick so each one sees only their own figures and rank)</label>';
     } else {
       html += '<div class="pb-note">Your coach shares your own figures and rank only.</div>';
@@ -269,7 +270,7 @@
     pending = rows.map(function (r) { return Object.assign(r, { subdomain: matchMember(r.name, r.fc) }); });
     var opts = (state.members || []).map(function (m) { return '<option value="' + esc(m.subdomain) + '">' + esc(m.name) + '</option>'; }).join('');
     var team = rows.reduce(function (t, r) { return t + r.ytd.api; }, 0);
-    $('pbPreview').innerHTML = '<div class="pb-fine" style="margin:0 0 0.4rem"><b>' + rows.length + ' consultants</b>, team API ' + money(team) + '. Link each line to the person\'s sign-in so they can see their own figures.</div>' +
+    $('pbPreview').innerHTML = '<div class="pb-fine" style="margin:0 0 0.4rem"><b>' + rows.length + ' consultants</b>, team API ' + money(team) + '. Link each line to the person\'s sign-in. Only linked consultants are ranked and shown on the board; lines left as "Not linked" stay off it.</div>' +
       '<div class="pb-prev"><table><tr><th>Report name</th><th class="r">YTD API</th><th class="r">PRUcredit</th><th class="r">Lives / cases</th><th>Linked to</th></tr>' +
       pending.map(function (r, i) {
         return '<tr><td>' + esc(r.fc) + ' – ' + esc(r.name) + '</td><td class="r">' + money(r.ytd.api) + '</td><td class="r">' + money(r.ytd.pc) + '</td><td class="r">' + r.ytd.lives + ' / ' + r.ytd.cases + '</td>' +

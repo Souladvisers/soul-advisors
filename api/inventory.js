@@ -123,7 +123,11 @@ function productionView(d, who) {
   const rep = reports[0], prev = reports[1];
   const prevBy = {};
   (prev ? prev.rows : []).forEach((r) => { prevBy[r.fc || r.name] = r; });
-  const rows = rep.rows.map((r) => ({ ...r, avgCase: r.ytd.cases ? r.ytd.api / r.ytd.cases : 0, mtdAvg: r.mtd.cases ? r.mtd.api / r.mtd.cases : 0 }));
+  // Only consultants with a site account (a line linked to a member) are ranked and shown
+  const links = d.links || {};
+  const linked = rep.rows.map((r) => ({ ...r, subdomain: r.subdomain || (r.fc && links[r.fc]) || null }));
+  const hidden = linked.filter((r) => !r.subdomain).map((r) => r.name);
+  const rows = linked.filter((r) => r.subdomain).map((r) => ({ ...r, avgCase: r.ytd.cases ? r.ytd.api / r.ytd.cases : 0, mtdAvg: r.mtd.cases ? r.mtd.api / r.mtd.cases : 0 }));
   const rankBy = (get) => {
     const vals = rows.map(get);
     return rows.map((r, i) => 1 + vals.filter((v) => v > vals[i]).length);
@@ -155,6 +159,7 @@ function productionView(d, who) {
     rows: who.admin || showTeam ? out : out.filter((o) => o.me),
     reports: who.admin ? reports.map((x) => ({ asOf: x.asOf, uploadedAt: x.uploadedAt, count: x.rows.length })) : undefined,
     links: who.admin ? d.links || {} : undefined,
+    hidden: who.admin ? hidden : undefined,
   };
 }
 
