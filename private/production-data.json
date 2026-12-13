@@ -1,0 +1,244 @@
+{
+  "reports": [
+    {
+      "asOf": "2026-12-13",
+      "uploadedAt": "2026-12-13T08:22:32.635Z",
+      "rows": [
+        {
+          "fc": "19695",
+          "name": "Abdullah Arief",
+          "subdomain": null,
+          "mtd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          },
+          "ytd": {
+            "api": 117128.68,
+            "spi": 230580,
+            "es": 50.15,
+            "adj": 0,
+            "aipi": 140236.83,
+            "pc": 189348.47,
+            "lives": 16,
+            "cases": 26
+          }
+        },
+        {
+          "fc": "24437",
+          "name": "Suhaimi Ahmad",
+          "subdomain": "suhaimiahmad",
+          "mtd": {
+            "api": 6690.94,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 6690.94,
+            "pc": 10385.22,
+            "lives": 2,
+            "cases": 2
+          },
+          "ytd": {
+            "api": 57487.97,
+            "spi": 309358,
+            "es": 0,
+            "adj": 0,
+            "aipi": 88423.77,
+            "pc": 107479.98,
+            "lives": 21,
+            "cases": 34
+          }
+        },
+        {
+          "fc": "28803",
+          "name": "Nora",
+          "subdomain": "nora",
+          "mtd": {
+            "api": 962.56,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 962.56,
+            "pc": 2105.24,
+            "lives": 0,
+            "cases": 0
+          },
+          "ytd": {
+            "api": 65772.11,
+            "spi": 32134.4,
+            "es": 4374.01,
+            "adj": 0,
+            "aipi": 73359.56,
+            "pc": 128066.68,
+            "lives": 21,
+            "cases": 37
+          }
+        },
+        {
+          "fc": "30076",
+          "name": "Dzulqarnain",
+          "subdomain": "dzulqarnain",
+          "mtd": {
+            "api": 5365.19,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 5365.19,
+            "pc": 17243.52,
+            "lives": 1,
+            "cases": 2
+          },
+          "ytd": {
+            "api": 99633.41,
+            "spi": 297800,
+            "es": 0,
+            "adj": 0,
+            "aipi": 129413.41,
+            "pc": 198360.86,
+            "lives": 26,
+            "cases": 44
+          }
+        },
+        {
+          "fc": "33100",
+          "name": "Muhammad Irsyad",
+          "subdomain": "muhammadirsyad",
+          "mtd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          },
+          "ytd": {
+            "api": 16744.06,
+            "spi": 40000,
+            "es": 0,
+            "adj": 0,
+            "aipi": 20744.06,
+            "pc": 30641.23,
+            "lives": 9,
+            "cases": 11
+          }
+        },
+        {
+          "fc": "34422",
+          "name": "Naadira Aziz",
+          "subdomain": null,
+          "mtd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          },
+          "ytd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          }
+        },
+        {
+          "fc": "36717",
+          "name": "Iqbal Nikmatullah",
+          "subdomain": "iqbalnikmatullah",
+          "mtd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          },
+          "ytd": {
+            "api": 47943.13,
+            "spi": 190000,
+            "es": 0,
+            "adj": 0,
+            "aipi": 66943.13,
+            "pc": 92332.04,
+            "lives": 13,
+            "cases": 23
+          }
+        },
+        {
+          "fc": "37186",
+          "name": "Hong Yang",
+          "subdomain": null,
+          "mtd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          },
+          "ytd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          }
+        },
+        {
+          "fc": "37197",
+          "name": "Mi Yaxin",
+          "subdomain": "yaxin",
+          "mtd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          },
+          "ytd": {
+            "api": 0,
+            "spi": 0,
+            "es": 0,
+            "adj": 0,
+            "aipi": 0,
+            "pc": 0,
+            "lives": 0,
+            "cases": 0
+          }
+        }
+      ]
+    }
+  ],
+  "links": {
+    "24437": "suhaimiahmad",
+    "28803": "nora",
+    "30076": "dzulqarnain",
+    "33100": "muhammadirsyad",
+    "36717": "iqbalnikmatullah",
+    "37197": "yaxin"
+  },
+  "showTeam": true
+}
