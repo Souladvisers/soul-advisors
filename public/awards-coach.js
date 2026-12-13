@@ -69,7 +69,7 @@
   function analyse(r) {
     var T = tiers(), rp = r.rp || 0, pc = r.pc || 0;
     var ratio = rp > 0 && pc > 0 ? pc / rp : (T[0].pc / T[0].rp);   // PRUcredit earned per S$1 RP, from their own mix
-    var avgCase = r.avgCase || S.avgCase;
+    var avgCase = r.avgCase || r.autoCase || S.avgCase;
     var list = T.map(function (t, i) {
       var okRp = rp >= t.rp, okPc = pc >= t.pc;
       var done = S.rule === 'both' ? okRp && okPc : okRp || okPc;
@@ -253,6 +253,8 @@
         '<div class="mdrt-section-hdr">Every award</div>' +
         '<table class="mdrt-bonus-table"><tr><th>Award</th><th class="num">Net RP short</th><th class="num">PRUcredit short</th><th class="num">Cases</th></tr>' + tableRows + '</table>' +
         '<div class="mc-fine">Cases = Net RP still needed ÷ average case (' + money(a.avgCase) + '). PRUcredit is converted to RP at their own mix: ' + a.ratio.toFixed(2) + ' PRUcredit per S$1 RP.' +
+          (r.source === 'production' ? ' From the production report: ' + (r.cases != null ? r.cases + ' cases and ' + r.lives + ' lives this year' : '') + (r.autoCase ? ', average case ' + money(r.autoCase) + ' API (used for case counts unless you set one)' : '') +
+            (r.mtd ? '. This month: ' + money(r.mtd.api) + ' API, ' + money(r.mtd.pc) + ' PRUcredit' + (r.mtd.cases != null ? ', ' + r.mtd.cases + ' case' + (r.mtd.cases === 1 ? '' : 's') : '') : '') + '.' : '') +
           (r.spi || r.aipi ? ' Also on the report: Net SPI ' + money(r.spi) + ', Net AIPI ' + money(r.aipi) + (r.es ? ', ES ' + money(r.es) : '') + '.' : '') + '</div>' +
       '</div>' +
       '<div>' +
@@ -261,7 +263,7 @@
           stat(Math.ceil(a.next.need / a.avgCase), 'cases') +
           stat(a.wl >= 1 ? (a.next.need / a.avgCase / a.wl).toFixed(1) : '–', 'cases a week') + '</div>' : '') +
         '<div class="mc-inline2">' +
-          '<div><label>Average case (Net RP, S$)</label><input class="al-input" type="number" min="100" step="100" data-f="avgCase" value="' + Math.round(a.avgCase) + '"></div>' +
+          '<div><label>Average case (Net RP, S$)' + (r.autoCase && !r.avgCase ? ' · their own' : '') + '</label><input class="al-input" type="number" min="100" step="100" data-f="avgCase" value="' + Math.round(a.avgCase) + '"></div>' +
           '<div><label>Close rate (%)</label><input class="al-input" type="number" min="5" max="100" data-f="closeRate" value="' + (r.closeRate || S.closeRate) + '"></div>' +
         '</div>' +
         '<div class="mdrt-section-hdr">Next year: aim for ' + esc(ny.t.name) + '</div>' +
@@ -329,10 +331,81 @@
     };
   }
 
+  // ── team production report (FC number - name, Month To Date and Year To Date:
+  //    API, SPI, ES, Adjustment, AIPI, PRUcredit$, Lives/Cases) ──
+  function parseProduction(text) {
+    var out = [];
+    String(text || '').replace(/ /g, ' ').split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/^\s*"?(\d{3,})\s*-\s*([^\t\d"]+?)\s*(?:\t|"?,|\s{2,}|\s(?=-?[\d,]+\.\d{2}))(.*)$/);
+      if (!m) return;
+      var toks = [], re = /\[\s*(\d+)\s*\]\s*\/\s*\[\s*(\d+)\s*\]|-?[\d,]+\.\d+|-?\d[\d,]*/g, t;
+      while ((t = re.exec(m[3]))) toks.push(t[1] != null ? { lives: +t[1], cases: +t[2] } : num(t[0]));
+      var nums = toks.filter(function (x) { return typeof x === 'number'; }), lc = toks.filter(function (x) { return typeof x !== 'number'; });
+      if (nums.length < 12) return;
+      function block(o, l) { return { api: nums[o], spi: nums[o + 1], es: nums[o + 2], adj: nums[o + 3], aipi: nums[o + 4], pc: nums[o + 5], lives: l ? l.lives : null, cases: l ? l.cases : null }; }
+      // Lives/Cases split into two plain numbers (e.g. from a CSV export): 8 numbers a block
+      var per = lc.length ? 6 : nums.length >= 16 ? 8 : 6;
+      var mtd = block(0, lc[0]), ytd = block(per, lc[1]);
+      if (!lc.length && per === 8) { mtd.lives = nums[6]; mtd.cases = nums[7]; ytd.lives = nums[14]; ytd.cases = nums[15]; }
+      out.push({ fc: m[1], name: m[2].trim(), mtd: mtd, ytd: ytd });
+    });
+    return out;
+  }
+
+  // An export saved as .csv, or as .xls/.html (most portals save an HTML table), as tab-separated lines
+  function fileToText(name, text) {
+    if (/<table/i.test(text)) {
+      var doc = new DOMParser().parseFromString(text, 'text/html');
+      return [].map.call(doc.querySelectorAll('tr'), function (tr) {
+        return [].map.call(tr.querySelectorAll('th,td'), function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); }).join('\t');
+      }).join('\n');
+    }
+    if (/\.csv$/i.test(name) || /^[^\t\n]*,[^\t\n]*,/.test(text)) {
+      return text.split(/\r?\n/).map(function (l) {
+        var cells = [], cur = '', q = false;
+        for (var i = 0; i < l.length; i++) { var ch = l[i]; if (ch === '"') q = !q; else if (ch === ',' && !q) { cells.push(cur); cur = ''; } else cur += ch; }
+        cells.push(cur); return cells.map(function (c) { return c.trim(); }).join('\t');
+      }).join('\n');
+    }
+    return text;
+  }
+
+  function importProduction(rows) {
+    var added = 0, updated = 0;
+    rows.forEach(function (p) {
+      var y = p.ytd, lname = p.name.toLowerCase();
+      var r = S.rows.find(function (x) { return x.fc && x.fc === p.fc; }) ||
+        S.rows.find(function (x) { var n = (x.name || '').toLowerCase(); return n && (n === lname || n.indexOf(lname) === 0 || lname.indexOf(n) === 0); });
+      if (!r) { r = { id: uid(), name: p.name }; S.rows.push(r); added++; } else updated++;
+      Object.assign(r, { fc: p.fc, rp: y.api, pc: y.pc, spi: y.spi, es: y.es, aipi: y.aipi, cases: y.cases, lives: y.lives, mtd: p.mtd, source: 'production' });
+      r.autoCase = y.cases >= 3 && y.api > 0 ? Math.round(y.api / y.cases) : null;
+    });
+    return { added: added, updated: updated };
+  }
+
+  function readFile(file) {
+    var msg = $('aw-msg');
+    if (/\.xlsx$/i.test(file.name)) { msg.textContent = 'This is an .xlsx file, which can\'t be read here. Open it and copy the table into the box above, or save it as CSV and upload that.'; msg.className = 'mc-msg bad'; return; }
+    var fr = new FileReader();
+    fr.onload = function () { $('aw-paste').value = fileToText(file.name, String(fr.result)); importPaste(); };
+    fr.readAsText(file);
+  }
+
   function importPaste() {
-    var res = parseReport($('aw-paste').value), msg = $('aw-msg');
+    var text = $('aw-paste').value, msg = $('aw-msg');
+    var prod = parseProduction(text);
+    if (prod.length) {
+      var res0 = importProduction(prod);
+      var team = prod.reduce(function (t, p) { return t + p.ytd.api; }, 0);
+      $('aw-paste').value = '';
+      msg.textContent = 'Production report read: ' + prod.length + ' consultant' + (prod.length === 1 ? '' : 's') + ' (' + res0.added + ' added, ' + res0.updated + ' updated), team API ' + money(team) +
+        '. Year-to-date API is used as Net RP; the awards report\'s Net RP can be a little lower after lapses and adjustments.';
+      msg.className = 'mc-msg ok';
+      save(); render(); return;
+    }
+    var res = parseReport(text);
     var tKeys = Object.keys(res.targets);
-    if (!res.current && !tKeys.length) { msg.textContent = 'Couldn\'t read that. Copy the whole awards table (Awards, Net RP, Net SPI, ES, Net AIPI, PRUcredit $) and paste again.'; msg.className = 'mc-msg bad'; return; }
+    if (!res.current && !tKeys.length) { msg.textContent = 'Couldn\'t read that. Paste the team production report (FC number - name, API, SPI … PRUcredit$, Lives/Cases) or a consultant\'s awards table (Awards, Net RP … PRUcredit $).'; msg.className = 'mc-msg bad'; return; }
     var notes = [];
     if (tKeys.length) {
       var changed = 0;
@@ -371,9 +444,10 @@
     host.innerHTML =
       '<div class="mc-top">' +
         '<div class="mc-import">' +
-          '<div class="al-label">Paste an awards report</div>' +
-          '<textarea class="al-input" id="aw-paste" rows="5" style="font-family:ui-monospace,Menlo,monospace;font-size:0.74rem;resize:vertical" placeholder="Copy the awards table from the company report (Current Performance, and Target if you want the targets updated) and paste it here."></textarea>' +
+          '<div class="al-label">Paste or upload a report</div>' +
+          '<textarea class="al-input" id="aw-paste" rows="5" style="font-family:ui-monospace,Menlo,monospace;font-size:0.74rem;resize:vertical" placeholder="Team production report: select the whole table (FC number - name, Month To Date, Year To Date), copy and paste it here. Fills in the whole team.\n\nOr one consultant\'s awards report (Current Performance, and Target to update the targets)."></textarea>' +
           '<div class="mc-import-row"><button class="al-btn" id="aw-import" style="flex:0 0 auto;padding:0.5rem 1.2rem;color:var(--accent);border-color:var(--border-gold-h)">Read report</button>' +
+            '<label class="al-btn" style="flex:0 0 auto;padding:0.5rem 1rem;cursor:pointer;text-align:center">Upload file<input type="file" id="aw-file" accept=".csv,.txt,.xls,.htm,.html,.xlsx" style="display:none"></label>' +
             '<button class="al-btn" id="aw-add" style="flex:0 0 auto;padding:0.5rem 1rem">+ Add by hand</button></div>' +
           '<div class="mc-msg" id="aw-msg"></div>' +
           '<div class="mc-import-row" style="margin-top:0.6rem">' +
@@ -385,7 +459,7 @@
             '<div><label class="al-label">Average case (Net RP, S$)</label><input class="al-input" type="number" min="100" step="100" id="aw-case" value="' + S.avgCase + '"></div>' +
             '<div><label class="al-label">Close rate (%)</label><input class="al-input" type="number" min="5" max="100" id="aw-close" value="' + S.closeRate + '"></div>' +
           '</div>' +
-          '<div class="mc-fine">Saved in this browser only; nothing is uploaded.</div>' +
+          '<div class="mc-fine">Files are read in this browser and saved here only; nothing is sent to the server. CSV, or the .xls/.html a portal exports. For .xlsx, copy and paste the table.</div>' +
         '</div>' +
         '<div class="mc-reqbox"><div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem"><div class="al-label" style="margin:0">Award targets</div><button class="mc-link" id="aw-tt">Show / edit</button></div>' +
           '<div style="margin:0.6rem 0"><label class="al-label">An award counts when</label><select class="al-input" id="aw-rule"><option value="both"' + (S.rule === 'both' ? ' selected' : '') + '>Both Net RP and PRUcredit reach it</option><option value="either"' + (S.rule === 'either' ? ' selected' : '') + '>Either one reaches it</option></select></div>' +
@@ -396,6 +470,7 @@
       '<div class="mdrt-kpis mc-kpis" id="aw-kpis"></div><div id="aw-board"></div>';
     $('aw-import').onclick = importPaste;
     $('aw-add').onclick = function () { openEditor(null); };
+    $('aw-file').onchange = function () { if (this.files[0]) readFile(this.files[0]); this.value = ''; };
     $('aw-tt').onclick = function () { showTargets = !showTargets; render(); };
     $('aw-rule').onchange = function () { S.rule = this.value; save(); render(); };
     $('aw-asof').onchange = function () { S.asOf = this.value || today(); save(); render(); };
