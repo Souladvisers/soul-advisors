@@ -1,6 +1,9 @@
 import { resolveAuth, tokenFrom, openFromRepo, sealForRepo } from './_auth.js';
 const FILE_PATH = 'private/inventory-data.json';  // not served; encrypted when AUTH_SECRET is set
 const MEMBERS_PATH = 'public/data.json';
+// Team production report uploaded by the coach (API, PRUcredit, lives/cases, month and year to date)
+const PROD_PATH = 'private/production-data.json';  // not served; encrypted when AUTH_SECRET is set
+const KEEP_REPORTS = 26;
 
 function githubHeaders() {
   const TOKEN = process.env.GITHUB_TOKEN;
@@ -39,6 +42,65 @@ async function memberOk(req, headers, subdomain, password) {
   return !!who && (who.sub === subdomain || who.admin === true);
 }
 
+const n2 = (v) => { const x = Number(v); return Number.isFinite(x) ? Math.round(x * 100) / 100 : 0; };
+function cleanBlock(b) {
+  b = b || {};
+  return { api: n2(b.api), spi: n2(b.spi), es: n2(b.es), adj: n2(b.adj), aipi: n2(b.aipi), pc: n2(b.pc), lives: Math.round(n2(b.lives)), cases: Math.round(n2(b.cases)) };
+}
+function cleanRow(r) {
+  const sub = String(r.subdomain || '').toLowerCase();
+  return {
+    fc: String(r.fc || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 20),
+    name: String(r.name || '').replace(/[<>]/g, '').trim().slice(0, 80),
+    subdomain: /^[a-z0-9-]{1,40}$/.test(sub) ? sub : null,
+    mtd: cleanBlock(r.mtd), ytd: cleanBlock(r.ytd),
+  };
+}
+
+// What a signed-in person may see of the production report.
+// Everyone signed in gets their own figures and their rank; teammates' figures only
+// when the coach allows it (showTeam). Not signed in: nothing.
+function productionView(d, who) {
+  const reports = (d && d.reports) || [];
+  if (!reports.length) return { empty: true, showTeam: d ? d.showTeam !== false : true };
+  const rep = reports[0], prev = reports[1];
+  const prevBy = {};
+  (prev ? prev.rows : []).forEach((r) => { prevBy[r.fc || r.name] = r; });
+  const rows = rep.rows.map((r) => ({ ...r, avgCase: r.ytd.cases ? r.ytd.api / r.ytd.cases : 0, mtdAvg: r.mtd.cases ? r.mtd.api / r.mtd.cases : 0 }));
+  const rankBy = (get) => {
+    const vals = rows.map(get);
+    return rows.map((r, i) => 1 + vals.filter((v) => v > vals[i]).length);
+  };
+  const ranks = { api: rankBy((r) => r.ytd.api), pc: rankBy((r) => r.ytd.pc), lives: rankBy((r) => r.ytd.lives), avgCase: rankBy((r) => r.avgCase), mtd: rankBy((r) => r.mtd.api) };
+  const trendOf = (r) => reports.slice(0, 8).map((x) => {
+    const m = x.rows.find((y) => (r.fc && y.fc === r.fc) || (!r.fc && y.name === r.name));
+    return m ? { asOf: x.asOf, api: m.ytd.api, pc: m.ytd.pc, lives: m.ytd.lives } : null;
+  }).filter(Boolean).reverse();
+  const out = rows.map((r, i) => {
+    const p = prevBy[r.fc || r.name];
+    const o = {
+      name: r.name, sub: r.subdomain, ytd: r.ytd, mtd: r.mtd, avgCase: r.avgCase, mtdAvg: r.mtdAvg,
+      rank: { api: ranks.api[i], pc: ranks.pc[i], lives: ranks.lives[i], avgCase: ranks.avgCase[i], mtd: ranks.mtd[i] },
+      change: p ? { api: r.ytd.api - p.ytd.api, pc: r.ytd.pc - p.ytd.pc, lives: r.ytd.lives - p.ytd.lives } : null,
+      me: !!(who.sub && r.subdomain === who.sub),
+      trend: trendOf(r),
+    };
+    if (who.admin) o.fc = r.fc;
+    return o;
+  });
+  const sum = (k) => rows.reduce((t, r) => t + r.ytd[k], 0);
+  const active = rows.filter((r) => r.ytd.api > 0 || r.ytd.pc > 0).length;
+  const team = { api: sum('api'), pc: sum('pc'), lives: sum('lives'), cases: sum('cases'), mtdApi: rows.reduce((t, r) => t + r.mtd.api, 0), active };
+  team.avgCase = team.cases ? team.api / team.cases : 0;
+  const showTeam = d.showTeam !== false;
+  return {
+    asOf: rep.asOf, uploadedAt: rep.uploadedAt, prevAsOf: prev ? prev.asOf : null, showTeam, count: rows.length, team,
+    rows: who.admin || showTeam ? out : out.filter((o) => o.me),
+    reports: who.admin ? reports.map((x) => ({ asOf: x.asOf, uploadedAt: x.uploadedAt, count: x.rows.length })) : undefined,
+    links: who.admin ? d.links || {} : undefined,
+  };
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -52,7 +114,13 @@ export default async function handler(req, res) {
     const inventory = await fetchGithubFile(FILE_PATH, headers);
     if (!inventory) return res.status(500).json({ error: 'Could not read inventory data' });
 
-    const isAdmin = await verifyAdmin(req, headers);
+    const who = await resolveAuth(req, headers);
+    const isAdmin = !!who && who.admin === true;
+    let production = { locked: true };
+    if (who) {
+      const prod = await fetchGithubFile(PROD_PATH, headers);
+      production = productionView(prod ? prod.data : null, who);
+    }
 
     const agents = inventory.data.agents
       .filter((a) => isAdmin || !a.private)
@@ -61,10 +129,43 @@ export default async function handler(req, res) {
         const { coachingLog, ...rest } = a;
         return rest;
       });
-    return res.status(200).json({ agents, isAdmin });
+    return res.status(200).json({ agents, isAdmin, production, signedIn: !!who, me: who ? who.sub : null });
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  // Coach uploads (or removes) a production report, or changes who can see it
+  if (req.body.type === 'production') {
+    if (!(await verifyAdmin(req, headers))) return res.status(401).json({ error: 'Coach sign-in required' });
+    const file = await fetchGithubFile(PROD_PATH, headers);
+    const d = file ? file.data : { reports: [], links: {}, showTeam: true };
+    d.reports = d.reports || []; d.links = d.links || {};
+    let msg = 'Production settings';
+    if (typeof req.body.showTeam === 'boolean') d.showTeam = req.body.showTeam;
+    if (req.body.removeAsOf) {
+      d.reports = d.reports.filter((r) => r.asOf !== req.body.removeAsOf);
+      msg = `Remove production report ${String(req.body.removeAsOf).slice(0, 10)}`;
+    }
+    if (Array.isArray(req.body.rows)) {
+      const rows = req.body.rows.slice(0, 200).map(cleanRow).filter((r) => r.name);
+      if (!rows.length) return res.status(400).json({ error: 'No consultants in the report' });
+      const asOf = /^\d{4}-\d{2}-\d{2}$/.test(req.body.asOf || '') ? req.body.asOf : new Date().toISOString().slice(0, 10);
+      d.reports = [{ asOf, uploadedAt: new Date().toISOString(), rows }, ...d.reports.filter((r) => r.asOf !== asOf)]
+        .sort((a, b) => (a.asOf < b.asOf ? 1 : -1)).slice(0, KEEP_REPORTS);
+      rows.forEach((r) => { if (r.fc && r.subdomain) d.links[r.fc] = r.subdomain; });
+      msg = `Production report ${asOf} (${rows.length} consultants)`;
+    }
+    const { OWNER, REPO } = repoInfo();
+    const saveRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PROD_PATH}`, {
+      method: 'PUT', headers,
+      body: JSON.stringify({ message: msg, content: sealForRepo(PROD_PATH, d), ...(file ? { sha: file.sha } : {}) }),
+    });
+    if (!saveRes.ok) {
+      const err = await saveRes.json().catch(() => ({}));
+      return res.status(500).json({ error: 'Failed to save the report', details: err.message });
+    }
+    return res.status(200).json({ success: true });
+  }
 
   if (req.body.type === 'coaching') {
     const { targetSubdomain, note, actionItem, nextCheckIn } = req.body;

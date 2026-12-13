@@ -181,6 +181,7 @@ tfoot td { background: var(--cream); font-weight: 600; border-top: 2px solid var
 }
 </style>
 <script src="/auth-client.js"></script>
+<script src="/production-board.js"></script>
 </head>
 <body>
 
@@ -223,6 +224,7 @@ tfoot td { background: var(--cream); font-weight: 600; border-top: 2px solid var
 </div>
 
 <div class="page-body">
+  <div id="prodSection"></div>
   <div class="focus-panel" id="focusPanel" style="display:none;">
     <h2>Who to discuss this week</h2>
     <p class="sub">Auto-flagged from status, silence, and slipping numbers — for your coaching prep, not shown to agents.</p>
@@ -406,9 +408,10 @@ function computeReasons(agent) {
 
 async function loadBoard() {
   try {
-    const res = await fetch('/api/inventory', { headers: coachMode ? coachHeaders() : {} });
+    const res = await fetch('/api/inventory', { headers: coachMode ? coachHeaders() : SoulAuth.authHeader() });
     const data = await res.json();
     latestAgents = data.agents || [];
+    if (window.ProductionBoard) ProductionBoard.render(data, { coach: coachMode, token: coachMode ? adminToken : '' });
     renderBoard(latestAgents);
   } catch (err) {
     boardBody.innerHTML = '<tr><td colspan="7" class="empty-state">Could not load board data.</td></tr>';
