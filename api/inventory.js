@@ -4,6 +4,10 @@ const MEMBERS_PATH = 'public/data.json';
 // Team production report uploaded by the coach (API, PRUcredit, lives/cases, month and year to date)
 const PROD_PATH = 'private/production-data.json';  // not served; encrypted when AUTH_SECRET is set
 const KEEP_REPORTS = 26;
+// Each consultant's case list (client initials, product, stage, RP, next step)
+const PIPE_PATH = 'private/pipeline-data.json';  // not served; encrypted when AUTH_SECRET is set
+const STAGES = ['lead', 'appt', 'factfind', 'proposal', 'submitted', 'pending', 'issued', 'lost'];
+const MAX_CASES = 3000;
 
 function githubHeaders() {
   const TOKEN = process.env.GITHUB_TOKEN;
@@ -55,6 +59,59 @@ function cleanRow(r) {
     subdomain: /^[a-z0-9-]{1,40}$/.test(sub) ? sub : null,
     mtd: cleanBlock(r.mtd), ytd: cleanBlock(r.ytd),
   };
+}
+
+// ── case list ──
+const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : null);
+const txt = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
+function cleanCase(c, prev, owner, now) {
+  const stage = STAGES.includes(c.stage) ? c.stage : (prev ? prev.stage : 'lead');
+  const out = {
+    id: prev ? prev.id : (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+    owner,
+    client: txt(c.client, 40),
+    product: txt(c.product, 60),
+    stage,
+    rp: Math.max(0, n2(c.rp)),
+    pc: Math.max(0, n2(c.pc)),
+    lives: Math.max(1, Math.min(50, Math.round(n2(c.lives) || 1))),
+    source: txt(c.source, 40),
+    nextStep: txt(c.nextStep, 140),
+    nextDate: day(c.nextDate),
+    createdAt: prev ? prev.createdAt : now,
+    stageAt: prev && prev.stage === stage ? prev.stageAt : now,
+    updatedAt: now,
+    history: (prev ? prev.history || [] : []).slice(-19),
+  };
+  if (!prev || prev.stage !== stage) out.history.push({ stage, at: now });
+  if (stage === 'issued' || stage === 'lost') out.closedAt = prev && prev.closedAt && prev.stage === stage ? prev.closedAt : now;
+  if (stage === 'lost') out.lostReason = txt(c.lostReason, 80);
+  return out;
+}
+// Drop closed cases after about 13 months so the file stays small
+function prune(cases) {
+  const cut = Date.now() - 400 * 86400000;
+  return cases.filter((c) => !c.closedAt || new Date(c.closedAt).getTime() > cut).slice(-MAX_CASES);
+}
+// Read a private file, change it, save it; tries again once if someone saved in between
+async function updateFile(path, headers, mutate, message) {
+  const { OWNER, REPO } = repoInfo();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const file = await fetchGithubFile(path, headers);
+    const data = file ? file.data : {};
+    const result = mutate(data);
+    if (result && result.error) return result;
+    const saveRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
+      method: 'PUT', headers,
+      body: JSON.stringify({ message: message(result), content: sealForRepo(path, data), ...(file ? { sha: file.sha } : {}) }),
+    });
+    if (saveRes.ok) return result || {};
+    if (saveRes.status !== 409 && saveRes.status !== 422) {
+      const err = await saveRes.json().catch(() => ({}));
+      return { error: 'Failed to save', details: err.message, status: 500 };
+    }
+  }
+  return { error: 'Someone else saved at the same moment. Please try again.', status: 409 };
 }
 
 // What a signed-in person may see of the production report.
@@ -121,6 +178,19 @@ export default async function handler(req, res) {
       const prod = await fetchGithubFile(PROD_PATH, headers);
       production = productionView(prod ? prod.data : null, who);
     }
+    // Case list: the coach sees every consultant's cases, a consultant only their own
+    let pipeline = null;
+    if (who) {
+      const pipe = await fetchGithubFile(PIPE_PATH, headers);
+      const all = (pipe && pipe.data.cases) || [];
+      pipeline = { stages: STAGES, cases: isAdmin ? all : all.filter((c) => c.owner === who.sub) };
+      if (!isAdmin && who.sub) {
+        // A consultant sees the action items and check-in dates from their one-to-ones (not the coach's notes)
+        const mine = inventory.data.agents.find((a) => a.subdomain === who.sub);
+        pipeline.myActions = ((mine && mine.coachingLog) || []).filter((e) => e.actionItem || e.nextCheckIn).slice(-5).reverse()
+          .map((e) => ({ actionItem: e.actionItem || '', nextCheckIn: e.nextCheckIn || null, timestamp: e.timestamp }));
+      }
+    }
 
     const agents = inventory.data.agents
       .filter((a) => isAdmin || !a.private)
@@ -129,7 +199,7 @@ export default async function handler(req, res) {
         const { coachingLog, ...rest } = a;
         return rest;
       });
-    return res.status(200).json({ agents, isAdmin, production, signedIn: !!who, me: who ? who.sub : null });
+    return res.status(200).json({ agents, isAdmin, production, pipeline, signedIn: !!who, me: who ? who.sub : null });
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -167,6 +237,43 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true });
   }
 
+  // A consultant adds, changes or removes one of their cases (the coach may do it for anyone)
+  if (req.body.type === 'case') {
+    const who = await resolveAuth(req, headers);
+    if (!who) return res.status(401).json({ error: 'Please sign in first' });
+    const admin = who.admin === true;
+    const { action, id } = req.body;
+    const input = req.body.case || {};
+    let owner = who.sub;
+    if (admin && input.owner) {
+      const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
+      const ok = membersFile && membersFile.data.members.some((m) => m.subdomain === input.owner);
+      if (!ok) return res.status(400).json({ error: 'Unknown consultant' });
+      owner = input.owner;
+    }
+    if (!owner) return res.status(400).json({ error: 'No consultant for this case' });
+    const now = new Date().toISOString();
+    const result = await updateFile(PIPE_PATH, headers, (d) => {
+      d.cases = d.cases || [];
+      const i = id ? d.cases.findIndex((c) => c.id === id) : -1;
+      const prev = i >= 0 ? d.cases[i] : null;
+      if (id && !prev) return { error: 'Case not found', status: 404 };
+      if (prev && !admin && prev.owner !== who.sub) return { error: 'Not your case', status: 403 };
+      if (action === 'delete') {
+        if (!prev) return { error: 'Case not found', status: 404 };
+        d.cases.splice(i, 1);
+        return { removed: id, owner: prev.owner };
+      }
+      if (!txt(input.client, 40)) return { error: 'Add the client (initials are fine)', status: 400 };
+      const c = cleanCase(input, prev, prev ? (admin && input.owner ? owner : prev.owner) : owner, now);
+      if (prev) d.cases[i] = c; else d.cases.push(c);
+      d.cases = prune(d.cases);
+      return { case: c, owner: c.owner };
+    }, (r) => (r.removed ? `Case removed (${r.owner})` : `Case ${r.case && r.case.stage} (${r.owner})`));
+    if (result.error) return res.status(result.status || 500).json({ error: result.error, details: result.details });
+    return res.status(200).json({ success: true, ...result });
+  }
+
   if (req.body.type === 'coaching') {
     const { targetSubdomain, note, actionItem, nextCheckIn } = req.body;
     if (!targetSubdomain || !note) return res.status(400).json({ error: 'Missing required fields' });
@@ -178,8 +285,15 @@ export default async function handler(req, res) {
     if (!inventoryFile) return res.status(500).json({ error: 'Could not read inventory data' });
 
     const inventory = inventoryFile.data;
-    const agent = inventory.agents.find((a) => a.subdomain === targetSubdomain);
-    if (!agent) return res.status(404).json({ error: 'Agent not found' });
+    let agent = inventory.agents.find((a) => a.subdomain === targetSubdomain);
+    if (!agent) {
+      // First one-to-one for someone who has not posted numbers yet: start their board entry
+      const membersFile = await fetchGithubFile(MEMBERS_PATH, headers);
+      const member = membersFile && membersFile.data.members.find((m) => m.subdomain === targetSubdomain);
+      if (!member) return res.status(404).json({ error: 'Agent not found' });
+      agent = { subdomain: targetSubdomain, name: member.name, accent: member.accent || '#B8975A', history: [], coachingLog: [] };
+      inventory.agents.push(agent);
+    }
 
     const entry = {
       timestamp: new Date().toISOString(),

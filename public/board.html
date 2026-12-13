@@ -182,6 +182,7 @@ tfoot td { background: var(--cream); font-weight: 600; border-top: 2px solid var
 </style>
 <script src="/auth-client.js"></script>
 <script src="/production-board.js"></script>
+<script src="/pipeline-board.js"></script>
 </head>
 <body>
 
@@ -225,6 +226,7 @@ tfoot td { background: var(--cream); font-weight: 600; border-top: 2px solid var
 
 <div class="page-body">
   <div id="prodSection"></div>
+  <div id="pipeSection"></div>
   <div class="focus-panel" id="focusPanel" style="display:none;">
     <h2>Who to discuss this week</h2>
     <p class="sub">Auto-flagged from status, silence, and slipping numbers — for your coaching prep, not shown to agents.</p>
@@ -402,6 +404,7 @@ function computeReasons(agent) {
   if (casesTrend !== null && casesTrend < 0) reasons.push('Cases open dropped');
   const premTrend = trendFor(agent, 'premium');
   if (premTrend !== null && premTrend < 0) reasons.push('Premium dropped');
+  if (window.PipelineBoard) reasons.push(...PipelineBoard.flagsFor(agent.subdomain));
 
   return reasons;
 }
@@ -412,6 +415,7 @@ async function loadBoard() {
     const data = await res.json();
     latestAgents = data.agents || [];
     if (window.ProductionBoard) ProductionBoard.render(data, { coach: coachMode, token: coachMode ? adminToken : '' });
+    if (window.PipelineBoard) PipelineBoard.render(data, { coach: coachMode, token: coachMode ? adminToken : '' });
     renderBoard(latestAgents);
   } catch (err) {
     boardBody.innerHTML = '<tr><td colspan="7" class="empty-state">Could not load board data.</td></tr>';
