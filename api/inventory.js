@@ -1,6 +1,7 @@
 import { resolveAuth, tokenFrom, openFromRepo, sealForRepo } from './_auth.js';
 import { MODULES, PASS_MARK, moduleById, testFor, grade } from './_learning.js';
 import { readFile } from 'fs/promises';
+import { join } from 'path';
 const FILE_PATH = 'private/inventory-data.json';  // not served; encrypted when AUTH_SECRET is set
 const MEMBERS_PATH = 'public/data.json';
 // Team production report uploaded by the coach (API, PRUcredit, lives/cases, month and year to date)
@@ -203,7 +204,7 @@ export default async function handler(req, res) {
     const id = String(req.query.id || '');
     if (!moduleById(id)) return res.status(404).json({ error: 'No such playbook' });
     try {
-      const html = await readFile(new URL(`../content/playbooks/${id}.html`, import.meta.url), 'utf8');
+      const html = await readFile(join(process.cwd(), 'content', 'playbooks', `${id}.html`), 'utf8');
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       res.setHeader('Cache-Control', 'private, no-store');
       res.setHeader('X-Robots-Tag', 'noindex');
