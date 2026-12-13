@@ -242,6 +242,73 @@ export default async function handler(req, res) {
     return res.status(200).json({ success: true });
   }
 
+  // Coach uploads a screenshot of the report: Claude reads the table, the coach checks it before publishing
+  if (req.body.type === 'readReport') {
+    if (!(await verifyAdmin(req, headers))) return res.status(401).json({ error: 'Coach sign-in required' });
+    const KEY = process.env.ANTHROPIC_API_KEY;
+    if (!KEY) return res.status(503).json({ error: 'Reading screenshots needs ANTHROPIC_API_KEY in Vercel settings.' });
+    const imgs = Array.isArray(req.body.images) ? req.body.images.slice(0, 3) : [];
+    const okType = /^image\/(png|jpeg|webp|gif)$/;
+    if (!imgs.length || imgs.some((im) => !im || !okType.test(im.media_type) || typeof im.data !== 'string' || im.data.length > 4500000)) {
+      return res.status(400).json({ error: 'Add a screenshot (PNG or JPG).' });
+    }
+    const parts = imgs.length > 1
+      ? 'The screenshot was split into two images so the numbers stay sharp. Image 1 shows the consultant names, Month To Date and part of Year To Date. Image 2 repeats the consultant name column on its left, then shows the rest of the report (Year To Date). Join them row by row by consultant.'
+      : 'The image is the whole report.';
+    const prompt = `This is a screenshot of an insurance agency's production report. ${parts}
+
+Columns: "Financial Consultant Number - Financial Consultant Name" (e.g. "19695 - Abdullah Arief"), then Month To Date: API, SPI, ES, Adjustment, AIPI, PRUcredit$, Lives/Cases (printed as "[ 16 ]/[ 26 ]" = 16 lives, 26 cases), then Year To Date: the same seven columns. Ignore any "View Outstanding Proposal" column.
+
+Read every consultant row exactly as printed, in the order shown, including rows that are all zero. Copy each number digit by digit: drop the thousands commas, keep the decimals, a minus sign or brackets mean negative. If a number cannot be read, use null; never guess. Put the "Total for all Financial Consultants" row in "total" (null if it is not in the image).
+
+Reply with only this JSON, no other text:
+{"rows":[{"fc":"19695","name":"Abdullah Arief","mtd":{"api":0,"spi":0,"es":0,"adj":0,"aipi":0,"pc":0,"lives":0,"cases":0},"ytd":{"api":0,"spi":0,"es":0,"adj":0,"aipi":0,"pc":0,"lives":0,"cases":0}}],"total":{"mtd":{...same keys},"ytd":{...same keys}}}`;
+    let data;
+    try {
+      const apiRes = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'server-side-fallback-2026-07-01', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-opus-5-5',
+          max_tokens: 16000,
+          output_config: { effort: 'medium' },
+          fallbacks: 'default',
+          messages: [{ role: 'user', content: [
+            ...imgs.map((im) => ({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } })),
+            { type: 'text', text: prompt },
+          ] }],
+        }),
+      });
+      data = await apiRes.json().catch(() => ({}));
+      if (!apiRes.ok) return res.status(502).json({ error: `Could not read the screenshot (AI error ${apiRes.status}${data && data.error ? ': ' + data.error.message : ''}).` });
+    } catch (e) {
+      return res.status(502).json({ error: 'Could not reach the AI service. Please try again.' });
+    }
+    if (data.stop_reason === 'refusal') return res.status(502).json({ error: 'The AI declined to read this image. Paste the table as text instead.' });
+    if (data.stop_reason === 'max_tokens') return res.status(502).json({ error: 'The report was too long to read in one go. Try a screenshot of fewer rows.' });
+    const text = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+    let parsed;
+    try { parsed = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); } catch (e) {
+      const m = text.match(/\{[\s\S]*\}/);
+      try { parsed = m ? JSON.parse(m[0]) : null; } catch (e2) { parsed = null; }
+    }
+    if (!parsed || !Array.isArray(parsed.rows)) return res.status(502).json({ error: 'Could not make out the table. Try a sharper screenshot, or paste the table as text.' });
+    // Count blanks the AI could not read, then tidy the rows the same way an upload is tidied
+    const KEYS = ['api', 'spi', 'es', 'adj', 'aipi', 'pc', 'lives', 'cases'];
+    let unreadable = 0;
+    parsed.rows.forEach((r) => ['mtd', 'ytd'].forEach((p) => KEYS.forEach((k) => { if (!r[p] || r[p][k] == null) unreadable++; })));
+    const rows = parsed.rows.slice(0, 200).map((r) => { const c = cleanRow({ ...r, subdomain: null }); delete c.subdomain; return c; }).filter((r) => r.name);
+    const total = parsed.total && parsed.total.ytd ? { mtd: cleanBlock(parsed.total.mtd), ytd: cleanBlock(parsed.total.ytd) } : null;
+    // Check the rows add up to the report's own Total row
+    let check = null;
+    if (total) {
+      const sum = (p, k) => Math.round(rows.reduce((t, r) => t + r[p][k], 0) * 100) / 100;
+      check = [['ytd', 'api', 'Year to date API'], ['ytd', 'pc', 'Year to date PRUcredit'], ['ytd', 'cases', 'Year to date cases'], ['mtd', 'api', 'Month to date API'], ['mtd', 'pc', 'Month to date PRUcredit']]
+        .map(([p, k, label]) => ({ label, rows: sum(p, k), total: total[p][k], ok: Math.abs(sum(p, k) - total[p][k]) < 0.05 }));
+    }
+    return res.status(200).json({ rows, total, check, unreadable });
+  }
+
   // A consultant adds, changes or removes one of their cases (the coach may do it for anyone)
   if (req.body.type === 'case') {
     const who = await resolveAuth(req, headers);

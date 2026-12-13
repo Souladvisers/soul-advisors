@@ -237,20 +237,27 @@
   function openUpload() {
     loadMembers().then(function () {
       var today = new Date().toISOString().slice(0, 10);
-      modal('<h2>Upload production report</h2><p class="sub">Copy the whole table from the company report and paste it here, or upload the exported file (CSV, or the .xls/.html the portal saves).</p>' +
+      modal('<h2>Upload production report</h2><p class="sub">Paste the table from the company report, paste or upload a screenshot of it, or upload the exported file (CSV, or the .xls/.html the portal saves).</p>' +
         '<div class="form-msg" id="pbMsg"></div>' +
         '<div class="field"><label>Figures as of</label><input type="date" id="pbAsOf" value="' + today + '"></div>' +
-        '<div class="field"><label>Paste the report</label><textarea id="pbPaste" style="min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:0.72rem" placeholder="19695 - Abdullah Arief   0.00   0.00 …"></textarea></div>' +
+        '<div class="field"><label>Paste the report</label><textarea id="pbPaste" style="min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:0.72rem" placeholder="Paste the table here, or paste a screenshot (copy the screenshot, click here, then Ctrl/Cmd+V)"></textarea></div>' +
         '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.8rem"><button class="btn btn-outline btn-small" id="pbRead">Read pasted report</button>' +
-          '<label class="btn btn-ghost btn-small" style="cursor:pointer">Upload file<input type="file" id="pbFile" accept=".csv,.txt,.xls,.htm,.html,.xlsx" style="display:none"></label></div>' +
+          '<label class="btn btn-ghost btn-small" style="cursor:pointer">Upload file<input type="file" id="pbFile" accept=".csv,.txt,.xls,.htm,.html,.xlsx,image/*" style="display:none"></label></div>' +
         '<div id="pbPreview"></div>' + reportsList(), true);
       $('pbRead').onclick = function () { preview($('pbPaste').value); };
       $('pbFile').onchange = function () {
         var f = this.files[0]; this.value = '';
         if (!f) return;
+        if (/^image\//.test(f.type)) { readScreenshot(f); return; }
         if (/\.xlsx$/i.test(f.name)) { msgBad('An .xlsx file can\'t be read here. Open it and copy the table into the box, or save it as CSV.'); return; }
         var fr = new FileReader(); fr.onload = function () { preview(fileToText(f.name, String(fr.result))); }; fr.readAsText(f);
       };
+      $('pbPaste').addEventListener('paste', function (e) {
+        var items = (e.clipboardData && e.clipboardData.items) || [];
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { e.preventDefault(); readScreenshot(items[i].getAsFile()); return; }
+        }
+      });
       document.querySelectorAll('[data-rm]').forEach(function (b) {
         b.onclick = function () { if (confirm('Remove the report as of ' + dateStr(b.dataset.rm) + '? Consultants will no longer see it.')) saveProduction({ removeAsOf: b.dataset.rm }, true); };
       });
@@ -263,8 +270,68 @@
       reps.slice(0, 8).map(function (r) { return '<div class="pb-rep"><span>' + esc(dateStr(r.asOf)) + ' · ' + r.count + ' consultants</span><button class="btn btn-ghost btn-small" data-rm="' + esc(r.asOf) + '">Remove</button></div>'; }).join('') + '</div>';
   }
   function msgBad(t) { var m = $('pbMsg'); m.className = 'form-msg error'; m.textContent = t; }
+  // ── screenshot: Claude reads the table on the server; the coach checks it before publishing ──
+  function loadImage(file) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () { ok(img); }; img.onerror = function () { bad(new Error('That image could not be opened.')); };
+      img.src = url;
+    });
+  }
+  // Vercel takes at most 4.5 MB per request: PNG when it fits, otherwise a good JPEG
+  function toPart(canvas, budget) {
+    var png = canvas.toDataURL('image/png');
+    if (png.length < budget) return { media_type: 'image/png', data: png.split(',')[1] };
+    var q = 0.92, jpg = canvas.toDataURL('image/jpeg', q);
+    while (jpg.length > budget && q > 0.5) { q -= 0.1; jpg = canvas.toDataURL('image/jpeg', q); }
+    return { media_type: 'image/jpeg', data: jpg.split(',')[1] };
+  }
+  // A wide report is split in two so the small numbers stay sharp; the name column is repeated on the second half
+  function slices(img) {
+    var W = img.naturalWidth, H = img.naturalHeight, out = [], budget = W <= 1600 ? 3800000 : 1900000;
+    function cut(pieces, scale) {
+      var w = pieces.reduce(function (t, p) { return t + p[1]; }, 0), c = document.createElement('canvas');
+      c.width = Math.round(w * scale); c.height = Math.round(H * scale);
+      var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
+      var x = 0; pieces.forEach(function (p) { g.drawImage(img, p[0], 0, p[1], H, x * scale, 0, p[1] * scale, H * scale); x += p[1]; });
+      return toPart(c, budget);
+    }
+    var scale = Math.min(1, 6000 / H);
+    if (W <= 1600) return [cut([[0, W]], scale)];
+    var nameW = Math.round(W * 0.16), half = Math.round(W * 0.5);
+    out.push(cut([[0, Math.min(W, Math.round(W * 0.56))]], scale));
+    out.push(cut([[0, nameW], [half, W - half]], scale));
+    return out;
+  }
+  function readScreenshot(file) {
+    if (!file) return;
+    var m = $('pbMsg'); m.className = 'form-msg success'; m.textContent = 'Reading the screenshot… this takes about half a minute.';
+    $('pbPreview').innerHTML = '';
+    loadImage(file).then(function (img) {
+      return fetch('/api/inventory', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() }, body: JSON.stringify({ type: 'readReport', images: slices(img) }) });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 413) throw new Error('The screenshot is too large. Take it a little smaller and try again.');
+        if (!r.ok) throw new Error(j.error || 'Could not read the screenshot.');
+        return j;
+      });
+    }).then(function (j) {
+      if (!j.rows || !j.rows.length) throw new Error('No consultants found in the screenshot. Make sure the names and both Month To Date and Year To Date are in it.');
+      preview(j.rows);
+      var note = '<b>Read from the screenshot.</b> Check the figures against the report before you publish.';
+      if (j.check) {
+        var bad = j.check.filter(function (c) { return !c.ok; });
+        note += bad.length
+          ? ' <span style="color:var(--red-tx)">These don\'t add up to the report\'s Total row: ' + bad.map(function (c) { return esc(c.label) + ' (rows ' + money(c.rows) + ' vs total ' + money(c.total) + ')'; }).join('; ') + '. Correct the screenshot or paste the table as text.</span>'
+          : ' <span style="color:var(--green-tx)">The rows add up to the report\'s Total row (API, PRUcredit and cases).</span>';
+      } else note += ' The Total row wasn\'t in the screenshot, so the figures couldn\'t be cross-checked.';
+      if (j.unreadable) note += ' <span style="color:var(--red-tx)">' + j.unreadable + ' number' + (j.unreadable === 1 ? ' was' : 's were') + ' unreadable and set to 0.</span>';
+      var m2 = $('pbMsg'); m2.className = 'form-msg'; m2.textContent = '';
+      $('pbPreview').insertAdjacentHTML('afterbegin', '<div class="pb-note" style="margin-bottom:0.6rem">' + note + '</div>');
+    }).catch(function (e) { msgBad(e.message); });
+  }
   function preview(text) {
-    var rows = parseProduction(text);
+    var rows = Array.isArray(text) ? text : parseProduction(text);
     if (!rows.length) { msgBad('Couldn\'t find any consultants. Copy from the first "FC number - name" line down to the Total row, with all the columns.'); return; }
     $('pbMsg').className = 'form-msg'; $('pbMsg').textContent = '';
     pending = rows.map(function (r) { return Object.assign(r, { subdomain: matchMember(r.name, r.fc) }); });
