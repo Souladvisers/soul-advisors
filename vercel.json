@@ -1,5 +1,8 @@
 {
   "outputDirectory": "public",
+  "functions": {
+    "api/inventory.js": { "includeFiles": "content/playbooks/**" }
+  },
   "headers": [
     {
       "source": "/",

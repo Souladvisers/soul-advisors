@@ -1,5 +1,6 @@
 import { resolveAuth, tokenFrom, openFromRepo, sealForRepo } from './_auth.js';
 import { MODULES, PASS_MARK, moduleById, testFor, grade } from './_learning.js';
+import { readFile } from 'fs/promises';
 const FILE_PATH = 'private/inventory-data.json';  // not served; encrypted when AUTH_SECRET is set
 const MEMBERS_PATH = 'public/data.json';
 // Team production report uploaded by the coach (API, PRUcredit, lives/cases, month and year to date)
@@ -194,6 +195,23 @@ export default async function handler(req, res) {
 
   const headers = githubHeaders();
   if (!headers) return res.status(500).json({ error: 'Server not configured. Add GITHUB_TOKEN in Vercel settings.' });
+
+  // Playbook content: sent only to a signed-in member (the public pages are empty shells)
+  if (req.method === 'GET' && req.query.view === 'playbook') {
+    const who = await resolveAuth(req, headers);
+    if (!who) return res.status(401).json({ error: 'Please sign in first' });
+    const id = String(req.query.id || '');
+    if (!moduleById(id)) return res.status(404).json({ error: 'No such playbook' });
+    try {
+      const html = await readFile(new URL(`../content/playbooks/${id}.html`, import.meta.url), 'utf8');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Robots-Tag', 'noindex');
+      return res.status(200).send(html);
+    } catch (e) {
+      return res.status(500).json({ error: 'Playbook not found on the server' });
+    }
+  }
 
   // eLearning pages: the signed-in person's progress (and the whole team's for the coach), or a test
   if (req.method === 'GET' && (req.query.view === 'learning' || req.query.view === 'test')) {
