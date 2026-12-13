@@ -873,7 +873,12 @@ async function init() {
   const host = window.location.hostname;
   const parts = host.split('.');
   const params = new URLSearchParams(window.location.search);
-  let sub = params.get('sub') || (parts.length >= 3 ? parts[0] : '');
+  // A subdomain (arief.example.com) opens that consultant's page. The site's own
+  // host (soul-advisors.vercel.app, www., preview links) is not a consultant, so
+  // the first label only counts when it matches a member; otherwise show the team page.
+  const hostSub = parts.length >= 3 ? parts[0].toLowerCase() : '';
+  let sub = params.get('sub') ||
+    (hostSub && CONFIG.members.some(m => (m.subdomain || '').toLowerCase() === hostSub) ? hostSub : '');
   const view = params.get('view');
 
   document.getElementById('loading').classList.add('hidden');
