@@ -257,6 +257,12 @@
         } else items.push('RP is there for <b>' + esc(next[0]) + '</b>; PRUcredit still needs ' + k(next[2] - y.pc) + '.');
       }
     }
+    var lrn = state.resp.learning ? (state.resp.learning[sub] || []) : null;
+    if (lrn) {
+      var failed = lrn.filter(function (m) { return !m.passedAt && m.attempts; });
+      if (failed.length) items.push('eLearning: ' + failed.map(function (m) { return esc(m.short) + ' test not passed yet (best ' + m.best + '/' + m.total + ')'; }).join('; ') + '. Ask what they found hard and agree a date to retake it.');
+      else if (!lrn.some(function (m) { return m.passedAt; })) items.push('eLearning: no module passed yet. Agree which playbook to finish and test before the next check-in.');
+    }
     if (s.open < 5) items.push('Only ' + s.open + ' open case' + (s.open === 1 ? '' : 's') + '. Agree how many new appointments to set this week.');
     else if (!s.by.lead.n && !s.by.appt.n) items.push('No prospects or appointments in the early stages. Plan where next month\'s cases come from.');
     items.push('Agree one action and the next check-in date.');
@@ -279,6 +285,14 @@
         (pr.rank ? '<span>' + ordinal(pr.rank.api) + ' on RP of ' + state.resp.production.count + '</span>' : '') + '</div>';
     } else if (state.resp.production && !state.resp.production.empty && !state.resp.production.locked) {
       html += '<div class="pp-prodline"><span>Not linked to a line in the production report yet. Link them when you next upload it.</span></div>';
+    }
+    var lr = state.resp.learning ? state.resp.learning[sub] : null;
+    if (state.resp.learning) {
+      var passed = (lr || []).filter(function (m) { return m.passedAt; });
+      var todo = (lr || []).filter(function (m) { return !m.passedAt; });
+      html += '<div class="pp-learn"><span>eLearning</span><b>' + passed.length + ' of 4 modules passed</b>' +
+        (passed.length ? '<span class="pb-dim">' + passed.map(function (m) { return esc(m.short) + ' ' + m.best + '/' + m.total; }).join(' · ') + '</span>' : '') +
+        (lr && todo.length ? '<span class="pb-dim">Not yet: ' + todo.map(function (m) { return esc(m.short) + (m.attempts ? ' (best ' + m.best + '/' + m.total + ')' : m.read ? ' (' + m.read + '/' + m.sections + ' read)' : ''); }).join(', ') + '</span>' : !lr ? '<span class="pb-dim">Not started</span>' : '') + '</div>';
     }
     html += '<div class="pp-sec"><div class="pp-sh">Agenda for today</div><ol class="pp-agenda">' + items.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol></div>';
     html += '<div class="pp-sec"><div class="pp-sh">Their cases <button class="btn btn-outline btn-small pp-noprint" data-pa="add" data-sub="' + esc(sub) + '">+ Add case</button></div>' + caseList(list, sub) + '</div>';
@@ -438,6 +452,7 @@
     '.pp-red{color:var(--red-tx);font-weight:600}.pp-amber{color:var(--amber-tx);font-weight:600}.pp-small{font-size:0.78rem}.pp-empty{font-size:0.85rem;color:var(--muted);padding:1.2rem;text-align:center;border:1px dashed var(--border);border-radius:var(--radius)}' +
     '.modal.pp-xwide{max-width:1040px;width:96vw;max-height:92vh;overflow:auto}.pp-oh{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}' +
     '.pp-prodline{display:flex;flex-wrap:wrap;gap:0.3rem 1rem;align-items:baseline;background:linear-gradient(135deg,#1C1A17,#2C2318);color:rgba(255,255,255,0.65);border-radius:var(--radius);padding:0.7rem 1rem;font-size:0.78rem;margin-bottom:1rem}.pp-prodline b{color:var(--accent-light);font-family:Lora,serif;font-size:0.95rem}' +
+    '.pp-learn{display:flex;flex-wrap:wrap;gap:0.3rem 1rem;align-items:baseline;border:1px solid var(--border);border-radius:var(--radius);padding:0.55rem 1rem;font-size:0.8rem;margin-bottom:0.6rem}.pp-learn>span:first-child{font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}' +
     '.pp-sec{margin-top:1.1rem}.pp-sh{font-family:Lora,serif;font-weight:600;font-size:0.98rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.6rem}' +
     '.pp-agenda{padding-left:1.3rem;font-size:0.84rem;display:grid;gap:0.35rem}.pp-agenda b{color:var(--dark)}' +
     '.pp-link{background:none;border:none;color:var(--accent-dark);font:inherit;font-size:0.66rem;text-decoration:underline;cursor:pointer;margin-left:6px;text-transform:none;letter-spacing:0}' +

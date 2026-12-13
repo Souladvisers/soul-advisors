@@ -1,4 +1,5 @@
 import { resolveAuth, tokenFrom, openFromRepo, sealForRepo } from './_auth.js';
+import { MODULES, PASS_MARK, moduleById, testFor, grade } from './_learning.js';
 const FILE_PATH = 'private/inventory-data.json';  // not served; encrypted when AUTH_SECRET is set
 const MEMBERS_PATH = 'public/data.json';
 // Team production report uploaded by the coach (API, PRUcredit, lives/cases, month and year to date)
@@ -8,6 +9,8 @@ const KEEP_REPORTS = 26;
 const PIPE_PATH = 'private/pipeline-data.json';  // not served; encrypted when AUTH_SECRET is set
 const STAGES = ['lead', 'appt', 'factfind', 'proposal', 'submitted', 'pending', 'issued', 'lost'];
 const MAX_CASES = 3000;
+// eLearning progress: sections read and test results per consultant
+const LEARN_PATH = 'private/learning-data.json';  // not served; encrypted when AUTH_SECRET is set
 
 function githubHeaders() {
   const TOKEN = process.env.GITHUB_TOKEN;
@@ -101,9 +104,10 @@ async function updateFile(path, headers, mutate, message) {
     const data = file ? file.data : {};
     const result = mutate(data);
     if (result && result.error) return result;
+    if (result && result.unchanged) return result;  // nothing new: no save
     const saveRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`, {
       method: 'PUT', headers,
-      body: JSON.stringify({ message: message(result), content: sealForRepo(path, data), ...(file ? { sha: file.sha } : {}) }),
+      body: JSON.stringify({ message: typeof message === 'function' ? message(result) : message, content: sealForRepo(path, data), ...(file ? { sha: file.sha } : {}) }),
     });
     if (saveRes.ok) return result || {};
     if (saveRes.status !== 409 && saveRes.status !== 422) {
@@ -112,6 +116,25 @@ async function updateFile(path, headers, mutate, message) {
     }
   }
   return { error: 'Someone else saved at the same moment. Please try again.', status: 409 };
+}
+
+
+// One person's eLearning record, as their pages and the coach see it
+function learningSummary(rec) {
+  rec = rec || {};
+  const mods = rec.modules || {};
+  return MODULES.map((m) => {
+    const r = mods[m.id] || {};
+    const read = (r.read || []).filter((x) => m.sections.includes(x));
+    const tests = r.tests || [];
+    const best = tests.reduce((b, t) => (t.score > b ? t.score : b), -1);
+    return {
+      id: m.id, title: m.title, short: m.short, path: m.path,
+      sections: m.sections.length, read: read.length, readIds: read,
+      attempts: tests.length, best: best < 0 ? null : best, total: m.questions.length,
+      passedAt: r.passedAt || null, lastAt: r.lastAt || null,
+    };
+  });
 }
 
 // What a signed-in person may see of the production report.
@@ -172,6 +195,24 @@ export default async function handler(req, res) {
   const headers = githubHeaders();
   if (!headers) return res.status(500).json({ error: 'Server not configured. Add GITHUB_TOKEN in Vercel settings.' });
 
+  // eLearning pages: the signed-in person's progress (and the whole team's for the coach), or a test
+  if (req.method === 'GET' && (req.query.view === 'learning' || req.query.view === 'test')) {
+    const who = await resolveAuth(req, headers);
+    if (!who) return res.status(401).json({ error: 'Please sign in first' });
+    if (req.query.view === 'test') {
+      const t = testFor(String(req.query.module || ''));
+      if (!t) return res.status(404).json({ error: 'No such module' });
+      return res.status(200).json(t);
+    }
+    const file = await fetchGithubFile(LEARN_PATH, headers);
+    const people = (file && file.data.people) || {};
+    const out = { me: who.sub, isAdmin: who.admin === true, passMark: PASS_MARK, mine: learningSummary(people[who.sub]) };
+    if (who.admin === true) {
+      out.team = Object.keys(people).map((sub) => ({ sub, lastAt: people[sub].lastAt || null, modules: learningSummary(people[sub]).map(({ readIds, ...x }) => x) }));
+    }
+    return res.status(200).json(out);
+  }
+
   if (req.method === 'GET') {
     const inventory = await fetchGithubFile(FILE_PATH, headers);
     if (!inventory) return res.status(500).json({ error: 'Could not read inventory data' });
@@ -184,6 +225,12 @@ export default async function handler(req, res) {
       production = productionView(prod ? prod.data : null, who);
     }
     // Case list: the coach sees every consultant's cases, a consultant only their own
+    let learning = null;
+    if (isAdmin) {
+      const lf = await fetchGithubFile(LEARN_PATH, headers);
+      const people = (lf && lf.data.people) || {};
+      learning = Object.fromEntries(Object.keys(people).map((sub) => [sub, learningSummary(people[sub]).map(({ readIds, ...x }) => x)]));
+    }
     let pipeline = null;
     if (who) {
       const pipe = await fetchGithubFile(PIPE_PATH, headers);
@@ -204,7 +251,7 @@ export default async function handler(req, res) {
         const { coachingLog, ...rest } = a;
         return rest;
       });
-    return res.status(200).json({ agents, isAdmin, production, pipeline, signedIn: !!who, me: who ? who.sub : null });
+    return res.status(200).json({ agents, isAdmin, production, pipeline, learning, signedIn: !!who, me: who ? who.sub : null });
   }
 
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -240,6 +287,46 @@ export default async function handler(req, res) {
       return res.status(500).json({ error: 'Failed to save the report', details: err.message });
     }
     return res.status(200).json({ success: true });
+  }
+
+  // eLearning: a consultant's pages report sections read, or submit a test to be marked
+  if (req.body.type === 'learning') {
+    const who = await resolveAuth(req, headers);
+    if (!who || !who.sub) return res.status(401).json({ error: 'Please sign in first' });
+    const m = moduleById(String(req.body.module || ''));
+    if (!m) return res.status(404).json({ error: 'No such module' });
+    const now = new Date().toISOString();
+    if (req.body.action === 'read') {
+      const ids = Array.isArray(req.body.sections) ? req.body.sections.filter((x) => m.sections.includes(x)) : [];
+      if (!ids.length) return res.status(400).json({ error: 'No sections' });
+      const r = await updateFile(LEARN_PATH, headers, (d) => {
+        d.people = d.people || {};
+        const p = (d.people[who.sub] = d.people[who.sub] || { modules: {} });
+        const mod = (p.modules[m.id] = p.modules[m.id] || { read: [], tests: [] });
+        const before = mod.read.length;
+        mod.read = Array.from(new Set([...mod.read, ...ids]));
+        if (mod.read.length === before) return { unchanged: true };
+        mod.lastAt = now; p.lastAt = now;
+        return { read: mod.read.length };
+      }, (x) => `Learning: ${who.sub} read ${m.id} (${x.read})`);
+      if (r.error) return res.status(r.status || 500).json({ error: r.error });
+      return res.status(200).json({ success: true });
+    }
+    if (req.body.action === 'test') {
+      const g = grade(m.id, req.body.answers || {});
+      const r = await updateFile(LEARN_PATH, headers, (d) => {
+        d.people = d.people || {};
+        const p = (d.people[who.sub] = d.people[who.sub] || { modules: {} });
+        const mod = (p.modules[m.id] = p.modules[m.id] || { read: [], tests: [] });
+        mod.tests = [...(mod.tests || []), { score: g.score, total: g.total, at: now }].slice(-20);
+        if (g.passed && !mod.passedAt) mod.passedAt = now;
+        mod.lastAt = now; p.lastAt = now;
+        return {};
+      }, `Learning: ${who.sub} test ${m.id} ${g.score}/${g.total}`);
+      if (r.error) return res.status(r.status || 500).json({ error: r.error });
+      return res.status(200).json(g);
+    }
+    return res.status(400).json({ error: 'Unknown action' });
   }
 
   // Coach uploads a screenshot of the report: Claude reads the table, the coach checks it before publishing
