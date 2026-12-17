@@ -8,14 +8,14 @@
     "distributionFunds": 19,
     "totalAumSGD_M": 14379.6,
     "totalAumUSD_M": 70.9,
-    "avgReturn1Y": 0.0109,
+    "avgReturn1Y": 0.0077,
     "currency": "SGD",
     "priceDate": "15-Dec-2026",
     "pricesLive": true,
     "dividendScrapeDate": "2026-07-11T17:01:18Z",
     "priceSource": "prudential.com.sg fund pages",
     "returnsDate": "15-Dec-2026",
-    "detailsUpdated": "2026-12-16"
+    "detailsUpdated": "2026-12-17"
   },
   "funds": [
     {
@@ -29,14 +29,14 @@
       "aum": 36.7,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0085,
-        "3m": 0.0039,
-        "6m": -0.0256,
-        "1y": 0.0609,
-        "3y": 0.0895,
-        "5y": 0.0353,
+        "1m": -0.0107,
+        "3m": -0.006,
+        "6m": -0.0342,
+        "1y": 0.0584,
+        "3y": 0.0869,
+        "5y": 0.0329,
         "10y": null,
-        "si": 0.0328
+        "si": 0.0314
       },
       "launchDate": "21 October 2021",
       "benchmark": null,
@@ -59,18 +59,18 @@
         "2025": 0.1248
       },
       "offerBid": {
-        "1m": -0.0581,
+        "1m": -0.0602,
         "3m": null,
-        "6m": -0.0743,
-        "1y": 0.0079,
-        "3y": 0.071,
-        "5y": 0.0248,
+        "6m": -0.0825,
+        "1y": 0.0054,
+        "3y": 0.0684,
+        "5y": 0.0223,
         "10y": null,
-        "si": 0.0225
+        "si": 0.0211
       },
       "dividends": [],
-      "bidPrice": 1.1202,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.1125,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -84,14 +84,14 @@
       "aum": 3.0,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0102,
-        "3m": 0.0216,
-        "6m": -0.0082,
-        "1y": -0.0018,
-        "3y": 0.0294,
-        "5y": 0.0056,
+        "1m": 0.01,
+        "3m": 0.0185,
+        "6m": -0.0095,
+        "1y": -0.0023,
+        "3y": 0.0292,
+        "5y": 0.0052,
         "10y": null,
-        "si": 0.0056
+        "si": 0.0055
       },
       "launchDate": "21 October 2021",
       "benchmark": null,
@@ -114,18 +114,18 @@
         "2025": 0.0531
       },
       "offerBid": {
-        "1m": -0.0403,
+        "1m": -0.0405,
         "3m": null,
-        "6m": -0.0578,
-        "1y": -0.0517,
-        "3y": 0.012,
-        "5y": -0.0047,
+        "6m": -0.0591,
+        "1y": -0.0522,
+        "3y": 0.0117,
+        "5y": -0.0051,
         "10y": null,
-        "si": -0.0044
+        "si": -0.0046
       },
       "dividends": [],
-      "bidPrice": 0.9775,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9768,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -139,14 +139,14 @@
       "aum": 29.0,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0171,
-        "3m": -0.0184,
-        "6m": -0.0503,
-        "1y": 0.0812,
-        "3y": 0.1104,
-        "5y": 0.0384,
+        "1m": -0.0185,
+        "3m": -0.0308,
+        "6m": -0.062,
+        "1y": 0.0786,
+        "3y": 0.1068,
+        "5y": 0.035,
         "10y": null,
-        "si": 0.0344
+        "si": 0.0325
       },
       "launchDate": "21 October 2021",
       "benchmark": null,
@@ -169,18 +169,18 @@
         "2025": 0.1606
       },
       "offerBid": {
-        "1m": -0.0663,
+        "1m": -0.0676,
         "3m": null,
-        "6m": -0.0977,
-        "1y": 0.0271,
-        "3y": 0.0916,
-        "5y": 0.0278,
+        "6m": -0.109,
+        "1y": 0.0246,
+        "3y": 0.088,
+        "5y": 0.0244,
         "10y": null,
-        "si": 0.0241
+        "si": 0.0222
       },
       "dividends": [],
-      "bidPrice": 1.1294,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.1188,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -194,14 +194,14 @@
       "aum": 10.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0005,
-        "3m": 0.0248,
-        "6m": -0.0021,
-        "1y": 0.0424,
-        "3y": 0.0649,
-        "5y": 0.0289,
+        "1m": -0.0034,
+        "3m": 0.0175,
+        "6m": -0.0075,
+        "1y": 0.0391,
+        "3y": 0.0633,
+        "5y": 0.0272,
         "10y": null,
-        "si": 0.028
+        "si": 0.0271
       },
       "launchDate": "21 October 2021",
       "benchmark": null,
@@ -224,18 +224,18 @@
         "2025": 0.0795
       },
       "offerBid": {
-        "1m": -0.0505,
+        "1m": -0.0532,
         "3m": null,
-        "6m": -0.052,
-        "1y": -0.0097,
-        "3y": 0.0468,
-        "5y": 0.0184,
+        "6m": -0.0571,
+        "1y": -0.0129,
+        "3y": 0.0453,
+        "5y": 0.0167,
         "10y": null,
-        "si": 0.0178
+        "si": 0.0169
       },
       "dividends": [],
-      "bidPrice": 1.0943,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.0895,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -249,14 +249,14 @@
       "aum": null,
       "aumCurrency": null,
       "performance": {
-        "1m": -0.03,
-        "3m": -0.0528,
-        "6m": -0.0715,
-        "1y": 0.0213,
-        "3y": 0.0807,
-        "5y": 0.0286,
-        "10y": 0.0516,
-        "si": 0.0392
+        "1m": -0.0282,
+        "3m": -0.0604,
+        "6m": -0.081,
+        "1y": 0.0197,
+        "3y": 0.0781,
+        "5y": 0.0261,
+        "10y": 0.0505,
+        "si": 0.0389
       },
       "launchDate": "19 April 2005",
       "benchmark": "S$), Barclays Capital Global Aggregate Index - Credit Component (hedged to S$), JACI Investment Grade Index (hedged to S$)**",
@@ -279,18 +279,18 @@
         "2025": 0.1182
       },
       "offerBid": {
-        "1m": -0.0785,
+        "1m": -0.0767,
         "3m": null,
-        "6m": -0.1179,
-        "1y": -0.0297,
-        "3y": 0.0624,
-        "5y": 0.0181,
-        "10y": 0.0462,
-        "si": 0.0367
+        "6m": -0.127,
+        "1y": -0.0313,
+        "3y": 0.0599,
+        "5y": 0.0157,
+        "10y": 0.0452,
+        "si": 0.0364
       },
       "dividends": [],
-      "bidPrice": 2.1754,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.1601,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -304,14 +304,14 @@
       "aum": 137.0,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0428,
-        "3m": -0.0189,
-        "6m": -0.0322,
-        "1y": 0.02,
-        "3y": 0.0548,
-        "5y": 0.0446,
-        "10y": 0.0512,
-        "si": 0.0541
+        "1m": -0.0529,
+        "3m": -0.0298,
+        "6m": -0.0439,
+        "1y": 0.0107,
+        "3y": 0.0503,
+        "5y": 0.038,
+        "10y": 0.0504,
+        "si": 0.0535
       },
       "launchDate": "19 April 2005",
       "benchmark": "S&P 500 (Net) Index (SGD) S&P 500 (Net) Index (USD)",
@@ -334,18 +334,18 @@
         "2025": 0.0316
       },
       "offerBid": {
-        "1m": -0.0906,
+        "1m": -0.1002,
         "3m": null,
-        "6m": -0.0806,
-        "1y": -0.031,
-        "3y": 0.0369,
-        "5y": 0.0339,
-        "10y": 0.0458,
-        "si": 0.0516
+        "6m": -0.0917,
+        "1y": -0.0399,
+        "3y": 0.0324,
+        "5y": 0.0274,
+        "10y": 0.045,
+        "si": 0.051
       },
       "dividends": [],
-      "bidPrice": 2.9581,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.9207,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -359,14 +359,14 @@
       "aum": 0.5,
       "aumCurrency": "USD",
       "performance": {
-        "1m": -0.051,
-        "3m": -0.0386,
-        "6m": -0.0445,
-        "1y": 0.0107,
-        "3y": 0.0638,
+        "1m": -0.061,
+        "3m": -0.0491,
+        "6m": -0.0569,
+        "1y": 0.0003,
+        "3y": 0.0591,
         "5y": null,
         "10y": null,
-        "si": 0.0604
+        "si": 0.056
       },
       "launchDate": "19 April 2005",
       "benchmark": "S&P 500 (Net) Index (SGD) S&P 500 (Net) Index (USD)",
@@ -389,14 +389,14 @@
         "2025": 0.1018
       },
       "offerBid": {
-        "1m": -0.107,
+        "1m": -0.1164,
         "3m": null,
-        "6m": -0.1008,
-        "1y": -0.0492,
-        "3y": 0.0428,
+        "6m": -0.1126,
+        "1y": -0.059,
+        "3y": 0.0382,
         "5y": null,
         "10y": null,
-        "si": 0.0406
+        "si": 0.0362
       },
       "dividends": [],
       "bidPrice": 1.1881,
@@ -414,14 +414,14 @@
       "aum": 739.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0188,
-        "3m": -0.0471,
-        "6m": -0.0916,
-        "1y": 0.0593,
-        "3y": 0.0902,
-        "5y": 0.02,
-        "10y": 0.0274,
-        "si": 0.0432
+        "1m": -0.0186,
+        "3m": -0.0597,
+        "6m": -0.105,
+        "1y": 0.0539,
+        "3y": 0.0864,
+        "5y": 0.0173,
+        "10y": 0.0261,
+        "si": 0.0427
       },
       "launchDate": "13 January 2003",
       "benchmark": "Customised benchmark#** ",
@@ -444,18 +444,18 @@
         "2025": 0.1287
       },
       "offerBid": {
-        "1m": -0.0679,
+        "1m": -0.0677,
         "3m": null,
-        "6m": -0.137,
-        "1y": 0.0064,
-        "3y": 0.0717,
-        "5y": 0.0096,
-        "10y": 0.0221,
-        "si": 0.0409
+        "6m": -0.1498,
+        "1y": 0.0012,
+        "3y": 0.0679,
+        "5y": 0.0069,
+        "10y": 0.0209,
+        "si": 0.0405
       },
       "dividends": [],
-      "bidPrice": 2.5972,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.5703,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -469,14 +469,14 @@
       "aum": 964.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0623,
-        "3m": -0.1265,
-        "6m": -0.1794,
-        "1y": 0.1083,
-        "3y": 0.1665,
-        "5y": 0.0612,
-        "10y": 0.0475,
-        "si": 0.0398
+        "1m": -0.0525,
+        "3m": -0.1441,
+        "6m": -0.1955,
+        "1y": 0.1084,
+        "3y": 0.1609,
+        "5y": 0.0569,
+        "10y": 0.0459,
+        "si": 0.0393
       },
       "launchDate": "01 October 1995",
       "benchmark": "MSCI AC Asia Pacific ex-Japan Index",
@@ -499,18 +499,18 @@
         "2025": 0.268
       },
       "offerBid": {
-        "1m": -0.1091,
+        "1m": -0.0998,
         "3m": null,
-        "6m": -0.2204,
-        "1y": 0.0529,
-        "3y": 0.1468,
-        "5y": 0.0504,
-        "10y": 0.0422,
-        "si": 0.038
+        "6m": -0.2357,
+        "1y": 0.053,
+        "3y": 0.1412,
+        "5y": 0.0461,
+        "10y": 0.0406,
+        "si": 0.0376
       },
       "dividends": [],
-      "bidPrice": 3.1964,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 3.1514,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -524,14 +524,14 @@
       "aum": 5.7,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0062,
-        "3m": 0.0091,
-        "6m": 0.0002,
-        "1y": -0.0524,
-        "3y": 0.0022,
-        "5y": -0.0097,
+        "1m": 0.0041,
+        "3m": 0.0069,
+        "6m": -0.004,
+        "1y": -0.0546,
+        "3y": 0.0012,
+        "5y": -0.0107,
         "10y": null,
-        "si": -0.021
+        "si": -0.0214
       },
       "launchDate": "19 January 2021",
       "benchmark": "iBoxx ALBI ex-China Onshore ex-China Offshore ex-Taiwan Net of Tax Custom (SGD Hedged)",
@@ -554,14 +554,14 @@
         "2025": 0.052
       },
       "offerBid": {
-        "1m": -0.0441,
+        "1m": -0.0462,
         "3m": null,
-        "6m": -0.0497,
-        "1y": -0.0998,
-        "3y": -0.0149,
-        "5y": -0.0198,
+        "6m": -0.0538,
+        "1y": -0.1019,
+        "3y": -0.0157,
+        "5y": -0.0208,
         "10y": null,
-        "si": -0.0295
+        "si": -0.0299
       },
       "dividends": [
         {
@@ -613,8 +613,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.8389,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8366,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -628,14 +628,14 @@
       "aum": 5.7,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0062,
-        "3m": 0.0091,
-        "6m": 0.0002,
-        "1y": -0.0524,
-        "3y": 0.0022,
-        "5y": -0.0097,
+        "1m": 0.0041,
+        "3m": 0.0069,
+        "6m": -0.004,
+        "1y": -0.0546,
+        "3y": 0.0012,
+        "5y": -0.0107,
         "10y": null,
-        "si": -0.021
+        "si": -0.0214
       },
       "launchDate": "19 January 2021",
       "benchmark": "iBoxx ALBI ex-China Onshore ex-China Offshore ex-Taiwan Net of Tax Custom (SGD Hedged)",
@@ -658,14 +658,14 @@
         "2025": 0.0529
       },
       "offerBid": {
-        "1m": -0.0441,
+        "1m": -0.0462,
         "3m": null,
-        "6m": -0.0497,
-        "1y": -0.0998,
-        "3y": -0.0149,
-        "5y": -0.0198,
+        "6m": -0.0538,
+        "1y": -0.1019,
+        "3y": -0.0157,
+        "5y": -0.0208,
         "10y": null,
-        "si": -0.0295
+        "si": -0.0299
       },
       "dividends": [
         {
@@ -861,8 +861,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.6565,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.6547,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-fixed-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:47Z",
       "calendarCheckedYear": 2025
@@ -878,14 +878,14 @@
       "aum": 350.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0248,
-        "3m": -0.0609,
-        "6m": -0.1042,
-        "1y": 0.03,
-        "3y": 0.0732,
-        "5y": 0.0106,
-        "10y": 0.0424,
-        "si": 0.0438
+        "1m": -0.0213,
+        "3m": -0.0729,
+        "6m": -0.1157,
+        "1y": 0.0256,
+        "3y": 0.0695,
+        "5y": 0.0085,
+        "10y": 0.0414,
+        "si": 0.043
       },
       "launchDate": "6 August 2013",
       "benchmark": "(CPF-OA Interest Rate + 1% p.a)** CPFIS Risk Classification of Investment-linked Insurance",
@@ -908,14 +908,14 @@
         "2025": 0.1328
       },
       "offerBid": {
-        "1m": -0.0736,
+        "1m": -0.0703,
         "3m": null,
-        "6m": -0.149,
-        "1y": -0.0215,
-        "3y": 0.055,
-        "5y": 0.0002,
-        "10y": 0.0371,
-        "si": 0.0398
+        "6m": -0.1599,
+        "1y": -0.0257,
+        "3y": 0.0514,
+        "5y": -0.0018,
+        "10y": 0.036,
+        "si": 0.039
       },
       "dividends": [
         {
@@ -967,8 +967,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.6783,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.6615,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -982,14 +982,14 @@
       "aum": 350.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0248,
-        "3m": -0.0609,
-        "6m": -0.1042,
-        "1y": 0.03,
-        "3y": 0.0732,
-        "5y": 0.0106,
-        "10y": 0.0424,
-        "si": 0.0438
+        "1m": -0.0213,
+        "3m": -0.0729,
+        "6m": -0.1157,
+        "1y": 0.0256,
+        "3y": 0.0695,
+        "5y": 0.0085,
+        "10y": 0.0414,
+        "si": 0.043
       },
       "launchDate": "6 August 2013",
       "benchmark": "(CPF-OA Interest Rate + 1% p.a)** CPFIS Risk Classification of Investment-linked Insurance",
@@ -1012,14 +1012,14 @@
         "2025": 0.1316
       },
       "offerBid": {
-        "1m": -0.0736,
+        "1m": -0.0703,
         "3m": null,
-        "6m": -0.149,
-        "1y": -0.0215,
-        "3y": 0.055,
-        "5y": 0.0002,
-        "10y": 0.0371,
-        "si": 0.0398
+        "6m": -0.1599,
+        "1y": -0.0257,
+        "3y": 0.0514,
+        "5y": -0.0018,
+        "10y": 0.036,
+        "si": 0.039
       },
       "dividends": [
         {
@@ -1239,8 +1239,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.0928,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.0818,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-income-and-growth-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:49Z",
       "calendarCheckedYear": 2025
@@ -1256,14 +1256,14 @@
       "aum": 0.4,
       "aumCurrency": "USD",
       "performance": {
-        "1m": -0.0287,
-        "3m": -0.0685,
-        "6m": -0.1053,
-        "1y": 0.0384,
-        "3y": 0.0804,
+        "1m": -0.0252,
+        "3m": -0.0806,
+        "6m": -0.1169,
+        "1y": 0.0335,
+        "3y": 0.0766,
         "5y": null,
         "10y": null,
-        "si": 0.0761
+        "si": 0.0724
       },
       "launchDate": "6 August 2013",
       "benchmark": "(CPF-OA Interest Rate + 1% p.a)** CPFIS Risk Classification of Investment-linked Insurance",
@@ -1286,14 +1286,14 @@
         "2025": 0.1735
       },
       "offerBid": {
-        "1m": -0.0833,
+        "1m": -0.0801,
         "3m": null,
-        "6m": -0.1556,
-        "1y": -0.0219,
-        "3y": 0.059,
+        "6m": -0.1665,
+        "1y": -0.0264,
+        "3y": 0.0553,
         "5y": null,
         "10y": null,
-        "si": 0.0559
+        "si": 0.0523
       },
       "dividends": [
         {
@@ -1360,14 +1360,14 @@
       "aum": 102.9,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0592,
-        "3m": -0.1368,
-        "6m": -0.189,
-        "1y": 0.0872,
-        "3y": 0.1554,
-        "5y": 0.0535,
-        "10y": 0.0417,
-        "si": 0.0541
+        "1m": -0.0591,
+        "3m": -0.1586,
+        "6m": -0.2132,
+        "1y": 0.0721,
+        "3y": 0.1468,
+        "5y": 0.0462,
+        "10y": 0.0394,
+        "si": 0.0528
       },
       "launchDate": "2 April 2009",
       "benchmark": "MSCI AC Asia Pacific ex-Japan Index ",
@@ -1390,14 +1390,14 @@
         "2025": 0.2654
       },
       "offerBid": {
-        "1m": -0.1063,
+        "1m": -0.1061,
         "3m": null,
-        "6m": -0.2295,
-        "1y": 0.0329,
-        "3y": 0.1358,
-        "5y": 0.0427,
-        "10y": 0.0364,
-        "si": 0.0511
+        "6m": -0.2525,
+        "1y": 0.0185,
+        "3y": 0.1273,
+        "5y": 0.0355,
+        "10y": 0.0341,
+        "si": 0.0497
       },
       "dividends": [
         {
@@ -1689,8 +1689,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.1099,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.0856,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-income-fund",
       "lastDividendScrape": "2026-07-11T17:00:51Z",
       "calendarCheckedYear": 2025
@@ -1706,14 +1706,14 @@
       "aum": null,
       "aumCurrency": null,
       "performance": {
-        "1m": -0.0371,
-        "3m": -0.0993,
-        "6m": -0.1213,
+        "1m": -0.0381,
+        "3m": -0.1112,
+        "6m": -0.135,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0434
+        "si": -0.0561
       },
       "launchDate": null,
       "benchmark": null,
@@ -1736,18 +1736,18 @@
         "2025": null
       },
       "offerBid": {
-        "1m": -0.0371,
+        "1m": -0.0381,
         "3m": null,
-        "6m": -0.1213,
+        "6m": -0.135,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0434
+        "si": -0.0561
       },
       "dividends": [],
-      "bidPrice": 0.9088,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8967,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -1761,14 +1761,14 @@
       "aum": 23.3,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0143,
-        "3m": -0.0662,
-        "6m": -0.1021,
-        "1y": 0.0362,
-        "3y": 0.0898,
-        "5y": 0.0164,
+        "1m": -0.0098,
+        "3m": -0.0747,
+        "6m": -0.1143,
+        "1y": 0.0389,
+        "3y": 0.0878,
+        "5y": 0.0142,
         "10y": null,
-        "si": 0.0093
+        "si": 0.0084
       },
       "launchDate": "19 January 2021",
       "benchmark": null,
@@ -1791,14 +1791,14 @@
         "2025": 0.1471
       },
       "offerBid": {
-        "1m": -0.0636,
+        "1m": -0.0594,
         "3m": null,
-        "6m": -0.147,
-        "1y": -0.0156,
-        "3y": 0.0713,
-        "5y": 0.006,
+        "6m": -0.1586,
+        "1y": -0.013,
+        "3y": 0.0694,
+        "5y": 0.0039,
         "10y": null,
-        "si": 0.0005
+        "si": -0.0004
       },
       "dividends": [
         {
@@ -1898,8 +1898,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.003,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9977,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -1913,14 +1913,14 @@
       "aum": 23.3,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0143,
-        "3m": -0.0662,
-        "6m": -0.1021,
-        "1y": 0.0362,
-        "3y": 0.0898,
-        "5y": 0.0164,
+        "1m": -0.0098,
+        "3m": -0.0747,
+        "6m": -0.1143,
+        "1y": 0.0389,
+        "3y": 0.0878,
+        "5y": 0.0142,
         "10y": null,
-        "si": 0.0093
+        "si": 0.0084
       },
       "launchDate": "19 January 2021",
       "benchmark": null,
@@ -1943,14 +1943,14 @@
         "2025": 0.1443
       },
       "offerBid": {
-        "1m": -0.0636,
+        "1m": -0.0594,
         "3m": null,
-        "6m": -0.147,
-        "1y": -0.0156,
-        "3y": 0.0713,
-        "5y": 0.006,
+        "6m": -0.1586,
+        "1y": -0.013,
+        "3y": 0.0694,
+        "5y": 0.0039,
         "10y": null,
-        "si": 0.0005
+        "si": -0.0004
       },
       "dividends": [
         {
@@ -2146,8 +2146,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.6929,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.6893,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-multi-asset-income-fund-decumulation",
       "lastDividendScrape": "2026-07-11T17:00:53Z",
       "calendarCheckedYear": 2025
@@ -2163,14 +2163,14 @@
       "aum": 23.3,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0143,
-        "3m": -0.0662,
-        "6m": -0.1021,
-        "1y": 0.0362,
-        "3y": 0.0898,
-        "5y": 0.0164,
+        "1m": -0.0098,
+        "3m": -0.0747,
+        "6m": -0.1143,
+        "1y": 0.0389,
+        "3y": 0.0878,
+        "5y": 0.0142,
         "10y": null,
-        "si": 0.0093
+        "si": 0.0084
       },
       "launchDate": "19 January 2021",
       "benchmark": null,
@@ -2193,14 +2193,14 @@
         "2025": 0.1444
       },
       "offerBid": {
-        "1m": -0.0636,
+        "1m": -0.0594,
         "3m": null,
-        "6m": -0.147,
-        "1y": -0.0156,
-        "3y": 0.0713,
-        "5y": 0.006,
+        "6m": -0.1586,
+        "1y": -0.013,
+        "3y": 0.0694,
+        "5y": 0.0039,
         "10y": null,
-        "si": 0.0005
+        "si": -0.0004
       },
       "dividends": [
         {
@@ -2396,8 +2396,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.7487,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.7447,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-asian-multi-asset-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:55Z",
       "calendarCheckedYear": 2025
@@ -2413,14 +2413,14 @@
       "aum": 1036.9,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0143,
-        "3m": 0.0277,
-        "6m": -0.0046,
-        "1y": -0.0802,
-        "3y": 0.0598,
-        "5y": -0.0002,
-        "10y": 0.0511,
-        "si": 0.0686
+        "1m": 0.0017,
+        "3m": 0.0229,
+        "6m": -0.003,
+        "1y": -0.0712,
+        "3y": 0.0587,
+        "5y": -0.0005,
+        "10y": 0.0506,
+        "si": 0.0684
       },
       "launchDate": "21 June 2004",
       "benchmark": null,
@@ -2443,18 +2443,18 @@
         "2025": 0.0984
       },
       "offerBid": {
-        "1m": -0.0364,
+        "1m": -0.0484,
         "3m": null,
-        "6m": -0.0543,
-        "1y": -0.1262,
-        "3y": 0.0418,
-        "5y": -0.0104,
-        "10y": 0.0457,
-        "si": 0.0661
+        "6m": -0.0529,
+        "1y": -0.1176,
+        "3y": 0.0407,
+        "5y": -0.0107,
+        "10y": 0.0452,
+        "si": 0.066
       },
       "dividends": [],
-      "bidPrice": 4.1867,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 4.1736,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -2468,14 +2468,14 @@
       "aum": 512.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0395,
-        "3m": -0.1286,
-        "6m": -0.176,
-        "1y": 0.0992,
-        "3y": 0.1339,
-        "5y": 0.0178,
-        "10y": 0.0675,
-        "si": 0.0446
+        "1m": -0.0334,
+        "3m": -0.146,
+        "6m": -0.193,
+        "1y": 0.098,
+        "3y": 0.127,
+        "5y": 0.0129,
+        "10y": 0.0653,
+        "si": 0.0437
       },
       "launchDate": "19 May 2005",
       "benchmark": "Net**",
@@ -2498,18 +2498,18 @@
         "2025": 0.2794
       },
       "offerBid": {
-        "1m": -0.0875,
+        "1m": -0.0818,
         "3m": null,
-        "6m": -0.2173,
-        "1y": 0.0442,
-        "3y": 0.1147,
-        "5y": 0.0074,
-        "10y": 0.062,
-        "si": 0.0421
+        "6m": -0.2334,
+        "1y": 0.0432,
+        "3y": 0.1079,
+        "5y": 0.0025,
+        "10y": 0.0598,
+        "si": 0.0412
       },
       "dividends": [],
-      "bidPrice": 2.4309,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.3878,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -2523,14 +2523,14 @@
       "aum": 25.5,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0017,
-        "3m": -0.0111,
-        "6m": -0.0593,
-        "1y": -0.0557,
-        "3y": -0.0117,
+        "1m": 0.0098,
+        "3m": -0.0058,
+        "6m": -0.0631,
+        "1y": -0.0501,
+        "3y": -0.0109,
         "5y": null,
         "10y": null,
-        "si": -0.0071
+        "si": -0.0065
       },
       "launchDate": "15 December 2022",
       "benchmark": "Systematix Best 10% RC USD Index",
@@ -2553,14 +2553,14 @@
         "2025": 0.0377
       },
       "offerBid": {
-        "1m": -0.0017,
+        "1m": 0.0098,
         "3m": null,
-        "6m": -0.0593,
-        "1y": -0.0557,
-        "3y": -0.0117,
+        "6m": -0.0631,
+        "1y": -0.0501,
+        "3y": -0.0109,
         "5y": null,
         "10y": null,
-        "si": -0.0071
+        "si": -0.0065
       },
       "dividends": [],
       "bidPrice": 0.9744,
@@ -2578,13 +2578,13 @@
       "aum": 155.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0099,
-        "3m": 0.0041,
-        "6m": -0.0219,
-        "1y": -0.0248,
-        "3y": 0.0035,
-        "5y": -0.0311,
-        "10y": -0.0032,
+        "1m": 0.0114,
+        "3m": 0.0023,
+        "6m": -0.0212,
+        "1y": -0.0255,
+        "3y": 0.0037,
+        "5y": -0.0306,
+        "10y": -0.0036,
         "si": 0.016
       },
       "launchDate": "05 October 1998",
@@ -2608,18 +2608,18 @@
         "2025": 0.0174
       },
       "offerBid": {
-        "1m": -0.0406,
+        "1m": -0.0391,
         "3m": null,
-        "6m": -0.0709,
-        "1y": -0.0736,
-        "3y": -0.0135,
-        "5y": -0.041,
-        "10y": -0.0083,
+        "6m": -0.0701,
+        "1y": -0.0743,
+        "3y": -0.0133,
+        "5y": -0.0405,
+        "10y": -0.0087,
         "si": 0.0141
       },
       "dividends": [],
-      "bidPrice": 1.4778,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.4786,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -2633,14 +2633,14 @@
       "aum": 19.2,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0965,
-        "3m": -0.1651,
-        "6m": -0.2626,
-        "1y": -0.1162,
-        "3y": -0.0469,
-        "5y": -0.0735,
+        "1m": -0.0852,
+        "3m": -0.1696,
+        "6m": -0.2705,
+        "1y": -0.1205,
+        "3y": -0.051,
+        "5y": -0.0753,
         "10y": null,
-        "si": -0.0703
+        "si": -0.0725
       },
       "launchDate": "07 September 2021",
       "benchmark": "MSCI ACWI",
@@ -2663,18 +2663,18 @@
         "2025": 0.3401
       },
       "offerBid": {
-        "1m": -0.1416,
+        "1m": -0.131,
         "3m": null,
-        "6m": -0.2994,
-        "1y": -0.1603,
-        "3y": -0.0631,
-        "5y": -0.083,
+        "6m": -0.307,
+        "1y": -0.1646,
+        "3y": -0.0671,
+        "5y": -0.0848,
         "10y": null,
-        "si": -0.0793
+        "si": -0.0816
       },
       "dividends": [],
-      "bidPrice": 0.649,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.6407,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -2688,14 +2688,14 @@
       "aum": 112.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0122,
-        "3m": -0.0062,
-        "6m": 0.0009,
-        "1y": 0.0242,
+        "1m": -0.0139,
+        "3m": -0.0097,
+        "6m": -0.0051,
+        "1y": 0.0226,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.0316
+        "si": 0.0302
       },
       "launchDate": "14 November 2024",
       "benchmark": "Singapore Overnight Rate Average (SORA) + 5%",
@@ -2718,14 +2718,14 @@
         "2025": 0.0534
       },
       "offerBid": {
-        "1m": -0.0617,
+        "1m": -0.0632,
         "3m": null,
-        "6m": -0.0492,
-        "1y": -0.027,
+        "6m": -0.0548,
+        "1y": -0.0285,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.006
+        "si": 0.0047
       },
       "dividends": [
         {
@@ -2745,8 +2745,8 @@
           "rateCents": 5.0
         }
       ],
-      "bidPrice": 0.9112,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9088,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-diversified-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:57Z",
       "calendarCheckedYear": 2025
@@ -2762,14 +2762,14 @@
       "aum": null,
       "aumCurrency": null,
       "performance": {
-        "1m": -0.0349,
-        "3m": -0.0693,
-        "6m": -0.1057,
-        "1y": -0.0647,
-        "3y": 0.0072,
+        "1m": -0.0362,
+        "3m": -0.0777,
+        "6m": -0.1183,
+        "1y": -0.069,
+        "3y": 0.0047,
         "5y": null,
         "10y": null,
-        "si": 0.0117
+        "si": 0.0099
       },
       "launchDate": "7 July 2022",
       "benchmark": null,
@@ -2792,14 +2792,14 @@
         "2025": 0.0532
       },
       "offerBid": {
-        "1m": -0.0832,
+        "1m": -0.0845,
         "3m": null,
-        "6m": -0.1504,
-        "1y": -0.1115,
-        "3y": -0.0098,
+        "6m": -0.1624,
+        "1y": -0.1155,
+        "3y": -0.0123,
         "5y": null,
         "10y": null,
-        "si": 0.0
+        "si": -0.0017
       },
       "dividends": [
         {
@@ -3219,8 +3219,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.8092,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.803,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-dividend-wealth-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:00:59Z",
       "calendarCheckedYear": 2025
@@ -3236,14 +3236,14 @@
       "aum": 4.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0366,
-        "3m": 0.0394,
-        "6m": -0.0094,
-        "1y": -0.0155,
+        "1m": 0.0358,
+        "3m": 0.0367,
+        "6m": -0.0078,
+        "1y": -0.0117,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.0162
+        "si": 0.0164
       },
       "launchDate": "01 February 2024",
       "benchmark": "Singapore Overnight Rate Average (SORA) + 4-8%",
@@ -3266,18 +3266,18 @@
         "2025": 0.0506
       },
       "offerBid": {
-        "1m": -0.0152,
+        "1m": -0.0159,
         "3m": null,
-        "6m": -0.0589,
-        "1y": -0.0646,
+        "6m": -0.0574,
+        "1y": -0.0612,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0021
+        "si": -0.0019
       },
       "dividends": [],
-      "bidPrice": 0.9941,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9947,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -3291,14 +3291,14 @@
       "aum": 351.2,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0183,
-        "3m": 0.0596,
-        "6m": 0.04,
-        "1y": 0.1252,
-        "3y": 0.1422,
-        "5y": 0.0844,
-        "10y": 0.088,
-        "si": 0.0379
+        "1m": -0.029,
+        "3m": 0.044,
+        "6m": 0.0274,
+        "1y": 0.1172,
+        "3y": 0.138,
+        "5y": 0.0797,
+        "10y": 0.0861,
+        "si": 0.0375
       },
       "launchDate": "5 October 1998",
       "benchmark": "MSCI AC World Index (Net) (SGD)** MSCI AC World Index (Net) (USD)** CPFIS Risk Classification of Investment-linked Products",
@@ -3321,14 +3321,14 @@
         "2025": 0.1548
       },
       "offerBid": {
-        "1m": -0.0674,
+        "1m": -0.0775,
         "3m": null,
-        "6m": -0.012,
-        "1y": 0.069,
-        "3y": 0.1229,
-        "5y": 0.0733,
-        "10y": 0.0824,
-        "si": 0.036
+        "6m": -0.024,
+        "1y": 0.0614,
+        "3y": 0.1187,
+        "5y": 0.0687,
+        "10y": 0.0805,
+        "si": 0.0356
       },
       "dividends": [
         {
@@ -3380,8 +3380,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 2.6809,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.6519,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -3395,14 +3395,14 @@
       "aum": 351.2,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0183,
-        "3m": 0.0596,
-        "6m": 0.04,
-        "1y": 0.1253,
-        "3y": 0.1422,
-        "5y": 0.0844,
+        "1m": -0.029,
+        "3m": 0.0439,
+        "6m": 0.0274,
+        "1y": 0.1172,
+        "3y": 0.138,
+        "5y": 0.0797,
         "10y": null,
-        "si": 0.0913
+        "si": 0.0899
       },
       "launchDate": "5 October 1998",
       "benchmark": "MSCI AC World Index (Net) (SGD)** MSCI AC World Index (Net) (USD)** CPFIS Risk Classification of Investment-linked Products",
@@ -3425,14 +3425,14 @@
         "2025": 0.1539
       },
       "offerBid": {
-        "1m": -0.0674,
+        "1m": -0.0776,
         "3m": null,
-        "6m": -0.012,
-        "1y": 0.069,
-        "3y": 0.1229,
-        "5y": 0.0733,
+        "6m": -0.024,
+        "1y": 0.0613,
+        "3y": 0.1187,
+        "5y": 0.0687,
         "10y": null,
-        "si": 0.0847
+        "si": 0.0833
       },
       "dividends": [
         {
@@ -3700,8 +3700,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.5859,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.5687,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-equity-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:00Z",
       "calendarCheckedYear": 2025
@@ -3717,14 +3717,14 @@
       "aum": 0.77,
       "aumCurrency": "USD",
       "performance": {
-        "1m": -0.0278,
-        "3m": 0.0371,
-        "6m": 0.0252,
-        "1y": 0.1147,
-        "3y": 0.1447,
+        "1m": -0.0383,
+        "3m": 0.0212,
+        "6m": 0.0116,
+        "1y": 0.1052,
+        "3y": 0.1401,
         "5y": null,
         "10y": null,
-        "si": 0.1367
+        "si": 0.1324
       },
       "launchDate": "5 October 1998",
       "benchmark": "MSCI AC World Index (Net) (SGD)** MSCI AC World Index (Net) (USD)** CPFIS Risk Classification of Investment-linked Products",
@@ -3747,14 +3747,14 @@
         "2025": 0.2198
       },
       "offerBid": {
-        "1m": -0.0869,
+        "1m": -0.0968,
         "3m": null,
-        "6m": -0.0372,
-        "1y": 0.0462,
-        "3y": 0.121,
+        "6m": -0.05,
+        "1y": 0.0372,
+        "3y": 0.1165,
         "5y": null,
         "10y": null,
-        "si": 0.1144
+        "si": 0.1102
       },
       "dividends": [
         {
@@ -3821,14 +3821,14 @@
       "aum": 25.6,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0557,
-        "3m": -0.1192,
-        "6m": -0.186,
-        "1y": -0.112,
+        "1m": -0.0527,
+        "3m": -0.1303,
+        "6m": -0.195,
+        "1y": -0.1161,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.0605
+        "si": 0.056
       },
       "launchDate": "7 May 2024",
       "benchmark": "MSCI AC World Index ",
@@ -3851,18 +3851,18 @@
         "2025": 0.1398
       },
       "offerBid": {
-        "1m": -0.1029,
+        "1m": -0.1,
         "3m": null,
-        "6m": -0.2267,
-        "1y": -0.1564,
+        "6m": -0.2352,
+        "1y": -0.1603,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.0396
+        "si": 0.0352
       },
       "dividends": [],
-      "bidPrice": 1.1049,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.093,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -3876,14 +3876,14 @@
       "aum": 17.3,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0155,
-        "3m": 0.0152,
-        "6m": -0.0178,
-        "1y": -0.025,
-        "3y": 0.0105,
-        "5y": -0.0095,
+        "1m": 0.0171,
+        "3m": 0.014,
+        "6m": -0.0173,
+        "1y": -0.0246,
+        "3y": 0.0108,
+        "5y": -0.0093,
         "10y": null,
-        "si": -0.0099
+        "si": -0.0097
       },
       "launchDate": "19 January 2021",
       "benchmark": "(SGD Hedged) Index (USD Hedged) Index",
@@ -3906,18 +3906,18 @@
         "2025": 0.037
       },
       "offerBid": {
-        "1m": -0.0352,
+        "1m": -0.0337,
         "3m": null,
-        "6m": -0.0668,
-        "1y": -0.0738,
-        "3y": -0.0067,
-        "5y": -0.0196,
+        "6m": -0.0664,
+        "1y": -0.0733,
+        "3y": -0.0063,
+        "5y": -0.0194,
         "10y": null,
-        "si": -0.0185
+        "si": -0.0183
       },
       "dividends": [],
-      "bidPrice": 0.8963,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8972,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -3931,14 +3931,14 @@
       "aum": 0.9,
       "aumCurrency": "USD",
       "performance": {
-        "1m": 0.0171,
-        "3m": 0.0214,
-        "6m": -0.006,
+        "1m": 0.019,
+        "3m": 0.0206,
+        "6m": -0.0058,
         "1y": -0.0002,
-        "3y": 0.054,
+        "3y": 0.0543,
         "5y": null,
         "10y": null,
-        "si": 0.0511
+        "si": 0.0514
       },
       "launchDate": "19 January 2021",
       "benchmark": "(SGD Hedged) Index (USD Hedged) Index",
@@ -3961,14 +3961,14 @@
         "2025": 0.1173
       },
       "offerBid": {
-        "1m": 0.0171,
+        "1m": 0.019,
         "3m": null,
-        "6m": -0.006,
+        "6m": -0.0058,
         "1y": -0.0502,
-        "3y": 0.0361,
+        "3y": 0.0364,
         "5y": null,
         "10y": null,
-        "si": 0.0342
+        "si": 0.0345
       },
       "dividends": [],
       "bidPrice": 1.172,
@@ -3986,14 +3986,14 @@
       "aum": 21.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0512,
-        "3m": -0.0807,
-        "6m": -0.1119,
-        "1y": -0.0238,
-        "3y": 0.082,
+        "1m": -0.051,
+        "3m": -0.0928,
+        "6m": -0.1159,
+        "1y": -0.03,
+        "3y": 0.078,
         "5y": null,
         "10y": null,
-        "si": 0.0783
+        "si": 0.0749
       },
       "launchDate": "01 June 2023",
       "benchmark": "5% SORA 1M Compounded",
@@ -4016,18 +4016,18 @@
         "2025": 0.1731
       },
       "offerBid": {
-        "1m": -0.0986,
+        "1m": -0.0984,
         "3m": null,
-        "6m": -0.1563,
-        "1y": -0.0726,
-        "3y": 0.0636,
+        "6m": -0.1601,
+        "1y": -0.0785,
+        "3y": 0.0597,
         "5y": null,
         "10y": null,
-        "si": 0.0626
+        "si": 0.0593
       },
       "dividends": [],
-      "bidPrice": 1.2368,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.2236,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -4041,14 +4041,14 @@
       "aum": 9.6,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0353,
-        "3m": -0.0382,
-        "6m": -0.0483,
-        "1y": 0.0605,
-        "3y": 0.0633,
-        "5y": -0.0006,
+        "1m": -0.0325,
+        "3m": -0.0467,
+        "6m": -0.0577,
+        "1y": 0.0541,
+        "3y": 0.06,
+        "5y": -0.0015,
         "10y": null,
-        "si": -0.0037
+        "si": -0.0055
       },
       "launchDate": "07 September 2021",
       "benchmark": "MSCI AC World Net (Hedged to SGD)",
@@ -4071,18 +4071,18 @@
         "2025": 0.055
       },
       "offerBid": {
-        "1m": -0.0835,
+        "1m": -0.0808,
         "3m": null,
-        "6m": -0.0959,
-        "1y": 0.0076,
-        "3y": 0.0453,
-        "5y": -0.0108,
+        "6m": -0.1047,
+        "1y": 0.0014,
+        "3y": 0.042,
+        "5y": -0.0117,
         "10y": null,
-        "si": -0.0134
+        "si": -0.0152
       },
       "dividends": [],
-      "bidPrice": 0.9319,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9232,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -4096,14 +4096,14 @@
       "aum": 5.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0285,
-        "3m": -0.0503,
-        "6m": -0.0776,
-        "1y": -0.0258,
-        "3y": 0.0507,
+        "1m": -0.0274,
+        "3m": -0.0571,
+        "6m": -0.0798,
+        "1y": -0.0297,
+        "3y": 0.0486,
         "5y": null,
         "10y": null,
-        "si": 0.0518
+        "si": 0.0499
       },
       "launchDate": "01 June 2023",
       "benchmark": "5% SORA 1M Compounded",
@@ -4126,18 +4126,18 @@
         "2025": 0.1194
       },
       "offerBid": {
-        "1m": -0.0771,
+        "1m": -0.076,
         "3m": null,
-        "6m": -0.1237,
-        "1y": -0.0745,
-        "3y": 0.0329,
+        "6m": -0.1258,
+        "1y": -0.0782,
+        "3y": 0.0309,
         "5y": null,
         "10y": null,
-        "si": 0.0365
+        "si": 0.0347
       },
       "dividends": [],
-      "bidPrice": 1.1336,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.1269,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -4151,14 +4151,14 @@
       "aum": 14.9,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.067,
-        "3m": -0.1072,
-        "6m": -0.1165,
-        "1y": -0.0558,
-        "3y": 0.0652,
-        "5y": -0.006,
+        "1m": -0.0492,
+        "3m": -0.1169,
+        "6m": -0.1163,
+        "1y": -0.0619,
+        "3y": 0.0616,
+        "5y": -0.0058,
         "10y": null,
-        "si": -0.0147
+        "si": -0.0166
       },
       "launchDate": "07 September 2021",
       "benchmark": "MSCI AC World Net (Hedged to SGD)",
@@ -4181,18 +4181,18 @@
         "2025": 0.1111
       },
       "offerBid": {
-        "1m": -0.1136,
+        "1m": -0.0967,
         "3m": null,
-        "6m": -0.1607,
-        "1y": -0.103,
-        "3y": 0.0472,
-        "5y": -0.0162,
+        "6m": -0.1604,
+        "1y": -0.1087,
+        "3y": 0.0436,
+        "5y": -0.0159,
         "10y": null,
-        "si": -0.0243
+        "si": -0.0262
       },
       "dividends": [],
-      "bidPrice": 0.8792,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8704,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -4206,14 +4206,14 @@
       "aum": 553.2,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0396,
-        "3m": -0.0402,
-        "6m": -0.0519,
-        "1y": 0.0153,
-        "3y": 0.083,
-        "5y": 0.0337,
-        "10y": 0.0579,
-        "si": 0.0373
+        "1m": -0.0371,
+        "3m": -0.0475,
+        "6m": -0.0608,
+        "1y": 0.013,
+        "3y": 0.0799,
+        "5y": 0.0304,
+        "10y": 0.0565,
+        "si": 0.037
       },
       "launchDate": "5 October 1998",
       "benchmark": "World Government Bond SGD Hedged**",
@@ -4236,14 +4236,14 @@
         "2025": 0.094
       },
       "offerBid": {
-        "1m": -0.0876,
+        "1m": -0.0853,
         "3m": null,
-        "6m": -0.0993,
-        "1y": -0.0355,
-        "3y": 0.0646,
-        "5y": 0.0232,
-        "10y": 0.0525,
-        "si": 0.0354
+        "6m": -0.1078,
+        "1y": -0.0376,
+        "3y": 0.0616,
+        "5y": 0.0199,
+        "10y": 0.0511,
+        "si": 0.0351
       },
       "dividends": [
         {
@@ -4295,8 +4295,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 2.6372,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.6154,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -4310,14 +4310,14 @@
       "aum": 553.2,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0396,
-        "3m": -0.0401,
-        "6m": -0.0519,
-        "1y": 0.0154,
-        "3y": 0.083,
-        "5y": 0.0338,
+        "1m": -0.0371,
+        "3m": -0.0475,
+        "6m": -0.0608,
+        "1y": 0.0131,
+        "3y": 0.0799,
+        "5y": 0.0305,
         "10y": null,
-        "si": 0.0583
+        "si": 0.0572
       },
       "launchDate": "5 October 1998",
       "benchmark": "World Government Bond SGD Hedged**",
@@ -4340,14 +4340,14 @@
         "2025": 0.0962
       },
       "offerBid": {
-        "1m": -0.0876,
+        "1m": -0.0852,
         "3m": null,
-        "6m": -0.0992,
-        "1y": -0.0354,
-        "3y": 0.0646,
-        "5y": 0.0232,
+        "6m": -0.1077,
+        "1y": -0.0375,
+        "3y": 0.0617,
+        "5y": 0.02,
         "10y": null,
-        "si": 0.0519
+        "si": 0.0508
       },
       "dividends": [
         {
@@ -4615,8 +4615,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.1151,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.1059,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-managed-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:02Z",
       "calendarCheckedYear": 2025
@@ -4632,14 +4632,14 @@
       "aum": 31.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0323,
-        "3m": -0.0502,
-        "6m": -0.0523,
-        "1y": -0.0175,
-        "3y": 0.0564,
-        "5y": 0.027,
+        "1m": -0.0295,
+        "3m": -0.0545,
+        "6m": -0.0596,
+        "1y": -0.0183,
+        "3y": 0.0549,
+        "5y": 0.0254,
         "10y": null,
-        "si": 0.0285
+        "si": 0.0278
       },
       "launchDate": "19 January 2021",
       "benchmark": "ICE BofA 3 Month US Treasury Bill Index +5%",
@@ -4662,14 +4662,14 @@
         "2025": 0.1118
       },
       "offerBid": {
-        "1m": -0.0807,
+        "1m": -0.078,
         "3m": null,
-        "6m": -0.0996,
-        "1y": -0.0666,
-        "3y": 0.0385,
-        "5y": 0.0165,
+        "6m": -0.1066,
+        "1y": -0.0674,
+        "3y": 0.037,
+        "5y": 0.0149,
         "10y": null,
-        "si": 0.0196
+        "si": 0.0188
       },
       "dividends": [
         {
@@ -4769,8 +4769,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.1205,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.1158,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -4784,14 +4784,14 @@
       "aum": 31.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0323,
-        "3m": -0.0502,
-        "6m": -0.0523,
-        "1y": -0.0175,
-        "3y": 0.0564,
-        "5y": 0.027,
+        "1m": -0.0295,
+        "3m": -0.0545,
+        "6m": -0.0596,
+        "1y": -0.0183,
+        "3y": 0.0549,
+        "5y": 0.0254,
         "10y": null,
-        "si": 0.0285
+        "si": 0.0278
       },
       "launchDate": "19 January 2021",
       "benchmark": "ICE BofA 3 Month US Treasury Bill Index +5%",
@@ -4814,14 +4814,14 @@
         "2025": 0.1132
       },
       "offerBid": {
-        "1m": -0.0807,
+        "1m": -0.078,
         "3m": null,
-        "6m": -0.0996,
-        "1y": -0.0666,
-        "3y": 0.0385,
-        "5y": 0.0165,
+        "6m": -0.1066,
+        "1y": -0.0674,
+        "3y": 0.037,
+        "5y": 0.0149,
         "10y": null,
-        "si": 0.0196
+        "si": 0.0188
       },
       "dividends": [
         {
@@ -5017,8 +5017,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.7806,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.7773,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-multi-asset-income-fund-decumulation",
       "lastDividendScrape": "2026-07-11T17:01:04Z",
       "calendarCheckedYear": 2025
@@ -5034,14 +5034,14 @@
       "aum": 31.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0323,
-        "3m": -0.0502,
-        "6m": -0.0523,
-        "1y": -0.0175,
-        "3y": 0.0564,
-        "5y": 0.027,
+        "1m": -0.0295,
+        "3m": -0.0545,
+        "6m": -0.0596,
+        "1y": -0.0183,
+        "3y": 0.0549,
+        "5y": 0.0254,
         "10y": null,
-        "si": 0.0285
+        "si": 0.0278
       },
       "launchDate": "19 January 2021",
       "benchmark": "ICE BofA 3 Month US Treasury Bill Index +5%",
@@ -5064,14 +5064,14 @@
         "2025": 0.1123
       },
       "offerBid": {
-        "1m": -0.0807,
+        "1m": -0.078,
         "3m": null,
-        "6m": -0.0996,
-        "1y": -0.0666,
-        "3y": 0.0385,
-        "5y": 0.0165,
+        "6m": -0.1066,
+        "1y": -0.0674,
+        "3y": 0.037,
+        "5y": 0.0149,
         "10y": null,
-        "si": 0.0196
+        "si": 0.0188
       },
       "dividends": [
         {
@@ -5267,8 +5267,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 0.8724,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8687,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-multi-asset-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:06Z",
       "calendarCheckedYear": 2025
@@ -5284,14 +5284,14 @@
       "aum": 46.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0006,
-        "3m": 0.0474,
-        "6m": -0.0052,
-        "1y": 0.1251,
-        "3y": 0.0601,
-        "5y": 0.0145,
-        "10y": 0.0304,
-        "si": 0.0038
+        "1m": 0.0016,
+        "3m": 0.0504,
+        "6m": 0.0057,
+        "1y": 0.1228,
+        "3y": 0.061,
+        "5y": 0.0141,
+        "10y": 0.0309,
+        "si": 0.0039
       },
       "launchDate": "26 March 2007",
       "benchmark": "FTSE EPRA/NAREIT Developed Index**",
@@ -5314,18 +5314,18 @@
         "2025": 0.0359
       },
       "offerBid": {
-        "1m": -0.0494,
+        "1m": -0.0484,
         "3m": null,
-        "6m": -0.0549,
-        "1y": 0.0688,
-        "3y": 0.0421,
-        "5y": 0.0042,
-        "10y": 0.0251,
-        "si": 0.0011
+        "6m": -0.0445,
+        "1y": 0.0667,
+        "3y": 0.043,
+        "5y": 0.0038,
+        "10y": 0.0256,
+        "si": 0.0013
       },
       "dividends": [],
-      "bidPrice": 1.0227,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.0253,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -5339,14 +5339,14 @@
       "aum": 1.47,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0318,
-        "3m": -0.0578,
-        "6m": -0.065,
-        "1y": -0.0204,
-        "3y": 0.0475,
+        "1m": -0.0389,
+        "3m": -0.0587,
+        "6m": -0.0793,
+        "1y": -0.0266,
+        "3y": 0.046,
         "5y": null,
         "10y": null,
-        "si": 0.0467
+        "si": 0.0453
       },
       "launchDate": "14 November 2023",
       "benchmark": null,
@@ -5369,18 +5369,18 @@
         "2025": 0.1365
       },
       "offerBid": {
-        "1m": -0.0802,
+        "1m": -0.087,
         "3m": null,
-        "6m": -0.1117,
-        "1y": -0.0693,
-        "3y": 0.0297,
+        "6m": -0.1254,
+        "1y": -0.0752,
+        "3y": 0.0283,
         "5y": null,
         "10y": null,
-        "si": 0.0292
+        "si": 0.0278
       },
       "dividends": [],
-      "bidPrice": 1.0917,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.0873,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -5394,14 +5394,14 @@
       "aum": 4.71,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0616,
-        "3m": -0.0835,
-        "6m": -0.0877,
-        "1y": -0.0255,
-        "3y": 0.0702,
+        "1m": -0.0627,
+        "3m": -0.0852,
+        "6m": -0.1046,
+        "1y": -0.0334,
+        "3y": 0.0682,
         "5y": null,
         "10y": null,
-        "si": 0.0778
+        "si": 0.0758
       },
       "launchDate": "14 November 2023",
       "benchmark": null,
@@ -5424,18 +5424,18 @@
         "2025": 0.1619
       },
       "offerBid": {
-        "1m": -0.1085,
+        "1m": -0.1096,
         "3m": null,
-        "6m": -0.1334,
-        "1y": -0.0742,
-        "3y": 0.0521,
+        "6m": -0.1493,
+        "1y": -0.0818,
+        "3y": 0.0501,
         "5y": null,
         "10y": null,
-        "si": 0.0598
+        "si": 0.0578
       },
       "dividends": [],
-      "bidPrice": 1.1936,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.187,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -5449,14 +5449,14 @@
       "aum": 48.7,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0035,
-        "3m": -0.0391,
-        "6m": -0.0466,
-        "1y": -0.0193,
-        "3y": 0.0242,
+        "1m": -0.0255,
+        "3m": -0.0392,
+        "6m": -0.0529,
+        "1y": -0.025,
+        "3y": 0.0233,
         "5y": null,
         "10y": null,
-        "si": 0.0334
+        "si": 0.0324
       },
       "launchDate": "14 November 2023",
       "benchmark": null,
@@ -5479,14 +5479,14 @@
         "2025": 0.0731
       },
       "offerBid": {
-        "1m": -0.0534,
+        "1m": -0.0742,
         "3m": null,
-        "6m": -0.0943,
-        "1y": -0.0684,
-        "3y": 0.0068,
+        "6m": -0.1002,
+        "1y": -0.0738,
+        "3y": 0.0059,
         "5y": null,
         "10y": null,
-        "si": 0.0161
+        "si": 0.0152
       },
       "dividends": [
         {
@@ -5770,8 +5770,8 @@
           "rateCents": 0.5
         }
       ],
-      "bidPrice": 0.9042,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9017,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-global-signature-cio-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:08Z",
       "calendarCheckedYear": 2025
@@ -5787,14 +5787,14 @@
       "aum": 719.3,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0538,
-        "3m": -0.1207,
-        "6m": -0.1774,
-        "1y": 0.085,
-        "3y": 0.197,
-        "5y": 0.1055,
-        "10y": 0.1654,
-        "si": 0.0657
+        "1m": -0.0467,
+        "3m": -0.1459,
+        "6m": -0.199,
+        "1y": 0.0654,
+        "3y": 0.1879,
+        "5y": 0.0971,
+        "10y": 0.1628,
+        "si": 0.0648
       },
       "launchDate": "1 April 2001",
       "benchmark": "Index** + Communication Services ",
@@ -5817,18 +5817,18 @@
         "2025": 0.1603
       },
       "offerBid": {
-        "1m": -0.1011,
+        "1m": -0.0944,
         "3m": null,
-        "6m": -0.2185,
-        "1y": 0.0308,
-        "3y": 0.1767,
-        "5y": 0.0942,
-        "10y": 0.1594,
-        "si": 0.0636
+        "6m": -0.2391,
+        "1y": 0.0121,
+        "3y": 0.1678,
+        "5y": 0.0859,
+        "10y": 0.1568,
+        "si": 0.0626
       },
       "dividends": [],
-      "bidPrice": 4.8522,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 4.7451,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -5842,14 +5842,14 @@
       "aum": 513.4,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0771,
-        "3m": -0.1478,
-        "6m": -0.1694,
-        "1y": -0.0556,
-        "3y": 0.0925,
-        "5y": -0.0257,
-        "10y": 0.058,
-        "si": 0.0503
+        "1m": -0.064,
+        "3m": -0.1683,
+        "6m": -0.1767,
+        "1y": -0.0537,
+        "3y": 0.0855,
+        "5y": -0.0307,
+        "10y": 0.0566,
+        "si": 0.0491
       },
       "launchDate": "6 November 2009",
       "benchmark": "(SGD) ** (USD) **",
@@ -5872,18 +5872,18 @@
         "2025": 0.2515
       },
       "offerBid": {
-        "1m": -0.1233,
+        "1m": -0.1108,
         "3m": null,
-        "6m": -0.211,
-        "1y": -0.1028,
-        "3y": 0.074,
-        "5y": -0.0357,
-        "10y": 0.0526,
-        "si": 0.0472
+        "6m": -0.2179,
+        "1y": -0.1011,
+        "3y": 0.0671,
+        "5y": -0.0406,
+        "10y": 0.0512,
+        "si": 0.046
       },
       "dividends": [],
-      "bidPrice": 2.1916,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.1501,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -5897,14 +5897,14 @@
       "aum": 0.37,
       "aumCurrency": "USD",
       "performance": {
-        "1m": -0.0845,
-        "3m": -0.1646,
-        "6m": -0.1808,
-        "1y": -0.0636,
-        "3y": 0.0981,
+        "1m": -0.0727,
+        "3m": -0.1854,
+        "6m": -0.1895,
+        "1y": -0.0638,
+        "3y": 0.0903,
         "5y": null,
         "10y": null,
-        "si": 0.0928
+        "si": 0.0854
       },
       "launchDate": "6 November 2009",
       "benchmark": "(SGD) ** (USD) **",
@@ -5927,14 +5927,14 @@
         "2025": 0.3174
       },
       "offerBid": {
-        "1m": -0.0845,
+        "1m": -0.0727,
         "3m": null,
-        "6m": -0.1808,
-        "1y": -0.0636,
-        "3y": 0.0981,
+        "6m": -0.1895,
+        "1y": -0.0638,
+        "3y": 0.0903,
         "5y": null,
         "10y": null,
-        "si": 0.0928
+        "si": 0.0854
       },
       "dividends": [],
       "bidPrice": 1.2961,
@@ -5952,14 +5952,14 @@
       "aum": null,
       "aumCurrency": null,
       "performance": {
-        "1m": 0.0739,
-        "3m": 0.1848,
-        "6m": 0.1718,
+        "1m": 0.0655,
+        "3m": 0.1738,
+        "6m": 0.1622,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.1208
+        "si": 0.1149
       },
       "launchDate": null,
       "benchmark": null,
@@ -5982,18 +5982,18 @@
         "2025": null
       },
       "offerBid": {
-        "1m": 0.0739,
+        "1m": 0.0655,
         "3m": null,
-        "6m": 0.1718,
+        "6m": 0.1622,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.1208
+        "si": 0.1149
       },
       "dividends": [],
-      "bidPrice": 1.0648,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.0592,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6007,14 +6007,14 @@
       "aum": 80.8,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.076,
-        "3m": -0.085,
-        "6m": -0.0886,
-        "1y": 0.0322,
-        "3y": 0.1439,
+        "1m": -0.0649,
+        "3m": -0.0952,
+        "6m": -0.0931,
+        "1y": 0.0229,
+        "3y": 0.1394,
         "5y": null,
         "10y": null,
-        "si": 0.1354
+        "si": 0.1315
       },
       "launchDate": "1 June 2023",
       "benchmark": "Index",
@@ -6037,18 +6037,18 @@
         "2025": 0.1328
       },
       "offerBid": {
-        "1m": -0.1222,
+        "1m": -0.1116,
         "3m": null,
-        "6m": -0.1342,
-        "1y": -0.0195,
-        "3y": 0.1245,
+        "6m": -0.1385,
+        "1y": -0.0283,
+        "3y": 0.1201,
         "5y": null,
         "10y": null,
-        "si": 0.1188
+        "si": 0.1151
       },
       "dividends": [],
-      "bidPrice": 1.4817,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.4647,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6062,14 +6062,14 @@
       "aum": 64.6,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0424,
-        "3m": 0.0012,
-        "6m": -0.0039,
-        "1y": 0.0325,
-        "3y": 0.0856,
-        "5y": 0.0552,
-        "10y": 0.0733,
-        "si": 0.0357
+        "1m": -0.0521,
+        "3m": -0.0184,
+        "6m": -0.0142,
+        "1y": 0.021,
+        "3y": 0.0808,
+        "5y": 0.0494,
+        "10y": 0.0711,
+        "si": 0.0352
       },
       "launchDate": "1 April 2001",
       "benchmark": "MSCI Europe Index** ",
@@ -6092,18 +6092,18 @@
         "2025": 0.141
       },
       "offerBid": {
-        "1m": -0.0903,
+        "1m": -0.0994,
         "3m": null,
-        "6m": -0.0537,
-        "1y": -0.0191,
-        "3y": 0.0671,
-        "5y": 0.0444,
-        "10y": 0.0678,
-        "si": 0.0336
+        "6m": -0.0634,
+        "1y": -0.03,
+        "3y": 0.0625,
+        "5y": 0.0387,
+        "10y": 0.0656,
+        "si": 0.0331
       },
       "dividends": [],
-      "bidPrice": 2.3357,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.3056,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6117,14 +6117,14 @@
       "aum": 234.9,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0305,
-        "3m": -0.0829,
-        "6m": -0.0649,
-        "1y": -0.0321,
-        "3y": 0.0356,
-        "5y": 0.0184,
-        "10y": 0.0235,
-        "si": 0.0236
+        "1m": -0.029,
+        "3m": -0.0847,
+        "6m": -0.0688,
+        "1y": -0.0309,
+        "3y": 0.035,
+        "5y": 0.0176,
+        "10y": 0.0233,
+        "si": 0.0235
       },
       "launchDate": "20 March 2012",
       "benchmark": null,
@@ -6147,18 +6147,18 @@
         "2025": 0.0663
       },
       "offerBid": {
-        "1m": -0.079,
+        "1m": -0.0776,
         "3m": null,
-        "6m": -0.1116,
-        "1y": -0.0806,
-        "3y": 0.018,
-        "5y": 0.008,
-        "10y": 0.0183,
-        "si": 0.0201
+        "6m": -0.1154,
+        "1y": -0.0793,
+        "3y": 0.0174,
+        "5y": 0.0072,
+        "10y": 0.018,
+        "si": 0.0199
       },
       "dividends": [],
-      "bidPrice": 1.34,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.3378,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6172,14 +6172,14 @@
       "aum": 2703.7,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0448,
-        "3m": -0.1065,
-        "6m": -0.0985,
-        "1y": 0.0539,
-        "3y": 0.1349,
-        "5y": 0.041,
-        "10y": 0.0454,
-        "si": 0.054
+        "1m": -0.0404,
+        "3m": -0.1197,
+        "6m": -0.1103,
+        "1y": 0.0495,
+        "3y": 0.1308,
+        "5y": 0.0386,
+        "10y": 0.0441,
+        "si": 0.0537
       },
       "launchDate": "24 September 1992",
       "benchmark": "Japan Index and 10% JPM Asia Credit Index (hedged to SGD)^^",
@@ -6202,18 +6202,18 @@
         "2025": 0.1862
       },
       "offerBid": {
-        "1m": -0.0925,
+        "1m": -0.0884,
         "3m": null,
-        "6m": -0.1436,
-        "1y": 0.0012,
-        "3y": 0.1156,
-        "5y": 0.0304,
-        "10y": 0.0401,
-        "si": 0.0524
+        "6m": -0.1547,
+        "1y": -0.0029,
+        "3y": 0.1117,
+        "5y": 0.028,
+        "10y": 0.0388,
+        "si": 0.0521
       },
       "dividends": [],
-      "bidPrice": 5.7098,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 5.6514,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6228,7 +6228,7 @@
       "aumCurrency": "SGD",
       "performance": {
         "1m": 0.0011,
-        "3m": 0.0032,
+        "3m": 0.0033,
         "6m": 0.006,
         "1y": 0.0117,
         "3y": 0.0226,
@@ -6267,8 +6267,8 @@
         "si": 0.0156
       },
       "dividends": [],
-      "bidPrice": 1.6186,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.6187,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6282,14 +6282,14 @@
       "aum": null,
       "aumCurrency": null,
       "performance": {
-        "1m": 0.0104,
-        "3m": 0.0136,
-        "6m": -0.0185,
-        "1y": 0.0067,
-        "3y": 0.0442,
+        "1m": 0.0123,
+        "3m": 0.0135,
+        "6m": -0.018,
+        "1y": 0.0079,
+        "3y": 0.0446,
         "5y": 0.0185,
-        "10y": 0.029,
-        "si": 0.0322
+        "10y": 0.0291,
+        "si": 0.0323
       },
       "launchDate": "14 March 2011",
       "benchmark": "Markit iBoxx ALBI Singapore Index ",
@@ -6312,14 +6312,14 @@
         "2025": 0.0764
       },
       "offerBid": {
-        "1m": -0.0401,
+        "1m": -0.0383,
         "3m": null,
-        "6m": -0.0676,
-        "1y": -0.0437,
-        "3y": 0.0265,
+        "6m": -0.0671,
+        "1y": -0.0425,
+        "3y": 0.0269,
         "5y": 0.0081,
         "10y": 0.0238,
-        "si": 0.0288
+        "si": 0.0289
       },
       "dividends": [
         {
@@ -6451,8 +6451,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.5616,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 1.5635,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6466,14 +6466,14 @@
       "aum": null,
       "aumCurrency": null,
       "performance": {
-        "1m": 0.0104,
+        "1m": 0.0123,
         "3m": 0.0135,
-        "6m": -0.0186,
-        "1y": 0.0067,
-        "3y": 0.0443,
+        "6m": -0.0179,
+        "1y": 0.0079,
+        "3y": 0.0446,
         "5y": 0.0185,
         "10y": null,
-        "si": 0.0289
+        "si": 0.029
       },
       "launchDate": "14 March 2011",
       "benchmark": "Markit iBoxx ALBI Singapore Index ",
@@ -6496,14 +6496,14 @@
         "2025": 0.0755
       },
       "offerBid": {
-        "1m": -0.0401,
+        "1m": -0.0384,
         "3m": null,
-        "6m": -0.0676,
-        "1y": -0.0437,
-        "3y": 0.0265,
+        "6m": -0.067,
+        "1y": -0.0425,
+        "3y": 0.0269,
         "5y": 0.0081,
         "10y": null,
-        "si": 0.0226
+        "si": 0.0228
       },
       "dividends": [
         {
@@ -6715,8 +6715,8 @@
           "rateCents": 1.0
         }
       ],
-      "bidPrice": 0.8964,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8975,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-singapore-dynamic-bond-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:10Z",
       "calendarCheckedYear": 2025
@@ -6732,14 +6732,14 @@
       "aum": 725.7,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0641,
-        "3m": -0.1391,
-        "6m": -0.0631,
-        "1y": 0.0203,
-        "3y": 0.1687,
-        "5y": 0.0995,
-        "10y": 0.0775,
-        "si": 0.0569
+        "1m": -0.064,
+        "3m": -0.148,
+        "6m": -0.0747,
+        "1y": 0.0129,
+        "3y": 0.1644,
+        "5y": 0.0961,
+        "10y": 0.0761,
+        "si": 0.0562
       },
       "launchDate": "5 July 2010",
       "benchmark": "STI**",
@@ -6762,18 +6762,18 @@
         "2025": 0.223
       },
       "offerBid": {
-        "1m": -0.1109,
+        "1m": -0.1108,
         "3m": null,
-        "6m": -0.1099,
-        "1y": -0.0307,
-        "3y": 0.1489,
-        "5y": 0.0883,
-        "10y": 0.072,
-        "si": 0.0535
+        "6m": -0.1209,
+        "1y": -0.0377,
+        "3y": 0.1447,
+        "5y": 0.0849,
+        "10y": 0.0706,
+        "si": 0.0529
       },
       "dividends": [],
-      "bidPrice": 2.3494,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 2.3245,
+      "bidDate": "15-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6787,14 +6787,14 @@
       "aum": 390.1,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0369,
-        "3m": -0.0612,
-        "6m": -0.063,
-        "1y": -0.0082,
+        "1m": -0.0387,
+        "3m": -0.0658,
+        "6m": -0.0725,
+        "1y": -0.0121,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.0109
+        "si": 0.0053
       },
       "launchDate": "05 August 2025",
       "benchmark": null,
@@ -6817,14 +6817,14 @@
         "2025": 0.031
       },
       "offerBid": {
-        "1m": -0.085,
+        "1m": -0.0867,
         "3m": null,
-        "6m": -0.1098,
-        "1y": -0.0578,
+        "6m": -0.1189,
+        "1y": -0.0614,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0275
+        "si": -0.0328
       },
       "dividends": [
         {
@@ -6948,8 +6948,8 @@
           "rateCents": 0.51
         }
       ],
-      "bidPrice": 0.8944,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8879,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-strategicinvest-income-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:11Z",
       "calendarCheckedYear": 2025
@@ -6965,14 +6965,14 @@
       "aum": 4.3,
       "aumCurrency": "USD",
       "performance": {
-        "1m": -0.0352,
-        "3m": -0.0553,
-        "6m": -0.0505,
-        "1y": 0.0209,
+        "1m": -0.0369,
+        "3m": -0.0603,
+        "6m": -0.0603,
+        "1y": 0.0171,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.0397
+        "si": 0.0339
       },
       "launchDate": "05 August 2025",
       "benchmark": null,
@@ -6995,14 +6995,14 @@
         "2025": 0.031
       },
       "offerBid": {
-        "1m": -0.0352,
+        "1m": -0.0369,
         "3m": null,
-        "6m": -0.0505,
-        "1y": 0.0209,
+        "6m": -0.0603,
+        "1y": 0.0171,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": 0.0397
+        "si": 0.0339
       },
       "dividends": [
         {
@@ -7143,14 +7143,14 @@
       "aum": 2010.5,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0383,
-        "3m": -0.0592,
-        "6m": -0.0985,
-        "1y": -0.0298,
-        "3y": 0.0435,
+        "1m": -0.0332,
+        "3m": -0.0657,
+        "6m": -0.1075,
+        "1y": -0.0332,
+        "3y": 0.0412,
         "5y": null,
         "10y": null,
-        "si": 0.0583
+        "si": 0.0566
       },
       "launchDate": "08 September 2022",
       "benchmark": null,
@@ -7173,14 +7173,14 @@
         "2025": 0.0789
       },
       "offerBid": {
-        "1m": -0.0864,
+        "1m": -0.0816,
         "3m": null,
-        "6m": -0.1435,
-        "1y": -0.0782,
-        "3y": 0.0258,
+        "6m": -0.1521,
+        "1y": -0.0815,
+        "3y": 0.0236,
         "5y": null,
         "10y": null,
-        "si": 0.0455
+        "si": 0.0439
       },
       "dividends": [
         {
@@ -7584,8 +7584,8 @@
           "rateCents": 0.6
         }
       ],
-      "bidPrice": 0.9164,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9106,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-us-dividend-wealth-fund-distribution",
       "lastDividendScrape": "2026-07-11T17:01:15Z",
       "calendarCheckedYear": 2025
@@ -7601,14 +7601,14 @@
       "aum": 63.7,
       "aumCurrency": "USD",
       "performance": {
-        "1m": -0.0308,
-        "3m": -0.0524,
-        "6m": -0.0856,
-        "1y": -0.003,
-        "3y": 0.0635,
+        "1m": -0.0311,
+        "3m": -0.0589,
+        "6m": -0.0947,
+        "1y": -0.0067,
+        "3y": 0.0612,
         "5y": null,
         "10y": null,
-        "si": 0.0813
+        "si": 0.0791
       },
       "launchDate": "08 September 2022",
       "benchmark": null,
@@ -7631,14 +7631,14 @@
         "2025": 0.1029
       },
       "offerBid": {
-        "1m": -0.0308,
+        "1m": -0.0311,
         "3m": null,
-        "6m": -0.0856,
-        "1y": -0.003,
-        "3y": 0.0635,
+        "6m": -0.0947,
+        "1y": -0.0067,
+        "3y": 0.0612,
         "5y": null,
         "10y": null,
-        "si": 0.0813
+        "si": 0.0791
       },
       "dividends": [
         {
@@ -7955,14 +7955,14 @@
       "aum": null,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.041,
-        "3m": -0.0589,
-        "6m": null,
+        "1m": -0.0374,
+        "3m": -0.0647,
+        "6m": -0.0709,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0636
+        "si": -0.0709
       },
       "launchDate": "16 June 2026",
       "benchmark": null,
@@ -7974,14 +7974,14 @@
       "initialCharge": null,
       "calendarReturns": {},
       "offerBid": {
-        "1m": -0.0889,
+        "1m": -0.0855,
         "3m": null,
-        "6m": null,
+        "6m": -0.1174,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.1104
+        "si": -0.1174
       },
       "dividends": [
         {
@@ -8033,8 +8033,8 @@
           "rateCents": 0.3
         }
       ],
-      "bidPrice": 0.8868,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8798,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/en/products/wealth/ilp/prulink-funds/prulink-global-balanced-income-and-growth-fund-distribution/",
       "calendarCheckedYear": 2025
     },
@@ -8049,14 +8049,14 @@
       "aum": null,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": 0.0115,
-        "3m": -0.0113,
-        "6m": null,
+        "1m": 0.0143,
+        "3m": -0.0101,
+        "6m": -0.049,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0501
+        "si": -0.049
       },
       "launchDate": "16 June 2026",
       "benchmark": null,
@@ -8068,14 +8068,14 @@
       "initialCharge": null,
       "calendarReturns": {},
       "offerBid": {
-        "1m": -0.0391,
+        "1m": -0.0364,
         "3m": null,
-        "6m": null,
+        "6m": -0.0965,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0976
+        "si": -0.0965
       },
       "dividends": [
         {
@@ -8127,8 +8127,8 @@
           "rateCents": 0.49
         }
       ],
-      "bidPrice": 0.8977,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8988,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/en/products/wealth/ilp/prulink-funds/prulink-global-bond-income-fund-distribution/",
       "calendarCheckedYear": 2025
     },
@@ -8143,14 +8143,14 @@
       "aum": null,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0575,
-        "3m": -0.0664,
-        "6m": null,
+        "1m": -0.0542,
+        "3m": -0.0775,
+        "6m": -0.0895,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0791
+        "si": -0.0895
       },
       "launchDate": "16 June 2026",
       "benchmark": null,
@@ -8162,18 +8162,18 @@
       "initialCharge": null,
       "calendarReturns": {},
       "offerBid": {
-        "1m": -0.1046,
+        "1m": -0.1015,
         "3m": null,
-        "6m": null,
+        "6m": -0.135,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.1251
+        "si": -0.135
       },
       "dividends": [],
-      "bidPrice": 0.8749,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.865,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/en/products/wealth/ilp/prulink-funds/pruprime-cio-growth-fund-accumulation/",
       "calendarCheckedYear": 2025
     },
@@ -8188,14 +8188,14 @@
       "aum": null,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0368,
-        "3m": -0.0439,
-        "6m": null,
+        "1m": -0.0341,
+        "3m": -0.0519,
+        "6m": -0.0677,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0609
+        "si": -0.0677
       },
       "launchDate": "16 June 2026",
       "benchmark": null,
@@ -8207,18 +8207,18 @@
       "initialCharge": null,
       "calendarReturns": {},
       "offerBid": {
-        "1m": -0.0849,
+        "1m": -0.0824,
         "3m": null,
-        "6m": null,
+        "6m": -0.1143,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.1079
+        "si": -0.1143
       },
       "dividends": [],
-      "bidPrice": 0.8921,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.8857,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/en/products/wealth/ilp/prulink-funds/pruprime-cio-balanced-fund-accumulation/",
       "calendarCheckedYear": 2025
     },
@@ -8233,14 +8233,14 @@
       "aum": null,
       "aumCurrency": "SGD",
       "performance": {
-        "1m": -0.0103,
-        "3m": -0.0163,
-        "6m": null,
+        "1m": -0.0085,
+        "3m": -0.0198,
+        "6m": -0.0355,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.0337
+        "si": -0.0355
       },
       "launchDate": "16 June 2026",
       "benchmark": null,
@@ -8252,18 +8252,18 @@
       "initialCharge": null,
       "calendarReturns": {},
       "offerBid": {
-        "1m": -0.0598,
+        "1m": -0.0581,
         "3m": null,
-        "6m": null,
+        "6m": -0.0837,
         "1y": null,
         "3y": null,
         "5y": null,
         "10y": null,
-        "si": -0.082
+        "si": -0.0837
       },
       "dividends": [],
-      "bidPrice": 0.918,
-      "bidDate": "14-Dec-2026",
+      "bidPrice": 0.9163,
+      "bidDate": "15-Dec-2026",
       "url": "https://www.prudential.com.sg/en/products/wealth/ilp/prulink-funds/pruprime-cio-conservative-fund-accumulation/",
       "calendarCheckedYear": 2025
     }
