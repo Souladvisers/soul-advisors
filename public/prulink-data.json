@@ -10,11 +10,11 @@
     "totalAumUSD_M": 70.9,
     "avgReturn1Y": 0.0077,
     "currency": "SGD",
-    "priceDate": "15-Dec-2026",
+    "priceDate": "16-Dec-2026",
     "pricesLive": true,
-    "dividendScrapeDate": "2026-07-11T17:01:18Z",
+    "dividendScrapeDate": "2026-12-17T15:12:00Z",
     "priceSource": "prudential.com.sg fund pages",
-    "returnsDate": "15-Dec-2026",
+    "returnsDate": "16-Dec-2026",
     "detailsUpdated": "2026-12-17"
   },
   "funds": [
@@ -399,8 +399,8 @@
         "si": 0.0362
       },
       "dividends": [],
-      "bidPrice": 1.1881,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 1.1789,
+      "bidDate": "16-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -671,192 +671,207 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.25 %",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.92%",
-          "ratePct": 0.0092,
-          "rateCents": null
-        },
-        {
-          "frequency": "Quarterly",
-          "payoutDate": "Dec 2025",
-          "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2021",
+          "date": "2021-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.9300%",
+          "rateRaw": "0.93%",
           "ratePct": 0.0093,
           "rateCents": null
         }
@@ -1025,22 +1040,25 @@
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.06 % of the value of the units (based on the bid price)",
+          "rateRaw": "2.06%",
           "ratePct": 0.0206,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-02",
           "payoutType": "Distribution",
-          "rateRaw": "2.0600%",
+          "rateRaw": "2.06%",
           "ratePct": 0.0206,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-01",
           "payoutType": "Distribution",
           "rateRaw": "2.18%",
           "ratePct": 0.0218,
@@ -1048,193 +1066,208 @@
         },
         {
           "frequency": "Semi-Annual",
-          "payoutDate": "Sep 2025",
-          "payoutType": "Distribution",
-          "rateRaw": "2.1800%",
-          "ratePct": 0.0218,
-          "rateCents": null
-        },
-        {
-          "frequency": "Semi-Annual",
           "payoutDate": "Mar 2025",
+          "date": "2025-03-03",
           "payoutType": "Distribution",
-          "rateRaw": "2.1800%",
+          "rateRaw": "2.18%",
           "ratePct": 0.0218,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-02",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-15",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2022",
+          "date": "2022-09-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-04",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2021",
+          "date": "2021-09-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-04",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2020",
+          "date": "2020-09-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2020",
+          "date": "2020-03-02",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2019",
+          "date": "2019-09-02",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2019",
+          "date": "2019-03-04",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2018",
+          "date": "2018-09-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2018",
+          "date": "2018-03-05",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2017",
+          "date": "2017-09-04",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2017",
+          "date": "2017-03-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2016",
+          "date": "2016-09-02",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2016",
+          "date": "2016-03-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2015",
+          "date": "2015-09-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2015",
+          "date": "2015-03-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2014",
+          "date": "2014-09-02",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2014",
+          "date": "2014-03-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.5000%",
+          "rateRaw": "1.5%",
           "ratePct": 0.015,
           "rateCents": null
         }
@@ -1345,8 +1378,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.2477,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 1.2492,
+      "bidDate": "16-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -1402,23 +1435,36 @@
       "dividends": [
         {
           "frequency": "Semi-Annual",
+          "payoutDate": "Oct 2026",
+          "date": "2026-10-15",
+          "payoutType": "One-time distribution",
+          "rateRaw": "1.75%",
+          "ratePct": 0.0175,
+          "rateCents": null,
+          "oneTime": true
+        },
+        {
+          "frequency": "Semi-Annual",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "2.50 % of the value of the units (based on the bid price)",
+          "rateRaw": "2.50%",
           "ratePct": 0.025,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "2.5000%",
+          "rateRaw": "2.50%",
           "ratePct": 0.025,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
           "rateRaw": "2%",
           "ratePct": 0.02,
@@ -1426,265 +1472,289 @@
         },
         {
           "frequency": "Semi-Annual",
-          "payoutDate": "Sep 2025",
-          "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
-          "ratePct": 0.02,
-          "rateCents": null
-        },
-        {
-          "frequency": "Semi-Annual",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-28",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2021",
+          "date": "2021-04-05",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2020",
+          "date": "2020-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2020",
+          "date": "2020-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2019",
+          "date": "2019-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2019",
+          "date": "2019-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2018",
+          "date": "2018-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2018",
+          "date": "2018-04-02",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2017",
+          "date": "2017-10-02",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2017",
+          "date": "2017-04-03",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2016",
+          "date": "2016-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2016",
+          "date": "2016-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.3700%",
+          "rateRaw": "2.37%",
           "ratePct": 0.0237,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2015",
+          "date": "2015-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.5000%",
+          "rateRaw": "2.5%",
           "ratePct": 0.025,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2015",
+          "date": "2015-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.5000%",
+          "rateRaw": "2.5%",
           "ratePct": 0.025,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2014",
+          "date": "2014-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.5000%",
+          "rateRaw": "2.5%",
           "ratePct": 0.025,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2014",
+          "date": "2014-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.1000%",
+          "rateRaw": "2.1%",
           "ratePct": 0.021,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2013",
+          "date": "2013-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.1000%",
+          "rateRaw": "2.1%",
           "ratePct": 0.021,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2013",
+          "date": "2013-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.1000%",
+          "rateRaw": "2.1%",
           "ratePct": 0.021,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2012",
+          "date": "2012-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.1000%",
+          "rateRaw": "2.1%",
           "ratePct": 0.021,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2012",
+          "date": "2012-04-02",
           "payoutType": "Distribution",
-          "rateRaw": "2.1000%",
+          "rateRaw": "2.1%",
           "ratePct": 0.021,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2011",
+          "date": "2011-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2011",
+          "date": "2011-04-03",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2010",
+          "date": "2010-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0500%",
+          "rateRaw": "2.05%",
           "ratePct": 0.0205,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Apr 2010",
+          "date": "2010-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         },
         {
           "frequency": "Semi-Annual",
           "payoutDate": "Oct 2009",
+          "date": "2009-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0000%",
+          "rateRaw": "2%",
           "ratePct": 0.02,
           "rateCents": null
         }
@@ -1956,192 +2026,207 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
-          "payoutType": "Decumulation",
-          "rateRaw": "1.72 %",
+          "date": "2026-09-30",
+          "payoutType": "Distribution",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
-          "payoutType": "Decumulation",
-          "rateRaw": "1.25%",
-          "ratePct": 0.0125,
-          "rateCents": null
-        },
-        {
-          "frequency": "Quarterly",
-          "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2021",
+          "date": "2021-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.7200%",
+          "rateRaw": "1.72%",
           "ratePct": 0.0172,
           "rateCents": null
         }
@@ -2206,31 +2291,26 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.25 %",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
-          "ratePct": 0.0125,
-          "rateCents": null
-        },
-        {
-          "frequency": "Quarterly",
-          "payoutDate": "Dec 2025",
-          "payoutType": "Decumulation",
           "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
@@ -2238,160 +2318,180 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2021",
+          "date": "2021-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         }
@@ -2563,8 +2663,8 @@
         "si": -0.0065
       },
       "dividends": [],
-      "bidPrice": 0.9744,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 0.9755,
+      "bidDate": "16-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -2731,16 +2831,18 @@
         {
           "frequency": "Annual",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "5 cents per unit",
+          "rateRaw": "5 cent per unit",
           "ratePct": null,
           "rateCents": 5.0
         },
         {
           "frequency": "Annual",
           "payoutDate": "Oct 2025",
+          "date": "2025-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "5.0 cent per unit",
+          "rateRaw": "5 cent per unit",
           "ratePct": null,
           "rateCents": 5.0
         }
@@ -2804,79 +2906,89 @@
       "dividends": [
         {
           "frequency": "Monthly",
-          "payoutDate": "Oct 2026",
+          "payoutDate": "Nov 2026",
+          "date": "2026-11-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.45 %",
-          "ratePct": 0.0045000000000000005,
+          "rateRaw": "0.45%",
+          "ratePct": 0.0045,
+          "rateCents": null
+        },
+        {
+          "frequency": "Monthly",
+          "payoutDate": "Oct 2026",
+          "date": "2026-10-30",
+          "payoutType": "Distribution",
+          "rateRaw": "0.45%",
+          "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.45 %",
-          "ratePct": 0.0045000000000000005,
+          "rateRaw": "0.45%",
+          "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.45 %",
-          "ratePct": 0.0045000000000000005,
+          "rateRaw": "0.45%",
+          "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.45 %",
-          "ratePct": 0.0045000000000000005,
+          "rateRaw": "0.45%",
+          "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "May 2026",
+          "date": "2026-05-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2026",
+          "date": "2026-04-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2026",
-          "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
-          "ratePct": 0.0045,
-          "rateCents": null
-        },
-        {
-          "frequency": "Monthly",
-          "payoutDate": "Jan 2026",
+          "date": "2026-02-27",
           "payoutType": "Distribution",
           "rateRaw": "0.45%",
           "ratePct": 0.0045,
@@ -2885,336 +2997,378 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2026",
+          "date": "2026-01-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2025",
+          "date": "2025-10-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2025",
+          "date": "2025-08-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2025",
+          "date": "2025-07-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "May 2025",
+          "date": "2025-05-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2025",
+          "date": "2025-02-28",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2025",
+          "date": "2025-01-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4500%",
+          "rateRaw": "0.45%",
           "ratePct": 0.0045,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2024",
+          "date": "2024-11-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2024",
+          "date": "2024-10-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2024",
+          "date": "2024-08-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2024",
+          "date": "2024-07-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "May 2024",
+          "date": "2024-05-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2024",
+          "date": "2024-04-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2024",
+          "date": "2024-02-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2024",
+          "date": "2024-01-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4300%",
+          "rateRaw": "0.43%",
           "ratePct": 0.0043,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2023",
+          "date": "2023-11-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2023",
+          "date": "2023-08-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2023",
+          "date": "2023-08-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "May 2023",
+          "date": "2023-05-02",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2023",
+          "date": "2023-02-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.4000%",
+          "rateRaw": "0.40%",
           "ratePct": 0.004,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.3800%",
+          "rateRaw": "0.38%",
           "ratePct": 0.0038,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2022",
+          "date": "2022-11-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.3800%",
+          "rateRaw": "0.38%",
           "ratePct": 0.0038,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.3800%",
+          "rateRaw": "0.38%",
           "ratePct": 0.0038,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2022",
+          "date": "2022-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.3800%",
+          "rateRaw": "0.38%",
           "ratePct": 0.0038,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2022",
+          "date": "2022-09-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.3800%",
+          "rateRaw": "0.38%",
           "ratePct": 0.0038,
           "rateCents": null
         },
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2022",
+          "date": "2022-08-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.3800%",
+          "rateRaw": "0.38%",
           "ratePct": 0.0038,
           "rateCents": null
         }
@@ -3438,30 +3592,34 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.60 % of the value of the units (based on the bid price)",
+          "rateRaw": "0.60%",
           "ratePct": 0.006,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.6000%",
+          "rateRaw": "0.60%",
           "ratePct": 0.006,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.6000%",
+          "rateRaw": "0.60%",
           "ratePct": 0.006,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
           "rateRaw": "0.67%",
           "ratePct": 0.0067,
@@ -3469,233 +3627,253 @@
         },
         {
           "frequency": "Quarterly",
-          "payoutDate": "Dec 2025",
-          "payoutType": "Distribution",
-          "rateRaw": "0.6700%",
-          "ratePct": 0.0067,
-          "rateCents": null
-        },
-        {
-          "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.6700%",
+          "rateRaw": "0.67%",
           "ratePct": 0.0067,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.6700%",
+          "rateRaw": "0.67%",
           "ratePct": 0.0067,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.6700%",
+          "rateRaw": "0.67%",
           "ratePct": 0.0067,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.7300%",
+          "rateRaw": "0.73%",
           "ratePct": 0.0073,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.7300%",
+          "rateRaw": "0.73%",
           "ratePct": 0.0073,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "0.7300%",
+          "rateRaw": "0.73%",
           "ratePct": 0.0073,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "0.7300%",
+          "rateRaw": "0.73%",
           "ratePct": 0.0073,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.7100%",
+          "rateRaw": "0.71%",
           "ratePct": 0.0071,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "0.7100%",
+          "rateRaw": "0.71%",
           "ratePct": 0.0071,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.7100%",
+          "rateRaw": "0.71%",
           "ratePct": 0.0071,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.7100%",
+          "rateRaw": "0.71%",
           "ratePct": 0.0071,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "0.6500%",
+          "rateRaw": "0.65%",
           "ratePct": 0.0065,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "0.6500%",
+          "rateRaw": "0.65%",
           "ratePct": 0.0065,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.6500%",
+          "rateRaw": "0.65%",
           "ratePct": 0.0065,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.6500%",
+          "rateRaw": "0.65%",
           "ratePct": 0.0065,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.7700%",
+          "rateRaw": "0.77%",
           "ratePct": 0.0077,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7700%",
+          "rateRaw": "0.77%",
           "ratePct": 0.0077,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2021",
+          "date": "2021-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7700%",
+          "rateRaw": "0.77%",
           "ratePct": 0.0077,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.7700%",
+          "rateRaw": "0.77%",
           "ratePct": 0.0077,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2020",
+          "date": "2020-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2020",
+          "date": "2020-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2020",
+          "date": "2020-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2020",
+          "date": "2020-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2019",
+          "date": "2019-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2019",
+          "date": "2019-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2019",
+          "date": "2019-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2019",
+          "date": "2019-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2018",
+          "date": "2018-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.7400%",
+          "rateRaw": "0.74%",
           "ratePct": 0.0074,
           "rateCents": null
         }
@@ -3806,8 +3984,8 @@
           "rateCents": null
         }
       ],
-      "bidPrice": 1.4819,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 1.4683,
+      "bidDate": "16-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -3971,8 +4149,8 @@
         "si": 0.0345
       },
       "dividends": [],
-      "bidPrice": 1.172,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 1.1714,
+      "bidDate": "16-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -4353,30 +4531,25 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.25 % of the value of the units (based on the bid price)",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
-          "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
-          "ratePct": 0.0125,
-          "rateCents": null
-        },
-        {
-          "frequency": "Quarterly",
-          "payoutDate": "Dec 2025",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
           "rateRaw": "1.25%",
           "ratePct": 0.0125,
@@ -4385,48 +4558,54 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.2500%",
+          "rateRaw": "1.25%",
           "ratePct": 0.0125,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
@@ -4441,176 +4620,198 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2021",
+          "date": "2021-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2020",
+          "date": "2020-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2020",
+          "date": "2020-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2020",
+          "date": "2020-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2020",
+          "date": "2020-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.5000%",
+          "rateRaw": "0.5%",
           "ratePct": 0.005,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2019",
+          "date": "2019-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "0.5000%",
+          "rateRaw": "0.5%",
           "ratePct": 0.005,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2019",
+          "date": "2019-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.5000%",
+          "rateRaw": "0.5%",
           "ratePct": 0.005,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2019",
+          "date": "2019-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "0.5000%",
+          "rateRaw": "0.5%",
           "ratePct": 0.005,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2019",
+          "date": "2019-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2018",
+          "date": "2018-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0000%",
+          "rateRaw": "1%",
           "ratePct": 0.01,
           "rateCents": null
         }
@@ -4827,192 +5028,207 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
-          "payoutType": "Decumulation",
-          "rateRaw": "1.57 %",
-          "ratePct": 0.015700000000000002,
+          "date": "2026-09-30",
+          "payoutType": "Distribution",
+          "rateRaw": "1.57%",
+          "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
-          "payoutType": "Decumulation",
-          "rateRaw": "1.33%",
-          "ratePct": 0.0133,
-          "rateCents": null
-        },
-        {
-          "frequency": "Quarterly",
-          "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2021",
+          "date": "2021-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.5700%",
+          "rateRaw": "1.57%",
           "ratePct": 0.0157,
           "rateCents": null
         }
@@ -5077,192 +5293,207 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.12 %",
-          "ratePct": 0.011200000000000002,
+          "rateRaw": "1.12%",
+          "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
-          "payoutType": "Decumulation",
-          "rateRaw": "1.33%",
-          "ratePct": 0.0133,
-          "rateCents": null
-        },
-        {
-          "frequency": "Quarterly",
-          "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2022",
+          "date": "2022-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2021",
+          "date": "2021-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2021",
+          "date": "2021-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.1200%",
+          "rateRaw": "1.12%",
           "ratePct": 0.0112,
           "rateCents": null
         }
@@ -5491,7 +5722,17 @@
       "dividends": [
         {
           "frequency": "Monthly",
+          "payoutDate": "Nov 2026",
+          "date": "2026-11-30",
+          "payoutType": "Distribution",
+          "rateRaw": "0.43 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.43
+        },
+        {
+          "frequency": "Monthly",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5500,6 +5741,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5508,6 +5750,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-31",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5516,6 +5759,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-31",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5524,6 +5768,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5532,6 +5777,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2026",
+          "date": "2026-05-29",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5540,6 +5786,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2026",
+          "date": "2026-04-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5548,6 +5795,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5556,6 +5804,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2026",
+          "date": "2026-02-27",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5564,14 +5813,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2026",
-          "payoutType": "Distribution",
-          "rateRaw": "0.43 cent per unit",
-          "ratePct": null,
-          "rateCents": 0.43
-        },
-        {
-          "frequency": "Monthly",
-          "payoutDate": "Jan 2026",
+          "date": "2026-01-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5580,6 +5822,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5588,6 +5831,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2025",
+          "date": "2025-10-31",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5596,6 +5840,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5604,6 +5849,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2025",
+          "date": "2025-08-29",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5612,6 +5858,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2025",
+          "date": "2025-07-31",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5620,6 +5867,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5628,6 +5876,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2025",
+          "date": "2025-05-30",
           "payoutType": "Distribution",
           "rateRaw": "0.43 cent per unit",
           "ratePct": null,
@@ -5636,6 +5885,16 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-30",
+          "payoutType": "Distribution",
+          "rateRaw": "0.43 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.43
+        },
+        {
+          "frequency": "Monthly",
+          "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
           "rateRaw": "0.47 cent per unit",
           "ratePct": null,
@@ -5643,15 +5902,8 @@
         },
         {
           "frequency": "Monthly",
-          "payoutDate": "Apr 2025",
-          "payoutType": "Distribution",
-          "rateRaw": "0.43 cent per unit",
-          "ratePct": null,
-          "rateCents": 0.43
-        },
-        {
-          "frequency": "Monthly",
           "payoutDate": "Feb 2025",
+          "date": "2025-02-28",
           "payoutType": "Distribution",
           "rateRaw": "0.47 cent per unit",
           "ratePct": null,
@@ -5660,6 +5912,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2025",
+          "date": "2025-01-31",
           "payoutType": "Distribution",
           "rateRaw": "0.47 cent per unit",
           "ratePct": null,
@@ -5668,6 +5921,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5676,6 +5930,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2024",
+          "date": "2024-11-29",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5684,6 +5939,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2024",
+          "date": "2024-10-30",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5692,6 +5948,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5700,6 +5957,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2024",
+          "date": "2024-08-30",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5708,6 +5966,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2024",
+          "date": "2024-07-31",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5716,6 +5975,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5724,6 +5984,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2024",
+          "date": "2024-05-31",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5732,6 +5993,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2024",
+          "date": "2024-04-30",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5740,6 +6002,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
           "rateRaw": "0.48 cent per unit",
           "ratePct": null,
@@ -5748,6 +6011,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2024",
+          "date": "2024-02-29",
           "payoutType": "Distribution",
           "rateRaw": "0.5 cent per unit",
           "ratePct": null,
@@ -5756,6 +6020,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2024",
+          "date": "2024-01-31",
           "payoutType": "Distribution",
           "rateRaw": "0.5 cent per unit",
           "ratePct": null,
@@ -5764,6 +6029,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
           "rateRaw": "0.5 cent per unit",
           "ratePct": null,
@@ -5937,8 +6203,8 @@
         "si": 0.0854
       },
       "dividends": [],
-      "bidPrice": 1.2961,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 1.3103,
+      "bidDate": "16-Dec-2026",
       "calendarCheckedYear": 2025
     },
     {
@@ -6509,6 +6775,7 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
           "rateRaw": "1 cent per unit",
           "ratePct": null,
@@ -6517,200 +6784,225 @@
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-28",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-29",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-30",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-03",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2022",
+          "date": "2022-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2021",
+          "date": "2021-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2021",
+          "date": "2021-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0 cent per unit",
+          "rateRaw": "2 cent per unit",
           "ratePct": null,
           "rateCents": 2.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2020",
+          "date": "2020-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2020",
+          "date": "2020-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "2.0 cent per unit",
+          "rateRaw": "2 cent per unit",
           "ratePct": null,
           "rateCents": 2.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Dec 2019",
+          "date": "2019-12-31",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Oct 2019",
+          "date": "2019-10-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Jul 2019",
+          "date": "2019-07-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         },
         {
           "frequency": "Quarterly",
           "payoutDate": "Apr 2019",
+          "date": "2019-04-01",
           "payoutType": "Distribution",
-          "rateRaw": "1.0 cent per unit",
+          "rateRaw": "1 cent per unit",
           "ratePct": null,
           "rateCents": 1.0
         }
@@ -6829,7 +7121,26 @@
       "dividends": [
         {
           "frequency": "Monthly",
+          "payoutDate": "Dec 2026",
+          "date": "2026-12-15",
+          "payoutType": "Distribution",
+          "rateRaw": "0.53 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.53
+        },
+        {
+          "frequency": "Monthly",
+          "payoutDate": "Nov 2026",
+          "date": "2026-11-13",
+          "payoutType": "Distribution",
+          "rateRaw": "0.53 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.53
+        },
+        {
+          "frequency": "Monthly",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.53 cent per unit",
           "ratePct": null,
@@ -6838,6 +7149,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6846,6 +7158,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6854,6 +7167,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6862,6 +7176,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6870,6 +7185,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2026",
+          "date": "2026-05-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6878,6 +7194,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2026",
+          "date": "2026-04-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6886,6 +7203,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-16",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6894,6 +7212,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2026",
+          "date": "2026-02-16",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6902,14 +7221,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2026",
-          "payoutType": "Decumulation",
-          "rateRaw": "0.55 cent per unit",
-          "ratePct": null,
-          "rateCents": 0.51
-        },
-        {
-          "frequency": "Monthly",
-          "payoutDate": "Jan 2026",
+          "date": "2026-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6918,6 +7230,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6926,6 +7239,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2025",
+          "date": "2025-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6934,6 +7248,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2025",
+          "date": "2025-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -6942,6 +7257,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7007,7 +7323,26 @@
       "dividends": [
         {
           "frequency": "Monthly",
+          "payoutDate": "Dec 2026",
+          "date": "2026-12-15",
+          "payoutType": "Distribution",
+          "rateRaw": "0.60 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.6
+        },
+        {
+          "frequency": "Monthly",
+          "payoutDate": "Nov 2026",
+          "date": "2026-11-13",
+          "payoutType": "Distribution",
+          "rateRaw": "0.60 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.6
+        },
+        {
+          "frequency": "Monthly",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.60 cent per unit",
           "ratePct": null,
@@ -7016,6 +7351,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7024,6 +7360,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7032,6 +7369,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7040,6 +7378,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7048,6 +7387,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2026",
+          "date": "2026-05-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7056,6 +7396,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2026",
+          "date": "2026-04-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7064,6 +7405,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-16",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7072,6 +7414,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2026",
+          "date": "2026-02-16",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7080,14 +7423,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2026",
-          "payoutType": "Decumulation",
-          "rateRaw": "0.55 cent per unit",
-          "ratePct": null,
-          "rateCents": 0.55
-        },
-        {
-          "frequency": "Monthly",
-          "payoutDate": "Jan 2026",
+          "date": "2026-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7096,6 +7432,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7104,6 +7441,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2025",
+          "date": "2025-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7112,6 +7450,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2025",
+          "date": "2025-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7120,14 +7459,15 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
           "rateCents": 0.55
         }
       ],
-      "bidPrice": 0.9691,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 0.9607,
+      "bidDate": "16-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-strategicinvest-income-fund-usd-distribution",
       "lastDividendScrape": "2026-07-11T17:01:13Z",
       "calendarCheckedYear": 2025
@@ -7185,7 +7525,26 @@
       "dividends": [
         {
           "frequency": "Monthly",
+          "payoutDate": "Dec 2026",
+          "date": "2026-12-15",
+          "payoutType": "Distribution",
+          "rateRaw": "0.53 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.53
+        },
+        {
+          "frequency": "Monthly",
+          "payoutDate": "Nov 2026",
+          "date": "2026-11-13",
+          "payoutType": "Distribution",
+          "rateRaw": "0.53 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.53
+        },
+        {
+          "frequency": "Monthly",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.53 cent per unit",
           "ratePct": null,
@@ -7194,6 +7553,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7202,6 +7562,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7210,6 +7571,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7218,6 +7580,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7226,6 +7589,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2026",
+          "date": "2026-05-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7234,6 +7598,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2026",
+          "date": "2026-04-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7242,6 +7607,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-16",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7250,6 +7616,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2026",
+          "date": "2026-02-16",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7258,14 +7625,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2026",
-          "payoutType": "Decumulation",
-          "rateRaw": "0.55 cent per unit",
-          "ratePct": null,
-          "rateCents": 0.51
-        },
-        {
-          "frequency": "Monthly",
-          "payoutDate": "Jan 2026",
+          "date": "2026-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7274,6 +7634,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7282,6 +7643,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2025",
+          "date": "2025-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7290,6 +7652,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2025",
+          "date": "2025-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7298,6 +7661,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7306,6 +7670,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2025",
+          "date": "2025-08-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7314,6 +7679,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2025",
+          "date": "2025-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7322,6 +7688,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-16",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7330,6 +7697,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2025",
+          "date": "2025-05-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7338,6 +7706,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7346,6 +7715,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2025",
+          "date": "2025-03-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7354,6 +7724,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2025",
+          "date": "2025-02-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7362,6 +7733,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2025",
+          "date": "2025-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7370,6 +7742,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-13",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7378,6 +7751,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2024",
+          "date": "2024-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7386,6 +7760,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2024",
+          "date": "2024-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.51 cent per unit",
           "ratePct": null,
@@ -7394,6 +7769,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-13",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7402,6 +7778,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2024",
+          "date": "2024-08-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7410,6 +7787,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2024",
+          "date": "2024-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7418,6 +7796,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7426,6 +7805,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2024",
+          "date": "2024-05-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7434,6 +7814,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2024",
+          "date": "2024-04-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7442,6 +7823,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7450,6 +7832,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2024",
+          "date": "2024-02-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7458,6 +7841,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2024",
+          "date": "2024-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7466,6 +7850,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7474,6 +7859,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2023",
+          "date": "2023-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7482,6 +7868,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2023",
+          "date": "2023-10-16",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7490,6 +7877,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2023",
+          "date": "2023-09-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7498,6 +7886,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2023",
+          "date": "2023-08-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7506,6 +7895,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2023",
+          "date": "2023-07-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7514,6 +7904,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2023",
+          "date": "2023-06-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7522,6 +7913,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2023",
+          "date": "2023-05-15",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7530,6 +7922,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2023",
+          "date": "2023-04-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7538,6 +7931,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2023",
+          "date": "2023-03-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7546,6 +7940,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2023",
+          "date": "2023-02-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7554,6 +7949,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2023",
+          "date": "2023-01-13",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7562,6 +7958,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2022",
+          "date": "2022-12-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7570,6 +7967,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2022",
+          "date": "2022-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7578,6 +7976,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2022",
+          "date": "2022-10-14",
           "payoutType": "Distribution",
           "rateRaw": "0.6 cent per unit",
           "ratePct": null,
@@ -7643,7 +8042,26 @@
       "dividends": [
         {
           "frequency": "Monthly",
+          "payoutDate": "Dec 2026",
+          "date": "2026-12-15",
+          "payoutType": "Distribution",
+          "rateRaw": "0.60 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.6
+        },
+        {
+          "frequency": "Monthly",
+          "payoutDate": "Nov 2026",
+          "date": "2026-11-13",
+          "payoutType": "Distribution",
+          "rateRaw": "0.60 cent per unit",
+          "ratePct": null,
+          "rateCents": 0.6
+        },
+        {
+          "frequency": "Monthly",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.60 cent per unit",
           "ratePct": null,
@@ -7652,6 +8070,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7660,6 +8079,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7668,6 +8088,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7676,6 +8097,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7684,6 +8106,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2026",
+          "date": "2026-05-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7692,6 +8115,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2026",
+          "date": "2026-04-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7700,6 +8124,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2026",
+          "date": "2026-03-16",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7708,6 +8133,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2026",
+          "date": "2026-02-16",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7716,14 +8142,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2026",
-          "payoutType": "Decumulation",
-          "rateRaw": "0.55 cent per unit",
-          "ratePct": null,
-          "rateCents": 0.55
-        },
-        {
-          "frequency": "Monthly",
-          "payoutDate": "Jan 2026",
+          "date": "2026-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7732,6 +8151,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2025",
+          "date": "2025-12-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7740,6 +8160,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2025",
+          "date": "2025-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7748,6 +8169,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2025",
+          "date": "2025-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7756,6 +8178,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2025",
+          "date": "2025-09-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7764,6 +8187,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2025",
+          "date": "2025-08-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7772,6 +8196,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2025",
+          "date": "2025-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7780,6 +8205,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2025",
+          "date": "2025-06-16",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7788,6 +8214,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2025",
+          "date": "2025-05-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7796,6 +8223,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2025",
+          "date": "2025-04-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7804,6 +8232,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2025",
+          "date": "2025-03-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7812,6 +8241,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2025",
+          "date": "2025-02-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7820,6 +8250,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2025",
+          "date": "2025-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7828,6 +8259,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2024",
+          "date": "2024-12-13",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7836,6 +8268,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2024",
+          "date": "2024-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7844,6 +8277,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Oct 2024",
+          "date": "2024-10-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7852,6 +8286,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Sep 2024",
+          "date": "2024-09-13",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7860,6 +8295,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Aug 2024",
+          "date": "2024-08-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7868,6 +8304,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jul 2024",
+          "date": "2024-07-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7876,6 +8313,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jun 2024",
+          "date": "2024-06-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7884,6 +8322,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "May 2024",
+          "date": "2024-05-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7892,6 +8331,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Apr 2024",
+          "date": "2024-04-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7900,6 +8340,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Mar 2024",
+          "date": "2024-03-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7908,6 +8349,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Feb 2024",
+          "date": "2024-02-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7916,6 +8358,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Jan 2024",
+          "date": "2024-01-15",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7924,6 +8367,7 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Dec 2023",
+          "date": "2023-12-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
@@ -7932,14 +8376,15 @@
         {
           "frequency": "Monthly",
           "payoutDate": "Nov 2023",
+          "date": "2023-11-14",
           "payoutType": "Distribution",
           "rateRaw": "0.55 cent per unit",
           "ratePct": null,
           "rateCents": 0.55
         }
       ],
-      "bidPrice": 1.0628,
-      "bidDate": "15-Dec-2026",
+      "bidPrice": 1.051,
+      "bidDate": "16-Dec-2026",
       "url": "https://www.prudential.com.sg/products/wealth-accumulation/ilp/prulink-funds/prulink-us-dividend-wealth-fund-usd-distribution",
       "lastDividendScrape": "2026-07-11T17:01:17Z",
       "calendarCheckedYear": 2025
@@ -7985,48 +8430,54 @@
       },
       "dividends": [
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Nov 2026",
+          "date": "2026-11-30",
           "payoutType": "Distribution",
           "rateRaw": "0.30 cent per unit",
           "ratePct": null,
           "rateCents": 0.3
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-30",
           "payoutType": "Distribution",
           "rateRaw": "0.30 cent per unit",
           "ratePct": null,
           "rateCents": 0.3
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
           "rateRaw": "0.30 cent per unit",
           "ratePct": null,
           "rateCents": 0.3
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-31",
           "payoutType": "Distribution",
           "rateRaw": "0.30 cent per unit",
           "ratePct": null,
           "rateCents": 0.3
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-31",
           "payoutType": "Distribution",
           "rateRaw": "0.30 cent per unit",
           "ratePct": null,
           "rateCents": 0.3
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
           "rateRaw": "0.30 cent per unit",
           "ratePct": null,
@@ -8079,48 +8530,54 @@
       },
       "dividends": [
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Nov 2026",
+          "date": "2026-11-30",
           "payoutType": "Distribution",
           "rateRaw": "0.49 cent per unit",
           "ratePct": null,
           "rateCents": 0.49
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Oct 2026",
+          "date": "2026-10-30",
           "payoutType": "Distribution",
           "rateRaw": "0.49 cent per unit",
           "ratePct": null,
           "rateCents": 0.49
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Sep 2026",
+          "date": "2026-09-30",
           "payoutType": "Distribution",
           "rateRaw": "0.49 cent per unit",
           "ratePct": null,
           "rateCents": 0.49
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Aug 2026",
+          "date": "2026-08-31",
           "payoutType": "Distribution",
           "rateRaw": "0.49 cent per unit",
           "ratePct": null,
           "rateCents": 0.49
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Jul 2026",
+          "date": "2026-07-31",
           "payoutType": "Distribution",
           "rateRaw": "0.49 cent per unit",
           "ratePct": null,
           "rateCents": 0.49
         },
         {
-          "frequency": "Monthly1",
+          "frequency": "Monthly",
           "payoutDate": "Jun 2026",
+          "date": "2026-06-30",
           "payoutType": "Distribution",
           "rateRaw": "0.49 cent per unit",
           "ratePct": null,

@@ -714,7 +714,7 @@ function renderDistributions(funds) {
     const divRows = recentDivs.map(d => `
       <tr>
         <td>${d.payoutDate ? d.payoutDate.substring(0,10) : '—'}</td>
-        <td>${d.frequency||'—'}</td>
+        <td>${d.oneTime ? 'One-time' : (d.frequency||'—')}</td>
         <td class="div-rate">${d.ratePct !== null ? (d.ratePct*100).toFixed(4)+'%' : (d.rateRaw||'—')}</td>
       </tr>`).join('');
 
@@ -726,7 +726,7 @@ function renderDistributions(funds) {
         <table class="divs-table" style="margin-top:0.5rem">
           ${moreDivs.map(d => `<tr>
             <td>${d.payoutDate ? d.payoutDate.substring(0,10) : '—'}</td>
-            <td>${d.frequency||'—'}</td>
+            <td>${d.oneTime ? 'One-time' : (d.frequency||'—')}</td>
             <td class="div-rate">${d.ratePct !== null ? (d.ratePct*100).toFixed(4)+'%' : (d.rateRaw||'—')}</td>
           </tr>`).join('')}
         </table>

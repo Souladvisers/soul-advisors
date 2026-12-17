@@ -9,6 +9,7 @@ updates public/prulink-data.json with:
   - meta.returnsDate, meta.avgReturn1Y
   - meta.priceDate  (latest price date across funds)
   - meta.priceSource
+  - fund.dividends   (payout history, newest first) and meta.dividendScrapeDate
 and appends the day's prices to public/prulink-history.json.
 
 Source: the JSON feed behind prudential.com.sg's ILP fund pages. It lists every
@@ -84,6 +85,52 @@ def parse_date(v):
         return None
 
 
+def payout_frequency(f):
+    t = re.sub(r'<[^>]+>', '', f.get('payoutFrequency') or '').lower()
+    return ('Monthly' if 'month' in t.split('(')[0] else 'Quarterly' if 'quarter' in t
+            else 'Semi-Annual' if 'semi' in t else 'Annual' if 'annual' in t or 'year' in t else None)
+
+
+def feed_dividends(f, fallback_freq=None):
+    """Payouts in the feed, newest first. The feed's dividendRate looks like
+    '20261015=1.75| (*A one-time distribution)&20260930=2.50&...'."""
+    cents = 'cent' in (f.get('dividendUnit') or '').lower()
+    freq = payout_frequency(f) or fallback_freq
+    out = []
+    for part in (f.get('dividendRate') or '').split('&'):
+        m = re.match(r'\s*(\d{8})\s*=\s*(\d+(?:\.\d+)?)(.*)$', part, re.S)
+        if not m:
+            continue
+        try:
+            day = datetime.strptime(m.group(1), '%Y%m%d')
+        except ValueError:
+            continue
+        rate = float(m.group(2))
+        one_time = bool(re.search(r'one[\s-]*(time|off)|special', m.group(3), re.I))
+        entry = {
+            'frequency': freq,
+            'payoutDate': day.strftime('%b %Y'),
+            'date': day.strftime('%Y-%m-%d'),
+            'payoutType': 'One-time distribution' if one_time else 'Distribution',
+            'rateRaw': f"{m.group(2)} cent per unit" if cents else f"{m.group(2)}%",
+            'ratePct': None if cents else round(rate / 100, 6),
+            'rateCents': rate if cents else None,
+        }
+        if one_time:
+            entry['oneTime'] = True       # in the history, but not part of the regular yield
+        out.append(entry)
+    return sorted(out, key=lambda d: d['date'], reverse=True)
+
+
+def merge_dividends(existing, fresh):
+    """Prudential's list replaces ours. An older entry is kept only for a month
+    Prudential's list does not cover, so no history is lost and none is doubled."""
+    def key(d):
+        return d.get('date') or datetime.strptime(d['payoutDate'], '%b %Y').strftime('%Y-%m-%d')
+    months = {d['payoutDate'] for d in fresh}
+    return sorted(fresh + [d for d in existing if d.get('payoutDate') not in months], key=key, reverse=True)
+
+
 def main():
     print("Fetching Prudential fund feed…")
     resp = requests.get(FEED_URL, timeout=60, headers={
@@ -108,6 +155,7 @@ def main():
         data = json.load(fh)
 
     updated, latest, missing = 0, None, []
+    div_funds, div_changed = 0, 0
     for fund in data['funds']:
         hit = by_name.get(norm(fund['name']))
         if not hit:
@@ -118,6 +166,15 @@ def main():
         fund['bidDate'] = date.strftime('%d-%b-%Y')
         fund['performance'] = returns_from(f, PERF_FIELDS)
         fund['offerBid'] = returns_from(f, OFFER_BID_FIELDS)
+        if fund.get('isDistribution'):
+            old = fund.get('dividends') or []
+            fresh = feed_dividends(f, old[0].get('frequency') if old else None)
+            if fresh:
+                fund['dividends'] = merge_dividends(old, fresh)
+                div_funds += 1
+                div_changed += fund['dividends'] != old
+            else:
+                print(f"  [NO DIVIDENDS] {fund['name']} (keeps its last list)", file=sys.stderr)
         updated += 1
         latest = date if latest is None or date > latest else latest
 
@@ -133,6 +190,9 @@ def main():
                 if (f.get('performance') or {}).get('1y') is not None]
     if one_year:
         data['meta']['avgReturn1Y'] = round(sum(one_year) / len(one_year), 4)
+    if div_funds:
+        data['meta']['dividendScrapeDate'] = datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+    print(f"  Dividends: {div_funds} funds checked, {div_changed} changed")
     data['meta']['pricesLive'] = True
     data['meta']['priceSource'] = 'prudential.com.sg fund pages'
 
